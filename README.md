@@ -16,8 +16,12 @@ Uji: `cd core-py && python -m unittest discover -s tests -v` · `cd core-rs && c
 
 ## Belum dipindahkan dari v1.6.20.1
 
-Gabung baris kembar dan panel Kesehatan Data, filter merek, pembaruan Worker (multi API key), perbaikan gambar nota, verifikasi model HP, saran barang, smart stock, dan seluruh UI.
+Gabung baris kembar dan panel Kesehatan Data, filter merek, pembaruan Worker (multi API key), perbaikan gambar nota, verifikasi model HP, saran barang, smart stock, serta UI OCR/AI.
 
 ## APK uji
 
 Unduh artefak `stoky-uji-apk` dari GitHub Actions. ID aplikasinya `com.stoky.kyy.uji`, jadi terpisah dari Stoky lama. Butuh Android 8.0+. Kunci debug berbeda tiap build: sebelum memasang build baru, backup JSON lalu copot yang lama.
+
+## Perilaku lama yang ikut terbawa
+
+Impor CSV dengan header tetapi tanpa kolom SKU memakai kolom pertama sebagai SKU (sama dengan aplikasi JavaScript). Sementara ini, sertakan kolom SKU (boleh dikosongkan) atau pakai template CSV.

@@ -32,7 +32,7 @@ class SmokeTest {
     }
 
     @Test fun csvImportThroughRustBridge() {
-        val rows = StokyCore.importCsv("nama,stok,modal\nBaterai BN59,4,\"Rp 75.000\"\n", 3, 6)
+        val rows = StokyCore.importCsv("sku,nama,kategori,merek,stok,modal\n,Baterai BN59,,,4,\"Rp 75.000\"\n", 3, 6)
         val result = StokyCore.mergeImport(JsonArray(emptyList()), rows, "MERGE", 3, 6, 1000)
         val item = decodeItems(result["items"]!!.jsonArray).single()
         assertEquals(75000L, item.buyPrice)
