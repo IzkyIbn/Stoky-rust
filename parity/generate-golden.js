@@ -1,0 +1,54 @@
+// Ground truth: menjalankan kode JavaScript ASLI Stoky lalu merekam hasilnya ke golden.json.
+// Dipakai sebagai kontrak paritas oleh port Python dan Rust. Jalankan: node parity/generate-golden.js
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const L = f => fs.readFileSync(path.join(__dirname, 'legacy-js', f), 'utf8');
+const FX = f => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8');
+const ctx = { console }; vm.createContext(ctx);
+const src = L('01-config.js') + "\nconst rp=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID');\nlet stockSettings={low:3,safe:6};\n" +
+  L('csv-utils.js') + L('backup-utils.js') + L('08-csv-import.js').split('const parseCsvRow')[0] +
+  L('06a-receipt-parser.js') + L('06b-ai-receipt.js') + L('status-part.js').split('const statusLabel')[0] +
+  "\nthis.X={parseCsvRows,detectCsvDelimiter,serializeCsv,sanitizeCsvFilename,buildStockCsvTemplate,detectCsvCategory,parseBackupText,backupSlug,validStockSettings,statusOf,thresholdLow,thresholdSafe,analyzeReceiptText,analyzeAiPhotos,cleanAiName,diceSim,receiptStockNameKey,snapReceiptName,scoreReceiptOcrCandidate,splitReceiptName,cleanReceiptName,rp};";
+vm.runInContext(src, ctx);
+const X = ctx.X, J = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
+const attempt = fn => { try { return { ok: J(fn()) }; } catch (e) { return { err: e.message }; } };
+const g = {};
+
+const csvIn = [
+  ['SKU,Nama,Stok\r\nA1,LCD Oppo,3\r\n', ','], ['a;b;c\n1;"x;y";3', ';'], ['\uFEFFa,b\n"q""r",2', ','],
+  ['x,"unclosed', ','], ['', ','], ['a,b\n\n\n1,2\n', ','], ['a\tb\n1\t2', '\t'], ['"multi\nline",z', ','],
+  ['  a , b  \r\n 1 , 2 ', ','], ['a,b\r1,2\r\n3,4', ',']
+];
+g.csv_parse = csvIn.map(([t, d]) => ({ text: t, delim: d, ...attempt(() => X.parseCsvRows(t, d)) }));
+g.csv_detect = ['a,b,c', 'a;b;c;d', 'a\tb\tc', 'x', '"a;b",c', ''].map(t => ({ text: t, ok: X.detectCsvDelimiter(t) }));
+g.csv_serialize = [[[['a', 'b"c'], ['1', null]], ';'], [[['x', 'y']], ','], [[], ';']].map(([r, d]) => ({ rows: r, delim: d, ok: X.serializeCsv(r, d) }));
+g.csv_filename = [' Agustus / Toko: 1.csv ', 'laporan', 'CON', '.../\\:*?"<>|', 'a'.repeat(120), 'lpt1.CSV', '', null, 'x  y', 'abc. '].map(n => ({ name: n, ok: X.sanitizeCsvFilename(n) }));
+g.csv_template = X.buildStockCsvTemplate();
+const cats = [['', 'LCD Oppo A57'], ['', 'Baterai BN59'], ['', 'Papan Cas Infinix'], ['', 'Tombol Luar Samsung'], ['', 'Flexible Power'], ['Aksesoris', 'Tempered Glass'], ['lainnya', 'xyz'], ['lcd', ''], ['', 'Charger 20W'], ['', 'PCB sub board'], ['', 'Outer button oppo'], ['', 'OLED display'], ['Baterai', 'foo'], [null, null]];
+g.category = cats.map(([c, n]) => ({ cat: c, name: n, ok: X.detectCsvCategory(c, n) }));
+g.status = [{ qty: 0 }, { qty: 2, min_qty: 3 }, { qty: 3, min_qty: 3 }, { qty: 4, min_qty: 3, safe_qty: 6 }, { qty: 6, min_qty: 3, safe_qty: 6 }, { qty: 5 }, { qty: -4 }, { qty: '7' }, {}, { qty: 1, min_qty: 0, safe_qty: 1 }]
+  .map(it => ({ item: it, ok: X.statusOf(it) }));
+const bk = [
+  JSON.stringify({ meta: { storeName: 'Toko A', schema: 2 }, stockSettings: { low: 2, safe: 5 }, items: [{ id: '1', name: 'LCD A', qty: 3.7, buy_price: '1000', sell_price: 2000, category: 'LCD', brand: 'Oppo', notes: 'x' }, { id: '1', name: 'Dup id', qty: 1 }, { name: '' }, null, { id: '9', name: 'BAT', qty: -2, min_qty: 4, safe_qty: 3 }] }),
+  JSON.stringify([{ id: 'a', name: 'Satu', qty: 1 }]), 'bukan json', JSON.stringify({ x: 1 }), JSON.stringify({ items: [] }), JSON.stringify({ items: [{ id: 'z' }] }),
+  JSON.stringify({ meta: { schema: 9 }, items: [{ id: 'q', name: 'N', min_qty: 'abc' }] })
+];
+g.backup = bk.map(t => ({ text: t, ...attempt(() => { const r = X.parseBackupText(t, { low: 3, safe: 6 }); r.items.forEach(i => { if (/^r[0-9a-z]+\d+$/.test(i.id) && !['a','z','q','9'].includes(i.id)) i.id = '<generated>'; }); return r; }) }));
+g.backup_slug = ['Toko Saya!', '', null, 'ÄÖ 123'].map(s => ({ s, ok: X.backupSlug(s) }));
+g.dice = [['A3 PRO', 'A3 PRO'], ['abc', 'abd'], ['', 'x'], ['LCD OPPO A15', 'LCD OPPO A16']].map(([a, b]) => ({ a, b, ok: X.diceSim(a, b) }));
+g.name_key = ['LCD+TS Oppo A15', 'lcd + ts oppo a-15', 'Baterai BN-59', 'Tést Ñ', ''].map(n => ({ n, ok: X.receiptStockNameKey(n) }));
+g.ai_clean = ['1. LCD+TS A15 x1', '  lcd ts oppo  Rp 108.000 ', 'x', '', null, '2) foo bar x 2 Rp. 1.000'].map(n => ({ n, ok: X.cleanAiName(n) }));
+g.rp = [0, 1500, 1234567, '9'].map(n => ({ n, ok: X.rp(n) }));
+
+const known = [{ id: 'k1', name: 'LCD+TS OPPO UNIV A15/A15S/A16K/A16E/A35 2021/REALME C11/C12/C15 QUALCOMM/NARZO 20/NARZO 30A/A16/A16S/REALME C25/NARZO 50A/OPPO A17/A17K/OPPO A18 4G/A38 4G/A54S/A55 5G/A56 5G/A57S/A57 4G 2022/A77S/A78 5G BLACK MEETOO', sku: 'S1' }, { id: 'k2', name: 'Baterai BN59 Redmi Note 10', sku: 'S2' }];
+g.receipt_ocr = ['f1', 'f2', 'f3', 'f4', 'f5'].flatMap(f => [[], known].map((k, i) => ({ fixture: f + '.txt', known: i ? 'known' : 'none', ...attempt(() => X.analyzeReceiptText(FX(f + '.txt'), k)) })));
+g.receipt_score = ['f1', 'f3', 'f5'].map(f => ({ fixture: f + '.txt', ok: J((({ text, ...r }) => r)(X.scoreReceiptOcrCandidate(FX(f + '.txt'), [], 70))) }));
+const aiPhotos = f => { const out = []; let cur = { items: [], printedTotal: 0, printedQty: 0 };
+  for (const line of FX(f).split(/\r?\n/)) { let m;
+    if ((m = line.match(/^TOTAL\|(\d+)/))) { cur.printedTotal = Number(m[1]); }
+    else if ((m = line.match(/^QTY\|(\d+)/))) { cur.printedQty = Number(m[1]); }
+    else if ((m = line.match(/^ROW\|(\d*)\|(\d+)\|(\d*)\|(\d*)\|(.+)$/))) cur.items.push({ name: m[5], qty: Number(m[2]), buy_price: Number(m[3]) || 0, line_total: Number(m[4]) || 0 }); }
+  out.push(cur); return out; };
+g.receipt_ai = ['ai-A1.txt', 'ai-A2.txt', 'ai-C.txt'].flatMap(f => [[], known].map((k, i) => ({ fixture: f, known: i ? 'known' : 'none', photos: aiPhotos(f), ...attempt(() => X.analyzeAiPhotos(aiPhotos(f), k)) })));
+g.known = known;
+fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
+console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));

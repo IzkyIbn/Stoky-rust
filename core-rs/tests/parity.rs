@@ -1,0 +1,163 @@
+//! Uji paritas: keluaran Rust harus identik dengan kode JavaScript asli (parity/golden.json).
+use serde_json::{json, Value};
+use std::fs;
+use std::path::PathBuf;
+use stoky_core::{api, receipt};
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("parity")
+}
+
+fn golden() -> Value {
+    serde_json::from_str(&fs::read_to_string(root().join("golden.json")).expect("golden.json")).expect("json golden")
+}
+
+fn fixture(name: &str) -> String {
+    fs::read_to_string(root().join("fixtures").join(name)).expect("fixture")
+}
+
+fn eq(a: &Value, b: &Value, path: &str) {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => {
+            let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
+            assert!((x - y).abs() <= 1e-9 * x.abs().max(y.abs()).max(1.0), "{path}: {x} != {y}");
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            let mut kx: Vec<_> = x.keys().collect();
+            let mut ky: Vec<_> = y.keys().collect();
+            kx.sort();
+            ky.sort();
+            assert_eq!(kx, ky, "{path}: kunci berbeda");
+            for k in x.keys() {
+                eq(&x[k], &y[k], &format!("{path}.{k}"));
+            }
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            assert_eq!(x.len(), y.len(), "{path}: panjang berbeda");
+            for (i, (p, q)) in x.iter().zip(y).enumerate() {
+                eq(p, q, &format!("{path}[{i}]"));
+            }
+        }
+        _ => assert_eq!(a, b, "{path}"),
+    }
+}
+
+fn run(s: &str) -> Value {
+    serde_json::from_str(s).expect("keluaran api harus JSON")
+}
+
+fn expected(c: &Value) -> Value {
+    if c.get("ok").is_some() { json!({ "ok": c["ok"] }) } else { json!({ "err": c["err"] }) }
+}
+
+#[test]
+fn csv_parse_detect_serialize_filename_template() {
+    let g = golden();
+    for c in g["csv_parse"].as_array().unwrap() {
+        let got = run(&api::parse_csv_rows(c["text"].as_str().unwrap(), c["delim"].as_str().unwrap()));
+        eq(&got, &expected(c), &format!("csv_parse {}", c["text"]));
+    }
+    for c in g["csv_detect"].as_array().unwrap() {
+        assert_eq!(api::detect_csv_delimiter(c["text"].as_str().unwrap()), c["ok"].as_str().unwrap(), "{}", c["text"]);
+    }
+    for c in g["csv_filename"].as_array().unwrap() {
+        let name = c["name"].as_str().unwrap_or("");
+        assert_eq!(api::sanitize_csv_filename(name), c["ok"].as_str().unwrap(), "{}", c["name"]);
+    }
+    assert_eq!(api::csv_template(), g["csv_template"].as_str().unwrap());
+}
+
+#[test]
+fn csv_serialize() {
+    let g = golden();
+    for c in g["csv_serialize"].as_array().unwrap() {
+        let rows: Vec<Vec<String>> = c["rows"].as_array().unwrap().iter()
+            .map(|r| r.as_array().unwrap().iter().map(|v| v.as_str().unwrap_or("").to_string()).collect()).collect();
+        assert_eq!(stoky_core::csvutil::serialize_csv(&rows, c["delim"].as_str().unwrap()), c["ok"].as_str().unwrap());
+    }
+}
+
+#[test]
+fn category_status() {
+    let g = golden();
+    for c in g["category"].as_array().unwrap() {
+        assert_eq!(api::detect_category(c["cat"].as_str().unwrap_or(""), c["name"].as_str().unwrap_or("")), c["ok"].as_str().unwrap(), "{c}");
+    }
+    for c in g["status"].as_array().unwrap() {
+        assert_eq!(api::status_of(&c["item"].to_string(), 3, 6), c["ok"].as_str().unwrap(), "{c}");
+    }
+}
+
+fn mask(v: &mut Value) {
+    if let Some(items) = v.get_mut("items").and_then(|x| x.as_array_mut()) {
+        for it in items {
+            let id = it["id"].as_str().unwrap_or("").to_string();
+            let known = ["1", "9", "a", "z", "q", "<generated>"];
+            if !known.contains(&id.as_str()) || id == "<generated>" {
+                it["id"] = json!("<generated>");
+                it["sku"] = json!("<generated>");
+            }
+        }
+    }
+}
+
+#[test]
+fn backup_parse() {
+    let g = golden();
+    for c in g["backup"].as_array().unwrap() {
+        let mut got = run(&api::parse_backup(c["text"].as_str().unwrap(), 3, 6));
+        let mut want = expected(c);
+        if let Some(o) = got.get_mut("ok") { mask(o); }
+        if let Some(o) = want.get_mut("ok") { mask(o); }
+        eq(&got, &want, &format!("backup {}", &c["text"].as_str().unwrap()[..c["text"].as_str().unwrap().len().min(30)]));
+    }
+}
+
+#[test]
+fn helpers() {
+    let g = golden();
+    for c in g["dice"].as_array().unwrap() {
+        let got = receipt::dice_sim(c["a"].as_str().unwrap(), c["b"].as_str().unwrap());
+        assert!((got - c["ok"].as_f64().unwrap()).abs() < 1e-12, "{c}");
+    }
+    for c in g["name_key"].as_array().unwrap() {
+        assert_eq!(receipt::stock_name_key(c["n"].as_str().unwrap()), c["ok"].as_str().unwrap(), "{c}");
+    }
+    for c in g["ai_clean"].as_array().unwrap() {
+        assert_eq!(receipt::clean_ai_name(c["n"].as_str()), c["ok"].as_str().unwrap(), "{c}");
+    }
+    for c in g["rp"].as_array().unwrap() {
+        let n = c["n"].as_f64().or_else(|| c["n"].as_str().and_then(|s| s.parse().ok())).unwrap();
+        assert_eq!(stoky_core::jsnum::rp(n), c["ok"].as_str().unwrap());
+    }
+}
+
+#[test]
+fn receipt_ocr_matches_js() {
+    let g = golden();
+    for c in g["receipt_ocr"].as_array().unwrap() {
+        let known = if c["known"] == "known" { g["known"].to_string() } else { "[]".to_string() };
+        let got = run(&api::analyze_receipt(&fixture(c["fixture"].as_str().unwrap()), &known));
+        eq(&got, &expected(c), &format!("ocr {} {}", c["fixture"], c["known"]));
+    }
+}
+
+#[test]
+fn receipt_score_matches_js() {
+    let g = golden();
+    for c in g["receipt_score"].as_array().unwrap() {
+        let mut got = run(&api::score_candidate(&fixture(c["fixture"].as_str().unwrap()), "[]", 70.0));
+        got["ok"].as_object_mut().unwrap().remove("text");
+        eq(&got, &expected(c), &format!("score {}", c["fixture"]));
+    }
+}
+
+#[test]
+fn receipt_ai_matches_js() {
+    let g = golden();
+    for c in g["receipt_ai"].as_array().unwrap() {
+        let known = if c["known"] == "known" { g["known"].to_string() } else { "[]".to_string() };
+        let got = run(&api::analyze_ai(&c["photos"].to_string(), &known));
+        eq(&got, &expected(c), &format!("ai {} {}", c["fixture"], c["known"]));
+    }
+}

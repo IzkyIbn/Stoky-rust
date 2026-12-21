@@ -1,0 +1,45 @@
+use fancy_regex::Regex;
+use std::sync::LazyLock;
+
+pub const CATS: [&str; 7] = ["LCD", "Baterai", "Fleksibel", "Papan Cas", "Tombol Luar", "Aksesoris", "Lainnya"];
+
+/// Kompilasi regex dengan \d, \w, \W versi ASCII (sama dengan JavaScript).
+pub fn rx(p: &str) -> Regex {
+    let q = p.replace("\\W", "[^A-Za-z0-9_]").replace("\\w", "[A-Za-z0-9_]").replace("\\d", "[0-9]");
+    Regex::new(&q).unwrap_or_else(|e| panic!("regex tidak valid {p}: {e}"))
+}
+
+pub static PHONE_BRANDS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
+    vec![
+        ("Oppo", rx(r"(?i)\boppo\b")), ("Vivo", rx(r"(?i)\bvivo\b")), ("Realme", rx(r"(?i)real\s*me|relme|relmer")),
+        ("Xiaomi", rx(r"(?i)xiaomi|redmi|poco")), ("Samsung", rx(r"(?i)samsung|galaxy")), ("Infinix", rx(r"(?i)infinix")),
+        ("iPhone", rx(r"(?i)iphone|apple")), ("Tecno", rx(r"(?i)\btecno\b")), ("itel", rx(r"(?i)\bitel\b")),
+        ("Huawei", rx(r"(?i)huawei|honor")), ("Asus", rx(r"(?i)\basus\b|zenfone|rog phone")), ("Lenovo", rx(r"(?i)lenovo|legion phone")),
+        ("Motorola", rx(r"(?i)motorola|moto\s*[gex]")), ("Nokia", rx(r"(?i)\bnokia\b")), ("Sony", rx(r"(?i)sony|xperia")),
+        ("Google Pixel", rx(r"(?i)google pixel|pixel\s*[0-9]")),
+    ]
+});
+
+pub static PART_BRANDS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
+    vec![
+        ("Black Meetoo", rx(r"(?i)black\s*meetoo|\bmeetoo\b")),
+        ("ORI Super", rx(r"(?i)\bori\s*super\b")),
+        ("ORI 120%", rx(r"(?i)\bori\s*120\s*%")),
+    ]
+});
+
+fn matches(list: &[(&'static str, Regex)], text: &str) -> Vec<String> {
+    list.iter().filter(|(_, r)| r.is_match(text).unwrap_or(false)).map(|(b, _)| b.to_string()).collect()
+}
+
+pub fn phone_brands_in(text: &str) -> Vec<String> {
+    matches(&PHONE_BRANDS, text)
+}
+
+pub fn part_brands_in(text: &str) -> Vec<String> {
+    matches(&PART_BRANDS, text)
+}
+
+pub fn is(re: &Regex, s: &str) -> bool {
+    re.is_match(s).unwrap_or(false)
+}

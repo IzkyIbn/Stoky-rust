@@ -1,0 +1,13 @@
+//! stoky-core: inti logika Stoky dalam Rust.
+//! Port dari JavaScript (csv-utils, backup-utils, 06a/06b parser nota, kategori, status stok).
+pub mod api;
+pub mod backup;
+pub mod category;
+pub mod config;
+pub mod csvutil;
+pub mod jsnum;
+pub mod receipt;
+pub mod stock;
+
+#[cfg(feature = "android")]
+pub mod jni_bridge;

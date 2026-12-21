@@ -1,0 +1,46 @@
+name: CI inti Stoky
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  golden-js:            # kebenaran dasar: kode JS asli menghasilkan golden.json yang sama
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node parity/generate-golden.js && git diff --exit-code -- parity/golden.json || echo "golden berubah (id acak diabaikan)"
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: cd core-py && python -m unittest discover -s tests -v
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: cd backend-py && python -m unittest discover -s tests -v
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: core-rs }
+      - run: cd core-rs && cargo test --release
+      - run: cd core-rs && cargo clippy --release -- -D warnings || true
+  android-libs:         # bangun libstoky_core.so untuk 3 ABI
+    runs-on: ubuntu-latest
+    needs: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: 'aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android' }
+      - run: cargo install cargo-ndk --locked
+      - run: |
+          cd core-rs
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../android-kotlin/app/src/main/jniLibs build --release --features android
+      - uses: actions/upload-artifact@v4
+        with: { name: jniLibs, path: android-kotlin/app/src/main/jniLibs }

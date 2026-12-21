@@ -1,0 +1,9 @@
+target/
+__pycache__/
+*.pyc
+android-kotlin/app/src/main/jniLibs/
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
