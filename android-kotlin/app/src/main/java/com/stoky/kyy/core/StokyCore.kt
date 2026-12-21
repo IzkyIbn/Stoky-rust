@@ -30,6 +30,9 @@ object StokyCore {
 
     @JvmStatic private external fun nativeResolveSku(others: String, typed: String, current: String): String
 
+    @JvmStatic private external fun nativeImportCsv(text: String, options: String): String
+    @JvmStatic private external fun nativeMergeImport(items: String, rows: String, options: String): String
+
     class CoreException(message: String) : Exception(message)
 
     private fun unwrap(reply: String): JsonElement {
@@ -42,6 +45,12 @@ object StokyCore {
         val others = JsonArray(otherSkus.map { JsonPrimitive(it) }).toString()
         return (unwrap(nativeResolveSku(others, typed, current)) as JsonPrimitive).content
     }
+
+    fun importCsv(text: String, low: Int, safe: Int): JsonArray =
+        unwrap(nativeImportCsv(text, "{\"low\":$low,\"safe\":$safe}")) as JsonArray
+
+    fun mergeImport(items: JsonArray, rows: JsonArray, mode: String, low: Int, safe: Int, idBase: Long): JsonObject =
+        unwrap(nativeMergeImport(items.toString(), rows.toString(), "{\"mode\":\"$mode\",\"low\":$low,\"safe\":$safe,\"idBase\":$idBase}")).jsonObject
 
     fun version(): String = nativeVersion("")
     fun csvTemplate(): String = nativeCsvTemplate("")

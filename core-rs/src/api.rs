@@ -1,7 +1,7 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
-use crate::{backup, category, csvutil, receipt, sku, stock};
+use crate::{backup, category, csvutil, import, receipt, sku, stock};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -89,4 +89,30 @@ pub fn resolve_sku(others: &str, typed: &str, current: &str) -> String {
         return ok(&sku::next(&list));
     }
     ok(&typed)
+}
+
+/// options = {"low": n, "safe": n, "mode": "MERGE"|"OVERWRITE"|"SKIP", "idBase": n}
+fn options(json_text: &str) -> (StockSettings, String, u64) {
+    let o = parse(json_text);
+    let n = |k: &str, d: i64| o.get(k).and_then(Value::as_i64).unwrap_or(d);
+    (
+        StockSettings { low: n("low", DEFAULT_SETTINGS.low), safe: n("safe", DEFAULT_SETTINGS.safe) },
+        o.get("mode").and_then(Value::as_str).unwrap_or("MERGE").to_string(),
+        o.get("idBase").and_then(Value::as_u64).unwrap_or(0),
+    )
+}
+
+pub fn import_csv(text: &str, opts: &str) -> String {
+    match import::parse_csv(text, options(opts).0) {
+        Ok(rows) => ok(&rows),
+        Err(e) => err(&e),
+    }
+}
+
+pub fn merge_import(items: &str, rows: &str, opts: &str) -> String {
+    let (settings, mode, id_base) = options(opts);
+    match (serde_json::from_str::<Vec<Value>>(items), serde_json::from_str::<Vec<Value>>(rows)) {
+        (Ok(i), Ok(r)) => ok(&import::merge(i, &r, &mode, settings, id_base)),
+        _ => err("Data impor tidak valid."),
+    }
 }

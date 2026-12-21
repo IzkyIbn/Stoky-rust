@@ -5,6 +5,7 @@ pub mod backup;
 pub mod category;
 pub mod config;
 pub mod csvutil;
+pub mod import;
 pub mod jsnum;
 pub mod receipt;
 pub mod sku;

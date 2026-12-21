@@ -14,8 +14,11 @@ import com.stoky.kyy.data.applyCart
 import com.stoky.kyy.data.decodeItems
 import com.stoky.kyy.data.encodeBackup
 import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.UUID
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -42,8 +45,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         return try { store.save(next); data = next; true } catch (e: Exception) { message = "Gagal menyimpan: ${e.message}"; false }
     }
 
+    private fun Data.log(text: String, kind: String) =
+        logged(text, kind, LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yy HH.mm")))
+
     fun status(item: Item): StockStatus = StokyCore.statusOf(
-        Json.encodeToJsonElement(Item.serializer(), item).jsonObject, data.low, data.safe,
+        Json { encodeDefaults = true }.encodeToJsonElement(Item.serializer(), item).jsonObject, data.low, data.safe,
     )
 
     /** Mengembalikan true bila tersimpan; SKU kembar ditolak oleh inti Rust. */
@@ -58,10 +64,13 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             name = draft.name.trim(), brand = draft.phoneBrand,
         )
         val items = if (draft.id.isEmpty()) listOf(item) + data.items else data.items.map { if (it.id == item.id) item else it }
-        commit(data.copy(items = items))
+        commit(data.copy(items = items).log("${if (draft.id.isEmpty()) "Tambah" else "Edit"} ${item.name}", if (draft.id.isEmpty()) "RESTOCK" else "EDIT"))
     } catch (e: Exception) { message = e.message; false }
 
-    fun delete(id: String) { if (commit(data.copy(items = data.items.filter { it.id != id }))) cart = cart - id }
+    fun delete(id: String) {
+        val name = data.items.firstOrNull { it.id == id }?.name ?: return
+        if (commit(data.copy(items = data.items.filter { it.id != id }).log("Hapus $name", "EDIT"))) cart = cart - id
+    }
 
     fun addToCart(id: String, delta: Long) {
         val n = (cart[id] ?: 0) + delta
@@ -72,13 +81,32 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun checkout() {
         val pcs = cart.values.sum()
-        if (commit(data.copy(items = applyCart(data.items, cart, cartOut)))) {
+        val next = data.copy(items = applyCart(data.items, cart, cartOut))
+            .log("${if (cartOut) "Jual" else "Restock"} $pcs pcs", if (cartOut) "SALE" else "RESTOCK")
+        if (commit(next)) {
             message = "${if (cartOut) "Jual" else "Restock"} $pcs pcs selesai"
             cart = emptyMap()
         }
     }
 
     fun rename(name: String) { commit(data.copy(storeName = name.trim().ifEmpty { "Toko Sparepart" })) }
+
+    /** Baca CSV menjadi baris pratinjau; stok belum berubah. */
+    fun readCsv(text: String): JsonArray? = try {
+        StokyCore.importCsv(text, data.low, data.safe).also { require(it.isNotEmpty()) { "Tidak ada baris barang di CSV." } }
+    } catch (e: Exception) { message = e.message; null }
+
+    fun commitImport(rows: JsonArray, mode: String) {
+        try {
+            val current = JsonArray(data.items.map { Json { encodeDefaults = true }.encodeToJsonElement(Item.serializer(), it) })
+            val result = StokyCore.mergeImport(current, rows, mode, data.low, data.safe, System.currentTimeMillis())
+            val count = { key: String -> result[key]!!.jsonPrimitive.content }
+            val text = "Impor +${count("added")}, digabung ${count("merged")}, dilewati ${count("skipped")}"
+            if (commit(data.copy(items = decodeItems(result["items"]!!.jsonArray)).log(text, "IMPORT"))) message = text
+        } catch (e: Exception) { message = e.message }
+    }
+
+    fun csvTemplate(): String = "\uFEFF" + StokyCore.csvTemplate()
 
     fun backupText(): String = encodeBackup(data)
 
@@ -96,6 +124,6 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun apply(restored: Data) {
         locked = false // pemulihan backup adalah jalan keluar resmi dari data rusak
-        if (commit(restored)) { cart = emptyMap(); message = "Restore berhasil: ${restored.items.size} barang" }
+        if (commit(restored.copy(logs = data.logs).log("Restore JSON (${restored.items.size} barang)", "BACKUP"))) { cart = emptyMap(); message = "Restore berhasil: ${restored.items.size} barang" }
     }
 }

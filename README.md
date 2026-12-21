@@ -9,14 +9,14 @@ paritas terhadap kode JS asli (`parity/golden.json` dihasilkan dengan menjalanka
 | Bagian yang sama | Rust `core-rs/` | **Lulus 9/9 uji paritas** |
 | Jembatan JNI + model data | Rust (`jni_bridge.rs`) + Kotlin `android-kotlin/` | Ditulis, belum dikompilasi |
 | Tools CLI (validasi backup/CSV, analisis nota) | Python `tools/` | Siap |
-| UI (Home, Stok, Kasir, Pengaturan, OCR ML Kit) | Kotlin Compose | **Tahap 2 berjalan:** Stok, Kasir, Pengaturan (backup/restore). Home, OCR/AI belum |
+| UI (Home, Stok, Kasir, Pengaturan, OCR ML Kit) | Kotlin Compose | **Tahap 2 berjalan:** Dasbor, Stok, Kasir, Riwayat, backup/restore, impor CSV. OCR/AI belum |
 | Worker AI Gemini (`backend-py/`) | JS → Python | **Selesai: 11/11 uji lulus**, termasuk paritas dengan worker.js v1.0.10; **belum** disamakan dengan v1.6.20.1 (multi API key) |
 
 Uji: `cd core-py && python -m unittest discover -s tests -v` · `cd core-rs && cargo test --release`
 
 ## Belum dipindahkan dari v1.6.20.1
 
-Gabung baris kembar dan panel Kesehatan Data, log aktivitas, filter merek, impor baris CSV, pembaruan Worker (multi API key), perbaikan gambar nota, verifikasi model HP, saran barang, smart stock, dan seluruh UI.
+Gabung baris kembar dan panel Kesehatan Data, filter merek, pembaruan Worker (multi API key), perbaikan gambar nota, verifikasi model HP, saran barang, smart stock, dan seluruh UI.
 
 ## APK uji
 

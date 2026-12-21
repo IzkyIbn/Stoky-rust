@@ -63,6 +63,23 @@ const skuLists = [[], ['SKU-001', 'SKU-002'], ['sku-009', 'X-500', 'OCR-004'], [
 g.sku_next = skuLists.map(skus => ({ skus, ok: X.nextSkuFrom(skus) }));
 g.sku_taken = [[['SKU-001'], ' sku-001 '], [['SKU-001'], 'SKU-002'], [['A'], ''], [[], 'A']].map(([skus, value]) => ({ skus, value, ok: X.skuTaken(skus, value) }));
 g.sku_preview = ['OCR-001', 'ai-2', 'NOTA-10', 'FOTO-1', 'CSV-7', 'SKU-001', 'AI-', 'XAI-1', ''].map(v => ({ value: v, ok: X.isPreviewSku(v) }));
+// Impor CSV dan commit dijalankan dari kode asli dengan DOM tiruan.
+const slice = (f, from, to) => { const s = L(f), a = s.indexOf(from), b = s.indexOf(to, a); if (a < 0 || b < 0) throw new Error('potongan tidak ditemukan di ' + f); return s.slice(a, b); };
+const els = {}; ctx.$ = id => els[id] || (els[id] = {});
+vm.runInContext(`var items=[], prevItems=[]; const renderPreview=()=>{}, renderAll=()=>{}, closeModal=()=>{}, addLog=()=>{}, toast=()=>{};
+  class FileReader { readAsText(t) { this.result = t; this.onload(); } }`, ctx);
+vm.runInContext(slice('08-csv-import.js', "$('csvInput').onchange", "$('tplBtn')") + slice('06-receipt-ocr.js', "$('commitImportBtn').onclick", 'const setReceiptFiles'), ctx);
+const csvFiles = [
+  'SKU,Nama,Kategori,Merek HP,Merek Part,Stok,Menipis ≤,Aman ≥,Modal,Jual\r\nSKU-001,LCD Oppo A57,,,,3,2,5,Rp 135.000,220000\r\n,Baterai Redmi Note 10 ORI Super,,Xiaomi/POCO,,-4,,,75000,\r\n',
+  'nama;stok;modal\nTempered Glass Moto G5;10;7500\n;3;1\nKode Saja;abc;1-2',
+  'A1,Fleksibel Vivo Y17,x,,2,1000,2000\nA2,Case Itel\n',
+  'Kode\tNama Barang\tJumlah\tMinQty\nZ\tPapan Cas Infinix\t4\t9', 'a,"b', ''
+];
+g.csv_import = csvFiles.map(text => ({ text, ...attempt(() => { ctx.prevItems = []; let msg = ''; vm.runInContext('parseCsvRows', ctx); const raw = text.replace(/^\uFEFF/, ''); const rec = X.parseCsvRows(raw, X.detectCsvDelimiter(raw)); if (!rec.length) throw new Error('CSV kosong.'); ctx.$('csvInput').onchange({ target: { files: [text || ' '] } }); return ctx.prevItems; }) }));
+const stok = [{ id: 'a', sku: 'SKU-001', name: 'LCD Oppo A57', category: 'LCD', brand: 'Oppo', qty: 2, min_qty: 3, safe_qty: 6, buy_price: 100, sell_price: 200 }, { id: 'b', sku: 'SKU-007', name: 'Dobel', qty: 1 }, { id: 'c', sku: 'SKU-008', name: 'dobel', qty: 1 }];
+const rows = [{ sku: 'SKU-001', name: 'LCD Oppo A57', category: 'LCD', brand: 'Oppo', qty: 3, min_qty: 1, safe_qty: 4, buy_price: 0, sell_price: 250 }, { sku: 'SKU-001', name: 'Baru Satu', category: 'aneh', qty: 1 }, { sku: 'X-9', name: 'Baru Dua', phone_brand: 'Vivo', qty: 2, min_qty: 5 }, { sku: 'AI-001', name: 'Dobel', qty: 1 }, { sku: '', name: 'Baru Satu', qty: 4, buy_price: 50 }];
+rows.forEach(r => { r.category = r.category || 'Lainnya'; r.brand = r.brand || ''; });
+g.merge = ['MERGE', 'OVERWRITE', 'SKIP'].map(mode => { ctx.items = JSON.parse(JSON.stringify(stok)); ctx.prevItems = JSON.parse(JSON.stringify(rows)); ctx.$('conflictMode').value = mode; ctx.$('commitImportBtn').onclick(); return { mode, items: stok, rows, ok: J(ctx.items).map(i => ({ ...i, id: /^\d+$/.test(i.id) ? '<baru>' : i.id })) }; });
 g.known = known;
 fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
 console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));

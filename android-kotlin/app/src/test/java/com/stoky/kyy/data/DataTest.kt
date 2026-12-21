@@ -14,11 +14,22 @@ class DataTest {
         assertEquals(7, applyCart(listOf(item), mapOf("1" to 5L), out = false).single().qty)
     }
 
+    @Test fun restockPlanPutsEmptyFirstAndLogsAreCapped() {
+        val low = item.copy(id = "2", qty = 1, safeQty = 20)
+        val empty = item.copy(id = "3", qty = 0, safeQty = 6)
+        val full = item.copy(id = "4", qty = 50)
+        assertEquals(listOf("3", "2", "1"), restockPlan(listOf(item, low, empty, full)).map { it.item.id })
+        var data = Data()
+        repeat(130) { data = data.logged("t$it", "EDIT", "x") }
+        assertEquals(120, data.logs.size)
+        assertEquals("t129", data.logs.first().text)
+    }
+
     @Test fun saveLoadRoundTripAndCorruptFileThrows() {
         val file = File.createTempFile("stoky", ".json").apply { delete() }
         val store = Store(file)
         assertNull(store.load())
-        val data = Data("Toko A", listOf(item), 2, 5)
+        val data = Data("Toko A", listOf(item), 2, 5, listOf(LogEntry("x", "Tambah LCD", "RESTOCK")))
         store.save(data)
         store.save(data)
         assertEquals(data, store.load())

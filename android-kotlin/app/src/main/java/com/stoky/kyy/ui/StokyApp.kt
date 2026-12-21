@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stoky.kyy.StokViewModel
@@ -14,7 +15,7 @@ import com.stoky.kyy.StokViewModel
 @Composable
 fun StokyApp(vm: StokViewModel = viewModel()) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-        var tab by rememberSaveable { mutableIntStateOf(0) }
+        var tab by rememberSaveable { mutableIntStateOf(1) } // buka langsung di Stok
         val snackbar = remember { SnackbarHostState() }
         LaunchedEffect(vm.message) { vm.message?.let { snackbar.showSnackbar(it); vm.message = null } }
         Scaffold(
@@ -23,16 +24,18 @@ fun StokyApp(vm: StokViewModel = viewModel()) {
             bottomBar = {
                 NavigationBar {
                     val pcs = vm.cart.values.sum()
-                    listOf("Stok", if (pcs > 0) "Kasir ($pcs)" else "Kasir", "Pengaturan").forEachIndexed { i, label ->
-                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = {}, label = { Text(label) })
+                    listOf("Dasbor", "Stok", if (pcs > 0) "Kasir ($pcs)" else "Kasir", "Riwayat", "Atur").forEachIndexed { i, label ->
+                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = {}, label = { Text(label, maxLines = 1) }, modifier = Modifier.testTag("tab$i"))
                     }
                 }
             },
         ) { padding ->
             Box(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp)) {
                 when (tab) {
-                    0 -> StockScreen(vm)
-                    1 -> CartScreen(vm)
+                    0 -> DashboardScreen(vm)
+                    1 -> StockScreen(vm)
+                    2 -> CartScreen(vm)
+                    3 -> HistoryScreen(vm)
                     else -> SettingsScreen(vm)
                 }
             }

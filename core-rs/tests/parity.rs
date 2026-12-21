@@ -184,3 +184,27 @@ fn sku_matches_js() {
         assert_eq!(stoky_core::sku::is_preview(c["value"].as_str().unwrap()), c["ok"].as_bool().unwrap(), "{c}");
     }
 }
+
+#[test]
+fn csv_import_matches_js() {
+    let g = golden();
+    for c in g["csv_import"].as_array().unwrap() {
+        let got = run(&api::import_csv(c["text"].as_str().unwrap(), r#"{"low":3,"safe":6}"#));
+        eq(&got, &expected(c), &format!("impor {}", c["text"]));
+    }
+}
+
+#[test]
+fn merge_matches_js() {
+    let g = golden();
+    for c in g["merge"].as_array().unwrap() {
+        let opts = json!({ "mode": c["mode"], "low": 3, "safe": 6, "idBase": 1000 }).to_string();
+        let mut got = run(&api::merge_import(&c["items"].to_string(), &c["rows"].to_string(), &opts))["ok"]["items"].clone();
+        for it in got.as_array_mut().unwrap() {
+            if it["id"].as_str().unwrap().bytes().all(|b| b.is_ascii_digit()) {
+                it["id"] = json!("<baru>");
+            }
+        }
+        eq(&got, &c["ok"], &format!("gabung {}", c["mode"]));
+    }
+}
