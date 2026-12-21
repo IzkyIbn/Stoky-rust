@@ -123,11 +123,15 @@ pub struct Group {
     pub items: Vec<Line>,
     pub total: i64,
     pub qty_printed: i64,
+    #[serde(rename = "duplicateKept", default, skip_serializing_if = "Option::is_none")]
+    pub duplicate_kept: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Analysis {
     pub items: Vec<Line>,
+    #[serde(rename = "droppedRows", default, skip_serializing_if = "Option::is_none")]
+    pub dropped_rows: Option<usize>,
     pub groups: Vec<Group>,
     pub summary: String,
 }
@@ -689,7 +693,7 @@ pub fn finalize_groups(mut groups: Vec<Group>, known: &Value) -> Analysis {
         format!("jumlah harga {}", rp(sum_lines(&all) as f64)),
     ];
     parts.extend(summary);
-    Analysis { items: all, groups, summary: parts.join(" · ") }
+    Analysis { items: all, dropped_rows: None, groups, summary: parts.join(" · ") }
 }
 
 pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
@@ -715,11 +719,11 @@ pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
         cur.extend(detect_receipt_items(p));
         let totals = printed_totals(p);
         if !totals.is_empty() {
-            groups.push(Group { items: std::mem::take(&mut cur), total: totals.iter().sum(), qty_printed: printed_qtys(p).iter().sum() });
+            groups.push(Group { items: std::mem::take(&mut cur), total: totals.iter().sum(), qty_printed: printed_qtys(p).iter().sum(), duplicate_kept: None });
         }
     }
     if !cur.is_empty() {
-        groups.push(Group { items: cur, total: 0, qty_printed: 0 });
+        groups.push(Group { items: cur, total: 0, qty_printed: 0, duplicate_kept: None });
     }
     finalize_groups(groups, known)
 }
@@ -837,6 +841,12 @@ pub fn ai_row_to_item(r: &Value, idx: usize) -> Option<Line> {
     if truthy(r.get("name_unsure")) {
         flags.push("AI ragu pada tulisan nama, cek dengan foto".into());
     }
+    if truthy(r.get("price_unsure")) {
+        flags.push("harga belum pasti, cek dengan foto".into());
+    }
+    if unit == 0 && total == 0 {
+        flags.push("harga belum terbaca (0), isi manual atau cek dengan foto".into());
+    }
     let brand = phone_brands_in(&name).join(" / ");
     let sp = split_receipt_name(&name);
     Some(Line {
@@ -859,32 +869,76 @@ pub fn ai_row_to_item(r: &Value, idx: usize) -> Option<Line> {
     })
 }
 
+fn ai_row_key(it: &Line) -> (String, i64, i64, i64) {
+    let mut name = String::new();
+    for c in it.name.to_lowercase().chars() {
+        if c.is_ascii_lowercase() || c.is_ascii_digit() {
+            name.push(c);
+        } else if !name.ends_with(' ') {
+            name.push(' ');
+        }
+    }
+    (name.trim().to_string(), it.qty.max(1), it.buy_price.max(0), it.line_total.max(0))
+}
+
+fn rows_qty(rows: &[Line]) -> i64 {
+    rows.iter().map(|i| i.qty.max(1)).sum()
+}
+
 pub fn analyze_ai_photos(photos: &Value, known: &Value) -> Analysis {
     let mut groups: Vec<Group> = Vec::new();
     let mut cur: Vec<Line> = Vec::new();
+    let mut raw: Vec<Line> = Vec::new();
+    let mut kept_keys: Vec<(String, i64, i64, i64)> = Vec::new();
+    let mut dropped = 0usize;
     let mut n = 0usize;
     if let Some(arr) = photos.as_array() {
         for p in arr {
+            // Baris sama pada foto yang bertumpuk dibuang, hanya terhadap foto tepat sebelumnya.
+            let mut budget = std::mem::take(&mut kept_keys);
             if let Some(rows) = p.get("items").and_then(|v| v.as_array()) {
                 for r in rows {
-                    if let Some(it) = ai_row_to_item(r, n) {
-                        cur.push(it);
-                        n += 1;
+                    let Some(it) = ai_row_to_item(r, n) else { continue };
+                    n += 1;
+                    raw.push(it.clone());
+                    let key = ai_row_key(&it);
+                    if let Some(pos) = budget.iter().position(|k| *k == key) {
+                        budget.remove(pos);
+                        continue;
                     }
+                    kept_keys.push(key);
+                    cur.push(it);
                 }
             }
             let total = to_int(p.get("printedTotal"));
             if total != 0 {
-                groups.push(Group { items: std::mem::take(&mut cur), total, qty_printed: to_int(p.get("printedQty")) });
+                let qty_printed = to_int(p.get("printedQty"));
+                let bare = raw.len() - cur.len();
+                let undo = bare > 0 && qty_printed > 0 && rows_qty(&raw) == qty_printed && rows_qty(&cur) != qty_printed;
+                let all = std::mem::take(&mut raw);
+                let kept = std::mem::take(&mut cur);
+                groups.push(Group { items: if undo { all } else { kept }, total, qty_printed, duplicate_kept: Some(undo) });
+                if !undo {
+                    dropped += bare;
+                }
+                kept_keys.clear();
             }
         }
     }
     if !cur.is_empty() {
-        groups.push(Group { items: cur, total: 0, qty_printed: 0 });
+        groups.push(Group { items: cur, total: 0, qty_printed: 0, duplicate_kept: None });
     }
+    let kept_notice = groups.iter().any(|g| g.duplicate_kept == Some(true));
     let mut res = finalize_groups(groups, known);
     for (i, it) in res.items.iter_mut().enumerate() {
         it.sku = format!("AI-{:03}", i + 1);
+    }
+    res.dropped_rows = Some(dropped);
+    if dropped > 0 {
+        res.summary = format!("{} · {} baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel)", res.summary, dropped);
+    }
+    if kept_notice {
+        res.summary = format!("{} · PERIKSA: baris kembar antar foto tidak dibuang karena jumlahnya sudah cocok dengan nota", res.summary);
     }
     res
 }

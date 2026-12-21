@@ -12,10 +12,10 @@ pub fn rx(p: &str) -> Regex {
 pub static PHONE_BRANDS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
     vec![
         ("Oppo", rx(r"(?i)\boppo\b")), ("Vivo", rx(r"(?i)\bvivo\b")), ("Realme", rx(r"(?i)real\s*me|relme|relmer")),
-        ("Xiaomi", rx(r"(?i)xiaomi|redmi|poco")), ("Samsung", rx(r"(?i)samsung|galaxy")), ("Infinix", rx(r"(?i)infinix")),
-        ("iPhone", rx(r"(?i)iphone|apple")), ("Tecno", rx(r"(?i)\btecno\b")), ("itel", rx(r"(?i)\bitel\b")),
-        ("Huawei", rx(r"(?i)huawei|honor")), ("Asus", rx(r"(?i)\basus\b|zenfone|rog phone")), ("Lenovo", rx(r"(?i)lenovo|legion phone")),
-        ("Motorola", rx(r"(?i)motorola|moto\s*[gex]")), ("Nokia", rx(r"(?i)\bnokia\b")), ("Sony", rx(r"(?i)sony|xperia")),
+        ("Xiaomi", rx(r"(?i)xiaomi|redmi|\bpoco\b|pocophone")), ("Samsung", rx(r"(?i)samsung|galaxy")), ("Infinix", rx(r"(?i)infinix")),
+        ("iPhone", rx(r"(?i)iphone|\bapple\b")), ("Tecno", rx(r"(?i)\btecno\b")), ("itel", rx(r"(?i)\bitel\b")),
+        ("Huawei", rx(r"(?i)huawei|honor")), ("Asus", rx(r"(?i)\basus\b|zenfone|rog phone")), ("Lenovo", rx(r"(?i)lenovo|\blegion\b|legion duel")),
+        ("Motorola", rx(r"(?i)motorola|\bmoto\b|moto\s*[gexz]\s*\d")), ("Nokia", rx(r"(?i)\bnokia\b")), ("Sony", rx(r"(?i)sony|xperia")),
         ("Google Pixel", rx(r"(?i)google pixel|pixel\s*[0-9]")),
     ]
 });

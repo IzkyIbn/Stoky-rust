@@ -55,11 +55,8 @@ class Parity(unittest.TestCase):
             try:
                 got = {"ok": parse_backup_text(c["text"], {"low": 3, "safe": 6})}
                 for it in got["ok"]["items"]:
-                    if it["id"] not in ("1", "9", "a", "z", "q"):
+                    if it["id"] not in ("1", "2", "3", "4", "5", "9", "a", "z", "q"):
                         it["id"] = "<generated>"
-                for it in got["ok"]["items"] + c.get("ok", {}).get("items", []):
-                    if it["id"] == "<generated>":
-                        it["sku"] = "<generated>"
             except BackupError as e:
                 got = {"err": str(e)}
             eq(got, {k: c[k] for k in ("ok", "err") if k in c}, c["text"][:40])
@@ -73,6 +70,10 @@ class Parity(unittest.TestCase):
             self.assertEqual(stock_name_key(c["n"]), c["ok"])
         for c in G["ai_clean"]:
             self.assertEqual(clean_ai_name(c["n"]), c["ok"], repr(c["n"]))
+
+    def test_receipt_ai_overlap(self):
+        for i, c in enumerate(G["receipt_ai_overlap"]):
+            eq(analyze_ai_photos(c["photos"], []), c["ok"], f"overlap{i}")
 
     def test_receipt_ocr(self):
         base = os.path.join(os.path.dirname(__file__), "..", "..", "parity", "fixtures")

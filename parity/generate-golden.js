@@ -16,7 +16,7 @@ const g = {};
 const csvIn = [
   ['SKU,Nama,Stok\r\nA1,LCD Oppo,3\r\n', ','], ['a;b;c\n1;"x;y";3', ';'], ['\uFEFFa,b\n"q""r",2', ','],
   ['x,"unclosed', ','], ['', ','], ['a,b\n\n\n1,2\n', ','], ['a\tb\n1\t2', '\t'], ['"multi\nline",z', ','],
-  ['  a , b  \r\n 1 , 2 ', ','], ['a,b\r1,2\r\n3,4', ',']
+  ['  a , b  \r\n 1 , 2 ', ','], ['a,b\r1,2\r\n3,4', ','], ['a, "b,c" ,d', ','], ['x,  "y"\n', ',']
 ];
 g.csv_parse = csvIn.map(([t, d]) => ({ text: t, delim: d, ...attempt(() => X.parseCsvRows(t, d)) }));
 g.csv_detect = ['a,b,c', 'a;b;c;d', 'a\tb\tc', 'x', '"a;b",c', ''].map(t => ({ text: t, ok: X.detectCsvDelimiter(t) }));
@@ -30,7 +30,8 @@ g.status = [{ qty: 0 }, { qty: 2, min_qty: 3 }, { qty: 3, min_qty: 3 }, { qty: 4
 const bk = [
   JSON.stringify({ meta: { storeName: 'Toko A', schema: 2 }, stockSettings: { low: 2, safe: 5 }, items: [{ id: '1', name: 'LCD A', qty: 3.7, buy_price: '1000', sell_price: 2000, category: 'LCD', brand: 'Oppo', notes: 'x' }, { id: '1', name: 'Dup id', qty: 1 }, { name: '' }, null, { id: '9', name: 'BAT', qty: -2, min_qty: 4, safe_qty: 3 }] }),
   JSON.stringify([{ id: 'a', name: 'Satu', qty: 1 }]), 'bukan json', JSON.stringify({ x: 1 }), JSON.stringify({ items: [] }), JSON.stringify({ items: [{ id: 'z' }] }),
-  JSON.stringify({ meta: { schema: 9 }, items: [{ id: 'q', name: 'N', min_qty: 'abc' }] })
+  JSON.stringify({ meta: { schema: 9 }, items: [{ id: 'q', name: 'N', min_qty: 'abc' }] }),
+  JSON.stringify([{ id: '1', name: 'A', sku: 'SKU-005' }, { id: '2', name: 'B', sku: 'sku-005' }, { id: '3', name: 'C' }, { id: '4', name: 'D', sku: 'SKU-007' }, { id: '5', name: 'E', sku: 'X' }])
 ];
 g.backup = bk.map(t => ({ text: t, ...attempt(() => { const r = X.parseBackupText(t, { low: 3, safe: 6 }); r.items.forEach(i => { if (/^r[0-9a-z]+\d+$/.test(i.id) && !['a','z','q','9'].includes(i.id)) i.id = '<generated>'; }); return r; }) }));
 g.backup_slug = ['Toko Saya!', '', null, 'ÄÖ 123'].map(s => ({ s, ok: X.backupSlug(s) }));
@@ -49,6 +50,15 @@ const aiPhotos = f => { const out = []; let cur = { items: [], printedTotal: 0, 
     else if ((m = line.match(/^ROW\|(\d*)\|(\d+)\|(\d*)\|(\d*)\|(.+)$/))) cur.items.push({ name: m[5], qty: Number(m[2]), buy_price: Number(m[3]) || 0, line_total: Number(m[4]) || 0 }); }
   out.push(cur); return out; };
 g.receipt_ai = ['ai-A1.txt', 'ai-A2.txt', 'ai-C.txt'].flatMap(f => [[], known].map((k, i) => ({ fixture: f, known: i ? 'known' : 'none', photos: aiPhotos(f), ...attempt(() => X.analyzeAiPhotos(aiPhotos(f), k)) })));
+const row = (name, qty, buy_price, line_total, extra) => ({ name, qty, buy_price, line_total, ...extra });
+const A = row('Baterai Poco X3', 1, 50000, 50000), B = row('LCD Lenovo Legion Duel', 2, 100000, 200000), C = row('Case Moto G5 Apple', 1, 0, 0, { price_unsure: true });
+const overlap = [
+  [{ items: [A, B] }, { items: [B, C], printedTotal: 250000, printedQty: 4 }],
+  [{ items: [A, B] }, { items: [B], printedTotal: 450000, printedQty: 5 }],
+  [{ items: [A], printedTotal: 50000 }, { items: [A], printedTotal: 50000 }],
+  [{ items: [A, A] }, { items: [A, row('Pocophone F1 Pineapple', 1, 0, 30000), row('Fleksibel Motorola Edge', 3, 10000, 0, { name_unsure: true })] }],
+];
+g.receipt_ai_overlap = overlap.map(p => ({ photos: p, ...attempt(() => X.analyzeAiPhotos(p, [])) }));
 g.known = known;
 fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
 console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));

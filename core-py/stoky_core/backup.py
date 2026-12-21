@@ -51,7 +51,12 @@ def _base36(n):
     return s or "0"
 
 
-def normalize_item(raw, defaults, used):
+def _sku_seq(v):
+    m = re.search(r"([0-9]+)\s*\Z", ("" if v is None else jsnum.js_str(v)).strip())
+    return int(m.group(1)) if m else 0
+
+
+def normalize_item(raw, defaults, used, state):
     if not isinstance(raw, dict):
         return None
     name = _text(raw.get("name"), 200)
@@ -70,8 +75,17 @@ def normalize_item(raw, defaults, used):
     min_qty = int(mn) if _is_int(mn) and mn >= 0 else defaults["low"]
     safe_qty = int(sf) if _is_int(sf) and sf > min_qty else max(defaults["safe"], min_qty + 1)
     brand = _text(raw.get("brand"), 60)
+    sku = _text(raw.get("sku"), 60)
+    if not sku or sku.upper() in state["used"]:
+        while True:
+            state["cursor"] += 1
+            sku = f"SKU-{state['cursor']:03d}"
+            if sku.upper() not in state["used"]:
+                break
+    state["used"].add(sku.upper())
+    state["cursor"] = max(state["cursor"], _sku_seq(sku))
     return {
-        "id": iid, "sku": _text(raw.get("sku"), 60) or f"SKU-{iid[-4:]}", "name": name,
+        "id": iid, "sku": sku, "name": name,
         "category": _text(raw.get("category"), 40) or "Lainnya",
         "phone_brand": _text(raw.get("phone_brand"), 60) or brand, "part_brand": _text(raw.get("part_brand"), 60), "brand": brand,
         "qty": int(max(0, __import__("math").floor(_num(raw.get("qty"))))), "min_qty": min_qty, "safe_qty": safe_qty,
@@ -92,8 +106,9 @@ def parse_backup_text(text, defaults):
     if not isinstance(lst, list):
         raise BackupError("Format backup tidak dikenali: daftar barang tidak ditemukan.")
     used, items = set(), []
+    state = {"cursor": max((_sku_seq(r.get("sku")) for r in lst if isinstance(r, dict)), default=0), "used": set()}
     for r in lst:
-        it = normalize_item(r, defaults, used)
+        it = normalize_item(r, defaults, used, state)
         if it:
             items.append(it)
     if not items:

@@ -125,6 +125,27 @@
      "4"
     ]
    ]
+  },
+  {
+   "text": "a, \"b,c\" ,d",
+   "delim": ",",
+   "ok": [
+    [
+     "a",
+     "b,c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "text": "x,  \"y\"\n",
+   "delim": ",",
+   "ok": [
+    [
+     "x",
+     "y"
+    ]
+   ]
   }
  ],
  "csv_detect": [
@@ -374,7 +395,7 @@
     "items": [
      {
       "id": "1",
-      "sku": "SKU-1",
+      "sku": "SKU-001",
       "name": "LCD A",
       "category": "LCD",
       "phone_brand": "Oppo",
@@ -389,7 +410,7 @@
      },
      {
       "id": "<generated>",
-      "sku": "SKU-ilh2",
+      "sku": "SKU-002",
       "name": "Dup id",
       "category": "Lainnya",
       "phone_brand": "",
@@ -404,7 +425,7 @@
      },
      {
       "id": "9",
-      "sku": "SKU-9",
+      "sku": "SKU-003",
       "name": "BAT",
       "category": "Lainnya",
       "phone_brand": "",
@@ -433,7 +454,7 @@
     "items": [
      {
       "id": "a",
-      "sku": "SKU-a",
+      "sku": "SKU-001",
       "name": "Satu",
       "category": "Lainnya",
       "phone_brand": "",
@@ -475,7 +496,7 @@
     "items": [
      {
       "id": "q",
-      "sku": "SKU-q",
+      "sku": "SKU-001",
       "name": "N",
       "category": "Lainnya",
       "phone_brand": "",
@@ -493,6 +514,92 @@
     "storeName": "",
     "stockSettings": null,
     "newerSchema": true
+   }
+  },
+  {
+   "text": "[{\"id\":\"1\",\"name\":\"A\",\"sku\":\"SKU-005\"},{\"id\":\"2\",\"name\":\"B\",\"sku\":\"sku-005\"},{\"id\":\"3\",\"name\":\"C\"},{\"id\":\"4\",\"name\":\"D\",\"sku\":\"SKU-007\"},{\"id\":\"5\",\"name\":\"E\",\"sku\":\"X\"}]",
+   "ok": {
+    "items": [
+     {
+      "id": "1",
+      "sku": "SKU-005",
+      "name": "A",
+      "category": "Lainnya",
+      "phone_brand": "",
+      "part_brand": "",
+      "brand": "",
+      "qty": 0,
+      "min_qty": 3,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0,
+      "notes": ""
+     },
+     {
+      "id": "2",
+      "sku": "SKU-008",
+      "name": "B",
+      "category": "Lainnya",
+      "phone_brand": "",
+      "part_brand": "",
+      "brand": "",
+      "qty": 0,
+      "min_qty": 3,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0,
+      "notes": ""
+     },
+     {
+      "id": "3",
+      "sku": "SKU-009",
+      "name": "C",
+      "category": "Lainnya",
+      "phone_brand": "",
+      "part_brand": "",
+      "brand": "",
+      "qty": 0,
+      "min_qty": 3,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0,
+      "notes": ""
+     },
+     {
+      "id": "4",
+      "sku": "SKU-007",
+      "name": "D",
+      "category": "Lainnya",
+      "phone_brand": "",
+      "part_brand": "",
+      "brand": "",
+      "qty": 0,
+      "min_qty": 3,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0,
+      "notes": ""
+     },
+     {
+      "id": "5",
+      "sku": "X",
+      "name": "E",
+      "category": "Lainnya",
+      "phone_brand": "",
+      "part_brand": "",
+      "brand": "",
+      "qty": 0,
+      "min_qty": 3,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0,
+      "notes": ""
+     }
+    ],
+    "skipped": 0,
+    "storeName": "",
+    "stockSettings": null,
+    "newerSchema": false
    }
   }
  ],
@@ -6435,7 +6542,8 @@
       "qtyPrinted": 0
      }
     ],
-    "summary": "9 baris barang · kuantitas 9 · jumlah harga Rp 1.018.000"
+    "summary": "9 baris barang · kuantitas 9 · jumlah harga Rp 1.018.000",
+    "droppedRows": 0
    }
   },
   {
@@ -6894,7 +7002,8 @@
       "qtyPrinted": 0
      }
     ],
-    "summary": "9 baris barang · kuantitas 9 · jumlah harga Rp 1.018.000"
+    "summary": "9 baris barang · kuantitas 9 · jumlah harga Rp 1.018.000",
+    "droppedRows": 0
    }
   },
   {
@@ -7250,10 +7359,12 @@
        }
       ],
       "total": 1940000,
-      "qtyPrinted": 0
+      "qtyPrinted": 0,
+      "duplicateKept": false
      }
     ],
-    "summary": "7 baris barang · kuantitas 8 · jumlah harga Rp 922.000 · PERIKSA: total nota Rp 1.940.000, hasil baca Rp 922.000, selisih Rp 1.018.000"
+    "summary": "7 baris barang · kuantitas 8 · jumlah harga Rp 922.000 · PERIKSA: total nota Rp 1.940.000, hasil baca Rp 922.000, selisih Rp 1.018.000",
+    "droppedRows": 0
    }
   },
   {
@@ -7609,10 +7720,12 @@
        }
       ],
       "total": 1940000,
-      "qtyPrinted": 0
+      "qtyPrinted": 0,
+      "duplicateKept": false
      }
     ],
-    "summary": "7 baris barang · kuantitas 8 · jumlah harga Rp 922.000 · PERIKSA: total nota Rp 1.940.000, hasil baca Rp 922.000, selisih Rp 1.018.000"
+    "summary": "7 baris barang · kuantitas 8 · jumlah harga Rp 922.000 · PERIKSA: total nota Rp 1.940.000, hasil baca Rp 922.000, selisih Rp 1.018.000",
+    "droppedRows": 0
    }
   },
   {
@@ -8322,10 +8435,12 @@
        }
       ],
       "total": 1404000,
-      "qtyPrinted": 19
+      "qtyPrinted": 19,
+      "duplicateKept": false
      }
     ],
-    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓"
+    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓",
+    "droppedRows": 0
    }
   },
   {
@@ -9035,10 +9150,690 @@
        }
       ],
       "total": 1404000,
-      "qtyPrinted": 19
+      "qtyPrinted": 19,
+      "duplicateKept": false
      }
     ],
-    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓"
+    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓",
+    "droppedRows": 0
+   }
+  }
+ ],
+ "receipt_ai_overlap": [
+  {
+   "photos": [
+    {
+     "items": [
+      {
+       "name": "Baterai Poco X3",
+       "qty": 1,
+       "buy_price": 50000,
+       "line_total": 50000
+      },
+      {
+       "name": "LCD Lenovo Legion Duel",
+       "qty": 2,
+       "buy_price": 100000,
+       "line_total": 200000
+      }
+     ]
+    },
+    {
+     "items": [
+      {
+       "name": "LCD Lenovo Legion Duel",
+       "qty": 2,
+       "buy_price": 100000,
+       "line_total": 200000
+      },
+      {
+       "name": "Case Moto G5 Apple",
+       "qty": 1,
+       "buy_price": 0,
+       "line_total": 0,
+       "price_unsure": true
+      }
+     ],
+     "printedTotal": 250000,
+     "printedQty": 4
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "sku": "AI-001",
+      "name": "Baterai Poco",
+      "category": "Baterai",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 50000,
+      "amounts": [
+       50000,
+       50000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "AI-002",
+      "name": "LCD Lenovo Legion Duel",
+      "category": "LCD",
+      "brand": "Lenovo",
+      "phone_brand": "Lenovo",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 100000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 200000,
+      "amounts": [
+       100000,
+       200000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "AI-003",
+      "name": "Case Moto G5 Apple",
+      "category": "Aksesoris",
+      "brand": "iPhone / Motorola",
+      "phone_brand": "iPhone / Motorola",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 0,
+      "sell_price": 0,
+      "verified": false,
+      "mode": "single",
+      "line_total": 0,
+      "amounts": [],
+      "codes": [],
+      "flag": "harga belum pasti, cek dengan foto; harga belum terbaca (0), isi manual atau cek dengan foto"
+     }
+    ],
+    "groups": [
+     {
+      "items": [
+       {
+        "sku": "AI-001",
+        "name": "Baterai Poco",
+        "category": "Baterai",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 50000,
+        "amounts": [
+         50000,
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "AI-002",
+        "name": "LCD Lenovo Legion Duel",
+        "category": "LCD",
+        "brand": "Lenovo",
+        "phone_brand": "Lenovo",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 100000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 200000,
+        "amounts": [
+         100000,
+         200000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "AI-004",
+        "name": "Case Moto G5 Apple",
+        "category": "Aksesoris",
+        "brand": "iPhone / Motorola",
+        "phone_brand": "iPhone / Motorola",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 0,
+        "sell_price": 0,
+        "verified": false,
+        "mode": "single",
+        "line_total": 0,
+        "amounts": [],
+        "codes": [],
+        "flag": "harga belum pasti, cek dengan foto; harga belum terbaca (0), isi manual atau cek dengan foto"
+       }
+      ],
+      "total": 250000,
+      "qtyPrinted": 4,
+      "duplicateKept": false
+     }
+    ],
+    "summary": "3 baris barang · kuantitas 4 · jumlah harga Rp 250.000 · total cocok Rp 250.000 ✓ · kuantitas cocok ✓ · 1 baris harganya belum terbukti (satuan × qty ≠ subtotal), cek manual · 1 baris tanpa harga · 1 baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel)",
+    "droppedRows": 1
+   }
+  },
+  {
+   "photos": [
+    {
+     "items": [
+      {
+       "name": "Baterai Poco X3",
+       "qty": 1,
+       "buy_price": 50000,
+       "line_total": 50000
+      },
+      {
+       "name": "LCD Lenovo Legion Duel",
+       "qty": 2,
+       "buy_price": 100000,
+       "line_total": 200000
+      }
+     ]
+    },
+    {
+     "items": [
+      {
+       "name": "LCD Lenovo Legion Duel",
+       "qty": 2,
+       "buy_price": 100000,
+       "line_total": 200000
+      }
+     ],
+     "printedTotal": 450000,
+     "printedQty": 5
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "sku": "AI-001",
+      "name": "Baterai Poco",
+      "category": "Baterai",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 50000,
+      "amounts": [
+       50000,
+       50000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "AI-002",
+      "name": "LCD Lenovo Legion Duel",
+      "category": "LCD",
+      "brand": "Lenovo",
+      "phone_brand": "Lenovo",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 100000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 200000,
+      "amounts": [
+       100000,
+       200000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "AI-003",
+      "name": "LCD Lenovo Legion Duel",
+      "category": "LCD",
+      "brand": "Lenovo",
+      "phone_brand": "Lenovo",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 100000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 200000,
+      "amounts": [
+       100000,
+       200000
+      ],
+      "codes": [],
+      "flag": "sama dengan baris 2: mungkin ganda"
+     }
+    ],
+    "groups": [
+     {
+      "items": [
+       {
+        "sku": "AI-001",
+        "name": "Baterai Poco",
+        "category": "Baterai",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 50000,
+        "amounts": [
+         50000,
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "AI-002",
+        "name": "LCD Lenovo Legion Duel",
+        "category": "LCD",
+        "brand": "Lenovo",
+        "phone_brand": "Lenovo",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 100000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 200000,
+        "amounts": [
+         100000,
+         200000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "AI-003",
+        "name": "LCD Lenovo Legion Duel",
+        "category": "LCD",
+        "brand": "Lenovo",
+        "phone_brand": "Lenovo",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 100000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 200000,
+        "amounts": [
+         100000,
+         200000
+        ],
+        "codes": [],
+        "flag": ""
+       }
+      ],
+      "total": 450000,
+      "qtyPrinted": 5,
+      "duplicateKept": true
+     }
+    ],
+    "summary": "3 baris barang · kuantitas 5 · jumlah harga Rp 450.000 · total cocok Rp 450.000 ✓ · kuantitas cocok ✓ · PERIKSA: 1 baris sama dengan baris lain (nota yang sama terpilih dua kali? Jika ya, hapus salah satunya agar stok tidak dobel) · PERIKSA: baris kembar antar foto tidak dibuang karena jumlahnya sudah cocok dengan nota",
+    "droppedRows": 0
+   }
+  },
+  {
+   "photos": [
+    {
+     "items": [
+      {
+       "name": "Baterai Poco X3",
+       "qty": 1,
+       "buy_price": 50000,
+       "line_total": 50000
+      }
+     ],
+     "printedTotal": 50000
+    },
+    {
+     "items": [
+      {
+       "name": "Baterai Poco X3",
+       "qty": 1,
+       "buy_price": 50000,
+       "line_total": 50000
+      }
+     ],
+     "printedTotal": 50000
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "sku": "AI-001",
+      "name": "Baterai Poco",
+      "category": "Baterai",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 50000,
+      "amounts": [
+       50000,
+       50000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "AI-002",
+      "name": "Baterai Poco",
+      "category": "Baterai",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 50000,
+      "amounts": [
+       50000,
+       50000
+      ],
+      "codes": [],
+      "flag": "sama dengan baris 1: mungkin ganda"
+     }
+    ],
+    "groups": [
+     {
+      "items": [
+       {
+        "sku": "AI-001",
+        "name": "Baterai Poco",
+        "category": "Baterai",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 50000,
+        "amounts": [
+         50000,
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       }
+      ],
+      "total": 50000,
+      "qtyPrinted": 0,
+      "duplicateKept": false
+     },
+     {
+      "items": [
+       {
+        "sku": "AI-002",
+        "name": "Baterai Poco",
+        "category": "Baterai",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 50000,
+        "amounts": [
+         50000,
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       }
+      ],
+      "total": 50000,
+      "qtyPrinted": 0,
+      "duplicateKept": false
+     }
+    ],
+    "summary": "2 baris barang · kuantitas 2 · jumlah harga Rp 100.000 · Nota 1: total cocok Rp 50.000 ✓ · Nota 2: total cocok Rp 50.000 ✓ · PERIKSA: 1 baris sama dengan baris lain (nota yang sama terpilih dua kali? Jika ya, hapus salah satunya agar stok tidak dobel)",
+    "droppedRows": 0
+   }
+  },
+  {
+   "photos": [
+    {
+     "items": [
+      {
+       "name": "Baterai Poco X3",
+       "qty": 1,
+       "buy_price": 50000,
+       "line_total": 50000
+      },
+      {
+       "name": "Baterai Poco X3",
+       "qty": 1,
+       "buy_price": 50000,
+       "line_total": 50000
+      }
+     ]
+    },
+    {
+     "items": [
+      {
+       "name": "Baterai Poco X3",
+       "qty": 1,
+       "buy_price": 50000,
+       "line_total": 50000
+      },
+      {
+       "name": "Pocophone F1 Pineapple",
+       "qty": 1,
+       "buy_price": 0,
+       "line_total": 30000
+      },
+      {
+       "name": "Fleksibel Motorola Edge",
+       "qty": 3,
+       "buy_price": 10000,
+       "line_total": 0,
+       "name_unsure": true
+      }
+     ]
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "sku": "AI-001",
+      "name": "Baterai Poco",
+      "category": "Baterai",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 50000,
+      "amounts": [
+       50000,
+       50000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "AI-002",
+      "name": "Baterai Poco",
+      "category": "Baterai",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "table",
+      "line_total": 50000,
+      "amounts": [
+       50000,
+       50000
+      ],
+      "codes": [],
+      "flag": "sama dengan baris 1: mungkin ganda"
+     },
+     {
+      "sku": "AI-003",
+      "name": "Pocophone F1 Pineapple",
+      "category": "Lainnya",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 30000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 30000,
+      "amounts": [
+       30000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "AI-004",
+      "name": "Fleksibel Motorola Edge",
+      "category": "Fleksibel",
+      "brand": "Motorola",
+      "phone_brand": "Motorola",
+      "part_brand": "",
+      "qty": 3,
+      "buy_price": 10000,
+      "sell_price": 0,
+      "verified": false,
+      "mode": "single",
+      "line_total": 30000,
+      "amounts": [
+       10000
+      ],
+      "codes": [],
+      "flag": "AI ragu pada tulisan nama, cek dengan foto"
+     }
+    ],
+    "groups": [
+     {
+      "items": [
+       {
+        "sku": "AI-001",
+        "name": "Baterai Poco",
+        "category": "Baterai",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 50000,
+        "amounts": [
+         50000,
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "AI-002",
+        "name": "Baterai Poco",
+        "category": "Baterai",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "table",
+        "line_total": 50000,
+        "amounts": [
+         50000,
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "AI-004",
+        "name": "Pocophone F1 Pineapple",
+        "category": "Lainnya",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 30000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 30000,
+        "amounts": [
+         30000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "AI-005",
+        "name": "Fleksibel Motorola Edge",
+        "category": "Fleksibel",
+        "brand": "Motorola",
+        "phone_brand": "Motorola",
+        "part_brand": "",
+        "qty": 3,
+        "buy_price": 10000,
+        "sell_price": 0,
+        "verified": false,
+        "mode": "single",
+        "line_total": 30000,
+        "amounts": [
+         10000
+        ],
+        "codes": [],
+        "flag": "AI ragu pada tulisan nama, cek dengan foto"
+       }
+      ],
+      "total": 0,
+      "qtyPrinted": 0
+     }
+    ],
+    "summary": "4 baris barang · kuantitas 6 · jumlah harga Rp 160.000 · PERIKSA: 1 baris sama dengan baris lain (nota yang sama terpilih dua kali? Jika ya, hapus salah satunya agar stok tidak dobel) · 1 baris harganya belum terbukti (satuan × qty ≠ subtotal), cek manual",
+    "droppedRows": 0
    }
   }
  ],

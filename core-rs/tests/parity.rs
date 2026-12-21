@@ -92,10 +92,9 @@ fn mask(v: &mut Value) {
     if let Some(items) = v.get_mut("items").and_then(|x| x.as_array_mut()) {
         for it in items {
             let id = it["id"].as_str().unwrap_or("").to_string();
-            let known = ["1", "9", "a", "z", "q", "<generated>"];
+            let known = ["1", "2", "3", "4", "5", "9", "a", "z", "q", "<generated>"];
             if !known.contains(&id.as_str()) || id == "<generated>" {
                 it["id"] = json!("<generated>");
-                it["sku"] = json!("<generated>");
             }
         }
     }
@@ -159,5 +158,14 @@ fn receipt_ai_matches_js() {
         let known = if c["known"] == "known" { g["known"].to_string() } else { "[]".to_string() };
         let got = run(&api::analyze_ai(&c["photos"].to_string(), &known));
         eq(&got, &expected(c), &format!("ai {} {}", c["fixture"], c["known"]));
+    }
+}
+
+#[test]
+fn receipt_ai_overlap_matches_js() {
+    let g = golden();
+    for (i, c) in g["receipt_ai_overlap"].as_array().unwrap().iter().enumerate() {
+        let got = run(&api::analyze_ai(&c["photos"].to_string(), "[]"));
+        eq(&got, &expected(c), &format!("overlap {i}"));
     }
 }

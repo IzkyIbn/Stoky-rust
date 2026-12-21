@@ -39,6 +39,10 @@
             qty: headerIndex(['stok','stock','qty','jumlah'], 4), low: headerIndex(['menipis','batasmenipis','ambangmenipis','minqty','minstock'], -1), safe: headerIndex(['aman','batasaman','ambangaman','safeqty','safestock'], -1), buy: headerIndex(['modal','hargabeli','buyprice'], 5), sell: headerIndex(['jual','hargajual','sellprice'], 6)
           } : { sku:0, name:1, category:2, brand:3, part_brand:-1, qty:4, low:-1, safe:-1, buy:5, sell:6 };
           const numberCell = v => Number(String(v || '').replace(/[^0-9-]/g, '')) || 0;
+          // Stok dan harga tidak boleh negatif: nilai minus di berkas/nota diperlakukan sebagai 0,
+          // sama seperti form barang dan restore backup yang sudah membatasi di 0.
+          const countCell = v => Math.max(0, numberCell(v));
+          const moneyCell = v => Math.max(0, numberCell(v));
           prevItems = dataRows.map(c => {
             const name = c[ix.name] || c[ix.sku] || '';
             if (!name.trim()) return null;
@@ -56,7 +60,7 @@
             const category = detectCsvCategory(rawCategory, name);
             const low = ix.low >= 0 && c[ix.low] !== '' ? Math.max(0, numberCell(c[ix.low])) : stockSettings.low;
             const safe = ix.safe >= 0 && c[ix.safe] !== '' ? Math.max(low + 1, numberCell(c[ix.safe])) : Math.max(low + 1, stockSettings.safe);
-            return { sku: c[ix.sku] || '', name: name.trim(), category, brand, phone_brand: brand, part_brand, qty: numberCell(c[ix.qty]), min_qty: low, safe_qty: safe, buy_price: numberCell(c[ix.buy]), sell_price: numberCell(c[ix.sell]) };
+            return { sku: c[ix.sku] || '', name: name.trim(), category, brand, phone_brand: brand, part_brand, qty: countCell(c[ix.qty]), min_qty: low, safe_qty: safe, buy_price: moneyCell(c[ix.buy]), sell_price: moneyCell(c[ix.sell]) };
           }).filter(Boolean);
           renderPreview(); toast(`${prevItems.length} baris CSV terbaca`); e.target.value = '';
         };

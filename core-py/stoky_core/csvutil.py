@@ -24,7 +24,8 @@ def parse_csv_rows(text, delimiter):
                 value += ch
             i += 1
             continue
-        if ch == '"' and len(value) == 0:
+        if ch == '"' and value.strip() == "":
+            value = ""
             quoted = True
             i += 1
             continue

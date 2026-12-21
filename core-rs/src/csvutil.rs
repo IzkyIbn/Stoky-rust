@@ -24,7 +24,8 @@ pub fn parse_csv_rows(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, S
             i += 1;
             continue;
         }
-        if ch == '"' && value.is_empty() {
+        if ch == '"' && value.trim().is_empty() {
+            value.clear();
             quoted = true;
             i += 1;
             continue;
