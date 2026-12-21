@@ -5,9 +5,9 @@ const L = f => fs.readFileSync(path.join(__dirname, 'legacy-js', f), 'utf8');
 const FX = f => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8');
 const ctx = { console }; vm.createContext(ctx);
 const src = L('01-config.js') + "\nconst rp=n=>'Rp '+(Number(n)||0).toLocaleString('id-ID');\nlet stockSettings={low:3,safe:6};\n" +
-  L('csv-utils.js') + L('backup-utils.js') + L('08-csv-import.js').split('const parseCsvRow')[0] +
+  L('csv-utils.js') + L('backup-utils.js') + L('sku-utils.js') + L('08-csv-import.js').split('const parseCsvRow')[0] +
   L('06a-receipt-parser.js') + L('06b-ai-receipt.js') + L('status-part.js').split('const statusLabel')[0] +
-  "\nthis.X={parseCsvRows,detectCsvDelimiter,serializeCsv,sanitizeCsvFilename,buildStockCsvTemplate,detectCsvCategory,parseBackupText,backupSlug,validStockSettings,statusOf,thresholdLow,thresholdSafe,analyzeReceiptText,analyzeAiPhotos,cleanAiName,diceSim,receiptStockNameKey,snapReceiptName,scoreReceiptOcrCandidate,splitReceiptName,cleanReceiptName,rp};";
+  "\nthis.X={nextSkuFrom,skuTaken,isPreviewSku,parseCsvRows,detectCsvDelimiter,serializeCsv,sanitizeCsvFilename,buildStockCsvTemplate,detectCsvCategory,parseBackupText,backupSlug,validStockSettings,statusOf,thresholdLow,thresholdSafe,analyzeReceiptText,analyzeAiPhotos,cleanAiName,diceSim,receiptStockNameKey,snapReceiptName,scoreReceiptOcrCandidate,splitReceiptName,cleanReceiptName,rp};";
 vm.runInContext(src, ctx);
 const X = ctx.X, J = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
 const attempt = fn => { try { return { ok: J(fn()) }; } catch (e) { return { err: e.message }; } };
@@ -59,6 +59,10 @@ const overlap = [
   [{ items: [A, A] }, { items: [A, row('Pocophone F1 Pineapple', 1, 0, 30000), row('Fleksibel Motorola Edge', 3, 10000, 0, { name_unsure: true })] }],
 ];
 g.receipt_ai_overlap = overlap.map(p => ({ photos: p, ...attempt(() => X.analyzeAiPhotos(p, [])) }));
+const skuLists = [[], ['SKU-001', 'SKU-002'], ['sku-009', 'X-500', 'OCR-004'], ['SKU-999'], [' SKU-012 ', 'SKU-3'], ['', 'ABC']];
+g.sku_next = skuLists.map(skus => ({ skus, ok: X.nextSkuFrom(skus) }));
+g.sku_taken = [[['SKU-001'], ' sku-001 '], [['SKU-001'], 'SKU-002'], [['A'], ''], [[], 'A']].map(([skus, value]) => ({ skus, value, ok: X.skuTaken(skus, value) }));
+g.sku_preview = ['OCR-001', 'ai-2', 'NOTA-10', 'FOTO-1', 'CSV-7', 'SKU-001', 'AI-', 'XAI-1', ''].map(v => ({ value: v, ok: X.isPreviewSku(v) }));
 g.known = known;
 fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
 console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));

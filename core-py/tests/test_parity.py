@@ -2,6 +2,7 @@
 import json, math, os, unittest
 from stoky_core import *
 from stoky_core import jsnum
+from stoky_core.sku import next_sku, sku_taken, is_preview_sku
 from stoky_core.receipt import dice_sim, stock_name_key, clean_ai_name, snap_receipt_name
 
 G = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "parity", "golden.json"), encoding="utf-8"))
@@ -70,6 +71,14 @@ class Parity(unittest.TestCase):
             self.assertEqual(stock_name_key(c["n"]), c["ok"])
         for c in G["ai_clean"]:
             self.assertEqual(clean_ai_name(c["n"]), c["ok"], repr(c["n"]))
+
+    def test_sku(self):
+        for c in G["sku_next"]:
+            self.assertEqual(next_sku(c["skus"]), c["ok"], str(c))
+        for c in G["sku_taken"]:
+            self.assertEqual(sku_taken(c["skus"], c["value"]), c["ok"], str(c))
+        for c in G["sku_preview"]:
+            self.assertEqual(is_preview_sku(c["value"]), c["ok"], str(c))
 
     def test_receipt_ai_overlap(self):
         for i, c in enumerate(G["receipt_ai_overlap"]):

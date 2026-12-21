@@ -1,0 +1,61 @@
+package com.stoky.kyy.data
+
+import java.io.File
+import java.io.FileOutputStream
+import java.time.Instant
+import kotlin.math.roundToLong
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+data class Data(val storeName: String = "Toko Sparepart", val items: List<Item> = emptyList(), val low: Int = 3, val safe: Int = 6)
+
+private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+private val NUMBERS = listOf("qty", "min_qty", "safe_qty", "buy_price", "sell_price")
+
+/** Angka dari inti bisa berupa desimal; dibulatkan sebelum diubah menjadi [Item]. */
+fun decodeItems(array: JsonArray): List<Item> = array.map { element ->
+    val obj = element.jsonObject.toMutableMap()
+    NUMBERS.forEach { key -> obj[key]?.jsonPrimitive?.doubleOrNull?.let { obj[key] = JsonPrimitive(it.roundToLong()) } }
+    json.decodeFromJsonElement(Item.serializer(), JsonObject(obj))
+}
+
+/** Format backup Stoky, sehingga berkasnya bisa dipulihkan kembali di aplikasi lama. */
+fun encodeBackup(data: Data): String = buildJsonObject {
+    put("meta", buildJsonObject {
+        put("app", "Stoky"); put("format", "stoky-backup"); put("schema", 2); put("version", "4.0")
+        put("storeName", data.storeName); put("exportedAt", Instant.now().toString()); put("itemCount", data.items.size)
+    })
+    put("stockSettings", buildJsonObject { put("low", data.low); put("safe", data.safe) })
+    put("items", json.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(Item.serializer()), data.items))
+}.toString()
+
+class Store(private val file: File) {
+    /** null = belum ada data. Berkas rusak melempar exception agar tidak tertimpa data kosong. */
+    fun load(): Data? {
+        if (!file.exists()) return null
+        val root = json.parseToJsonElement(file.readText()).jsonObject
+        val settings = root.getValue("stockSettings").jsonObject
+        return Data(
+            storeName = root.getValue("meta").jsonObject.getValue("storeName").jsonPrimitive.content,
+            items = decodeItems(root.getValue("items").jsonArray),
+            low = settings.getValue("low").jsonPrimitive.content.toInt(),
+            safe = settings.getValue("safe").jsonPrimitive.content.toInt(),
+        )
+    }
+
+    /** Tulis ke berkas sementara lalu ganti nama, agar tidak ada berkas setengah jadi. */
+    fun save(data: Data) {
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        FileOutputStream(tmp).use { it.write(encodeBackup(data).toByteArray()); it.fd.sync() }
+        check(tmp.renameTo(file)) { "Gagal menyimpan data" }
+    }
+}

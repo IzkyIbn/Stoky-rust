@@ -9837,6 +9837,113 @@
    }
   }
  ],
+ "sku_next": [
+  {
+   "skus": [],
+   "ok": "SKU-001"
+  },
+  {
+   "skus": [
+    "SKU-001",
+    "SKU-002"
+   ],
+   "ok": "SKU-003"
+  },
+  {
+   "skus": [
+    "sku-009",
+    "X-500",
+    "OCR-004"
+   ],
+   "ok": "SKU-010"
+  },
+  {
+   "skus": [
+    "SKU-999"
+   ],
+   "ok": "SKU-1000"
+  },
+  {
+   "skus": [
+    " SKU-012 ",
+    "SKU-3"
+   ],
+   "ok": "SKU-013"
+  },
+  {
+   "skus": [
+    "",
+    "ABC"
+   ],
+   "ok": "SKU-001"
+  }
+ ],
+ "sku_taken": [
+  {
+   "skus": [
+    "SKU-001"
+   ],
+   "value": " sku-001 ",
+   "ok": true
+  },
+  {
+   "skus": [
+    "SKU-001"
+   ],
+   "value": "SKU-002",
+   "ok": false
+  },
+  {
+   "skus": [
+    "A"
+   ],
+   "value": "",
+   "ok": false
+  },
+  {
+   "skus": [],
+   "value": "A",
+   "ok": false
+  }
+ ],
+ "sku_preview": [
+  {
+   "value": "OCR-001",
+   "ok": true
+  },
+  {
+   "value": "ai-2",
+   "ok": true
+  },
+  {
+   "value": "NOTA-10",
+   "ok": true
+  },
+  {
+   "value": "FOTO-1",
+   "ok": true
+  },
+  {
+   "value": "CSV-7",
+   "ok": true
+  },
+  {
+   "value": "SKU-001",
+   "ok": false
+  },
+  {
+   "value": "AI-",
+   "ok": false
+  },
+  {
+   "value": "XAI-1",
+   "ok": false
+  },
+  {
+   "value": "",
+   "ok": false
+  }
+ ],
  "known": [
   {
    "id": "k1",

@@ -1,7 +1,7 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
-use crate::{backup, category, csvutil, receipt, stock};
+use crate::{backup, category, csvutil, receipt, sku, stock};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -70,4 +70,23 @@ pub fn score_candidate(text: &str, known_json: &str, confidence: f64) -> String 
 
 pub fn version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
+}
+
+fn strings(json_array: &str) -> Vec<String> {
+    serde_json::from_str(json_array).unwrap_or_default()
+}
+
+/// SKU final untuk form barang: kosong/kode pratinjau diberi nomor lanjutan, kembar ditolak.
+/// `others` = SKU barang lain (JSON array), `current` = SKU lama barang yang sedang diedit.
+pub fn resolve_sku(others: &str, typed: &str, current: &str) -> String {
+    let list = strings(others);
+    let typed = typed.trim();
+    let keep_own = !typed.is_empty() && sku::key(typed) == sku::key(current);
+    if !typed.is_empty() && !keep_own && sku::taken(&list, typed) {
+        return err(&format!("SKU {typed} sudah dipakai barang lain. Nomor bebas: {}", sku::next(&list)));
+    }
+    if typed.is_empty() || sku::is_preview(typed) {
+        return ok(&sku::next(&list));
+    }
+    ok(&typed)
 }

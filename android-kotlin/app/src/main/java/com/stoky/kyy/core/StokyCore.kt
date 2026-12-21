@@ -28,12 +28,19 @@ object StokyCore {
     @JvmStatic private external fun nativeStatusOf(item: String, low: Int, safe: Int): String
     @JvmStatic private external fun nativeVersion(unused: String): String
 
+    @JvmStatic private external fun nativeResolveSku(others: String, typed: String, current: String): String
+
     class CoreException(message: String) : Exception(message)
 
     private fun unwrap(reply: String): JsonElement {
         val obj = json.parseToJsonElement(reply).jsonObject
         obj["err"]?.let { throw CoreException((it as JsonPrimitive).content) }
         return obj["ok"] ?: throw CoreException("Balasan inti tidak valid")
+    }
+
+    fun resolveSku(otherSkus: List<String>, typed: String, current: String): String {
+        val others = JsonArray(otherSkus.map { JsonPrimitive(it) }).toString()
+        return (unwrap(nativeResolveSku(others, typed, current)) as JsonPrimitive).content
     }
 
     fun version(): String = nativeVersion("")

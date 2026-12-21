@@ -7,6 +7,7 @@ pub mod config;
 pub mod csvutil;
 pub mod jsnum;
 pub mod receipt;
+pub mod sku;
 pub mod stock;
 
 #[cfg(feature = "android")]

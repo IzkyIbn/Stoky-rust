@@ -37,6 +37,8 @@ bridge!(Java_com_stoky_kyy_core_StokyCore_nativeCsvTemplate, |env, _unused| api:
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeDetectCategory, |env, raw, name| api::detect_category(&raw, &name));
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeVersion, |env, _unused| api::version());
 
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeResolveSku, |env, others, typed, current| api::resolve_sku(&others, &typed, &current));
+
 #[no_mangle]
 pub extern "system" fn Java_com_stoky_kyy_core_StokyCore_nativeParseBackup<'l>(
     mut env: JNIEnv<'l>, _c: JClass<'l>, text: JString<'l>, low: jint, safe: jint,

@@ -169,3 +169,18 @@ fn receipt_ai_overlap_matches_js() {
         eq(&got, &expected(c), &format!("overlap {i}"));
     }
 }
+
+#[test]
+fn sku_matches_js() {
+    let g = golden();
+    let list = |c: &Value| -> Vec<String> { serde_json::from_value(c["skus"].clone()).unwrap() };
+    for c in g["sku_next"].as_array().unwrap() {
+        assert_eq!(stoky_core::sku::next(&list(c)), c["ok"].as_str().unwrap(), "{c}");
+    }
+    for c in g["sku_taken"].as_array().unwrap() {
+        assert_eq!(stoky_core::sku::taken(&list(c), c["value"].as_str().unwrap()), c["ok"].as_bool().unwrap(), "{c}");
+    }
+    for c in g["sku_preview"].as_array().unwrap() {
+        assert_eq!(stoky_core::sku::is_preview(c["value"].as_str().unwrap()), c["ok"].as_bool().unwrap(), "{c}");
+    }
+}
