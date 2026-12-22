@@ -394,9 +394,10 @@ fn suggestions_match_js() {
 
 #[test]
 fn js_whitespace_and_non_finite_numbers_match_json() {
-    let odd_space = "LCD\u{0085}TS OPPO A15";
-    assert_eq!(receipt::clean_receipt_name(odd_space), odd_space);
-    assert_eq!(receipt::clean_ai_name(Some(odd_space)), odd_space);
+    let receipt_odd_space = "ORI\u{0085}SUPER";
+    assert_eq!(receipt::clean_receipt_name(receipt_odd_space), receipt_odd_space);
+    let ai_odd_space = "LCD OPPO A15\u{0085}x2";
+    assert_eq!(receipt::clean_ai_name(Some(ai_odd_space)), ai_odd_space);
 
     use stoky_core::jsnum::{json_num, str_number};
     assert_eq!(str_number("Infinity"), f64::INFINITY);
