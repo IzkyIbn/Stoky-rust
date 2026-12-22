@@ -1,4 +1,4 @@
-"""Worker AI Stoky (port dari worker.js v8, Cloudflare) ke Python murni (hanya pustaka standar).
+"""Worker AI Stoky (port dari worker.js v10, Cloudflare) ke Python murni (hanya pustaka standar).
 Pembaca nota: Google Gemini lewat API resmi. Selalu membalas JSON valid, termasuk saat error.
 Cadangan Workers AI (Llama) tidak dibawa: itu fitur khusus Cloudflare. Gunakan model Gemini berikutnya sebagai cadangan.
 """
@@ -6,8 +6,12 @@ import json
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
 
-VERSION = "9-py"
+from . import keys as K
+
+VERSION = "10-py"
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, X-App-Token"}
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
@@ -106,6 +110,7 @@ class GeminiError(Exception):
     def __init__(self, message, kind, status=0):
         super().__init__(message)
         self.message, self.kind, self.status = message, kind, status
+        self.retry_after = 0.0       # detik; 0 = Google tidak menyebut
 
 
 def classify(status, body):
@@ -133,18 +138,37 @@ def api_message(body):
         return clip(body, 220)
 
 
-def gemini_fetch(env, fetch, path, method="GET", body=None):
-    headers = {"x-goog-api-key": env.get("GEMINI_API_KEY", "")}
+def retry_after_s(value):
+    raw = str(value or "").strip()
+    if not raw:
+        return 0.0
+    try:
+        secs = float(raw)
+    except ValueError:
+        try:
+            secs = parsedate_to_datetime(raw).timestamp() - time.time()
+        except (TypeError, ValueError):
+            return 0.0
+    return min(secs, K.COOLDOWN_MAX_S) if secs > 0 else 0.0
+
+
+def gemini_fetch(env, fetch, key, path, method="GET", body=None, tally=None):
+    if tally and not tally.take():
+        raise GeminiError(f"Batas {tally.max} panggilan AI per permintaan tercapai.", "budget")
+    headers = {"x-goog-api-key": key["value"]}
     if body is not None:
         headers["Content-Type"] = "application/json"
     try:
-        status, text = fetch(GEMINI_BASE + path, method, headers, body, GEMINI_TIMEOUT_S)
+        status, text, *extra = fetch(GEMINI_BASE + path, method, headers, body, GEMINI_TIMEOUT_S)
     except TimeoutError:
         raise GeminiError("Gemini terlalu lama membalas.", "net")
     except Exception as e:  # noqa: BLE001 - jaringan apa pun -> pesan jelas
         raise GeminiError(f"Tidak dapat menghubungi Gemini: {clip(str(e), 120)}", "net")
     if not 200 <= status < 300:
-        raise GeminiError(f"Gemini HTTP {status}: {api_message(text)}", classify(status, text), status)
+        err = GeminiError(f"Gemini HTTP {status}: {api_message(text)}", classify(status, text), status)
+        heads = {k.lower(): v for k, v in (extra[0] if extra else {}).items()}
+        err.retry_after = retry_after_s(heads.get("retry-after"))
+        raise err
     try:
         return json.loads(text)
     except ValueError:
@@ -176,11 +200,11 @@ def rank_models(models):
     return sorted(names, key=lambda n: (-rank(n), preview(n), -ver(n), n.lower(), n))
 
 
-def list_gemini_models(env, fetch):
+def list_gemini_models(env, fetch, key, tally=None):
     allm, token = [], ""
     for _ in range(6):
         from urllib.parse import quote
-        j = gemini_fetch(env, fetch, "/models?pageSize=200" + (f"&pageToken={quote(token, safe='')}" if token else ""))
+        j = gemini_fetch(env, fetch, key, "/models?pageSize=200" + (f"&pageToken={quote(token, safe='')}" if token else ""), tally=tally)
         allm.extend(j.get("models") if isinstance(j.get("models"), list) else [])
         token = j.get("nextPageToken") or ""
         if not token:
@@ -196,23 +220,68 @@ def forced_models(env):
     return [s for s in (re.sub(r"^models/", "", x.strip()) for x in str(env.get("GEMINI_MODEL") or "").split(",")) if s]
 
 
-def pick_models(env, fetch):
+def pick_models(env, fetch, key, tally=None):
     forced = forced_models(env)
     if forced:
         return forced
     with _lock:
-        if _cache["names"] and _cache["key"] == env.get("GEMINI_API_KEY") and time.time() - _cache["at"] < 3600:
+        if _cache["names"] and _cache["key"] == key["value"] and time.time() - _cache["at"] < 3600:
             return list(_cache["names"])
     try:
-        names = rank_models(list_gemini_models(env, fetch))
+        names = rank_models(list_gemini_models(env, fetch, key, tally))
         if names:
             with _lock:
-                _cache.update(at=time.time(), key=env.get("GEMINI_API_KEY"), names=names)
+                _cache.update(at=time.time(), key=key["value"], names=names)
             return names
     except GeminiError as e:
         if e.kind in ("key", "quota"):
             raise
     return list(GEMINI_LAST_RESORT)
+
+
+def resolve_models(env, fetch, keys, warnings, tally):
+    if forced_models(env):
+        return forced_models(env)
+    last = None
+    for key in K.candidates(keys, 0)[1][:K.MAX_KEY_ROTATIONS]:
+        try:
+            return pick_models(env, fetch, key, tally)
+        except GeminiError as e:
+            last = e
+            secs = K.cool(key, e, env)
+            if secs > 0 and len(keys) > 1:
+                why = "kuota habis" if e.kind == "quota" else "ditolak Google"
+                warnings.append(f"{key['label']} tidak bisa memakai Gemini ({why}); cooldown {max(1, round(secs))} detik.")
+    raise last or GeminiError("Tidak ada kunci Gemini yang bisa dipakai.", "key")
+
+
+def with_key_rotation(ctx, env, label, warnings, attempt):
+    """attempt(key, model) -> hasil. Gagal semua: melempar GeminiError terakhir."""
+    order, cands = K.candidates(ctx["keys"], ctx["lease"])
+    ctx["lease"] += 1
+    if not order and cands and len(ctx["keys"]) > 1:
+        warnings.append(f"{label}: semua kunci ({len(ctx['keys'])}) sedang cooldown; {cands[0]['label']} tetap dicoba (bebas ~{int(K.cooling_left(cands[0])) + 1} detik lagi).")
+    multi, last = len(order) > 1, None
+    for key in cands[:K.MAX_KEY_ROTATIONS]:
+        if order and K.is_cooling(key):
+            continue                 # baru kena cooldown dari foto lain
+        for model in ctx["models"]:
+            if ctx["tally"].n >= ctx["tally"].max:
+                warnings.append(f"{label}: batas {ctx['tally'].max} panggilan AI per permintaan tercapai.")
+                raise last or GeminiError("Batas panggilan AI tercapai.", "budget")
+            try:
+                return attempt(key, model)
+            except GeminiError as e:
+                last = e
+                if e.kind == "budget":
+                    raise
+                if e.kind == "key" or (e.kind == "quota" and multi):
+                    secs = K.cool(key, e, env)
+                    if secs > 0:
+                        why = "kena batas kuota" if e.kind == "quota" else "ditolak Google"
+                        warnings.append(f"{label}: {key['label']} {why}; cooldown {max(1, round(secs))} detik.")
+                    break
+    raise last or GeminiError("Tidak ada model Gemini yang bisa dipakai.", "missing")
 
 
 def reset_cache():
@@ -235,11 +304,11 @@ def _retry_delay(env):
         return 1.5
 
 
-def _run_with_retry(env, fetch, model, body_fn, flag, sleep):
+def _run_with_retry(env, fetch, key, model, body_fn, flag, sleep, tally):
     attempt = 0
     while True:
         try:
-            return gemini_fetch(env, fetch, f"/models/{model}:generateContent", "POST", body_fn(flag))
+            return gemini_fetch(env, fetch, key, f"/models/{model}:generateContent", "POST", body_fn(flag), tally)
         except GeminiError as e:
             if e.kind == "overload" and attempt == 0:
                 attempt += 1
@@ -262,7 +331,7 @@ def _no_text(j, cand):
     return GeminiError(f"Gemini tidak memberi teks ({why}).", "other")
 
 
-def gemini_generate(env, fetch, model, image_data, prompt, sleep=time.sleep):
+def gemini_generate(env, fetch, key, model, image_data, prompt, sleep=time.sleep, tally=None):
     mime, data = data_url_parts(image_data)
 
     def body(with_res):
@@ -273,38 +342,31 @@ def gemini_generate(env, fetch, model, image_data, prompt, sleep=time.sleep):
                            "generationConfig": cfg})
 
     try:
-        j = _run_with_retry(env, fetch, model, body, True, sleep)
+        j = _run_with_retry(env, fetch, key, model, body, True, sleep, tally)
     except GeminiError as e:
         if e.kind != "bad":
             raise
-        j = _run_with_retry(env, fetch, model, body, False, sleep)
+        j = _run_with_retry(env, fetch, key, model, body, False, sleep, tally)
     cand, text = _extract_text(j)
     if not text:
         raise _no_text(j, cand)
     return text, cand.get("finishReason") or ""
 
 
-def read_photo_with_gemini(env, fetch, image_data, label, warnings, sleep=time.sleep):
-    models = pick_models(env, fetch)[:MAX_MODELS_TRIED]
-    last = None
-    for model in models:
-        try:
-            text, finish = gemini_generate(env, fetch, model, image_data, READ_PROMPT, sleep)
-            p = parse_read(text)
-            if not p["rows"] and not re.match(r"^\s*NONE\s*\Z", text, re.I):
-                last = GeminiError(f"{model} membalas dengan format yang tidak dikenali.", "other")
-                continue
-            if p["dropped"]:
-                warnings.append(f"{label}: {p['dropped']} baris balasan AI rusak dan dibuang.")
-            if re.search(r"MAX_TOKENS", finish, re.I):
-                warnings.append(f"{label}: balasan AI terpotong; baris terakhir mungkin hilang.")
-            return {"source": "gemini", "model": model, "printedTotal": p["total"], "printedQty": p["qty"],
-                    "items": [finalize_row(r) for r in p["rows"]]}
-        except GeminiError as e:
-            last = e
-            if e.kind == "key":
-                raise
-    raise last or GeminiError("Tidak ada model Gemini yang bisa dipakai.", "missing")
+def read_photo_with_gemini(ctx, env, fetch, image_data, label, warnings, sleep=time.sleep):
+    def attempt(key, model):
+        text, finish = gemini_generate(env, fetch, key, model, image_data, READ_PROMPT, sleep, ctx["tally"])
+        p = parse_read(text)
+        if not p["rows"] and not re.match(r"^\s*NONE\s*\Z", text, re.I):
+            raise GeminiError(f"{model} membalas dengan format yang tidak dikenali.", "other")
+        if p["dropped"]:
+            warnings.append(f"{label}: {p['dropped']} baris balasan AI rusak dan dibuang.")
+        if re.search(r"MAX_TOKENS", finish, re.I):
+            warnings.append(f"{label}: balasan AI terpotong; baris terakhir mungkin hilang.")
+        return {"source": "gemini", "model": model, "key": key["label"], "printedTotal": p["total"], "printedQty": p["qty"],
+                "items": [finalize_row(r) for r in p["rows"]]}
+
+    return with_key_rotation(ctx, env, label, warnings, attempt)
 
 
 # ------------------------------------------------------------------ verifikasi tipe HP (v8)
@@ -349,7 +411,7 @@ def parse_verify(text, valid):
     return {"results": list(out.values()), "dropped": dropped}
 
 
-def gemini_ask(env, fetch, model, prompt, search, sleep=time.sleep):
+def gemini_ask(env, fetch, key, model, prompt, search, sleep=time.sleep, tally=None):
     def body(with_search):
         d = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
              "generationConfig": {"temperature": 1 if with_search else 0, "maxOutputTokens": 4096}}
@@ -360,15 +422,15 @@ def gemini_ask(env, fetch, model, prompt, search, sleep=time.sleep):
     used = False
     if search:
         try:
-            j = _run_with_retry(env, fetch, model, body, True, sleep)
+            j = _run_with_retry(env, fetch, key, model, body, True, sleep, tally)
             used = True
         except GeminiError as e:
             if e.kind in ("bad", "quota"):
-                j = _run_with_retry(env, fetch, model, body, False, sleep)
+                j = _run_with_retry(env, fetch, key, model, body, False, sleep, tally)
             else:
                 raise
     else:
-        j = _run_with_retry(env, fetch, model, body, False, sleep)
+        j = _run_with_retry(env, fetch, key, model, body, False, sleep, tally)
     cand, text = _extract_text(j)
     if not text:
         raise _no_text(j, cand)
@@ -379,7 +441,7 @@ def gemini_ask(env, fetch, model, prompt, search, sleep=time.sleep):
 
 def gemmsg(e):
     if isinstance(e, GeminiError):
-        pre = ("Kunci Gemini (GEMINI_API_KEY) ditolak Google. Buat kunci baru di aistudio.google.com lalu simpan sebagai variabel lingkungan GEMINI_API_KEY. " if e.kind == "key" else
+        pre = ("Kunci Gemini ditolak Google. Periksa GEMINI_API_KEY1, GEMINI_API_KEY2, ... (kunci baru bisa dibuat di aistudio.google.com). " if e.kind == "key" else
                "Kuota gratis Gemini sedang habis (per menit atau per hari). Tunggu beberapa menit atau coba lagi besok. " if e.kind == "quota" else "")
         return pre + e.message
     return str(e)
@@ -390,7 +452,8 @@ def _squash(v, n):
 
 
 def handle_verify(body, env, fetch, sleep=time.sleep):
-    if not env.get("GEMINI_API_KEY"):
+    keys = K.collect(env)
+    if not keys:
         return 503, {"ok": False, "error": "Verifikasi tipe HP butuh Gemini: set GEMINI_API_KEY di server."}
     raw = body.get("units") if isinstance(body.get("units"), list) else []
     if not raw or len(raw) > VERIFY_MAX_UNITS:
@@ -409,22 +472,46 @@ def handle_verify(body, env, fetch, sleep=time.sleep):
         units.append({"n": n, "brands": _squash(u.get("brands"), VERIFY_MAX_BRANDS) or "-", "text": text})
     if not units:
         return 400, {"ok": False, "error": "Tidak ada tipe yang valid untuk diperiksa."}
-    models, last = pick_models(env, fetch)[:MAX_MODELS_TRIED], None
-    for model in models:
-        try:
-            text, grounded, finish = gemini_ask(env, fetch, model, verify_prompt(units), True, sleep)
+    warnings, tally = [], K.Tally()
+    try:
+        ctx = {"keys": keys, "models": resolve_models(env, fetch, keys, warnings, tally)[:MAX_MODELS_TRIED], "tally": tally, "lease": K.lease(keys)}
+
+        def attempt(key, model):
+            text, grounded, finish = gemini_ask(env, fetch, key, model, verify_prompt(units), True, sleep, tally)
             p = parse_verify(text, valid)
             if not p["results"]:
-                last = GeminiError(f"{model} membalas dengan format yang tidak dikenali.", "other")
+                raise GeminiError(f"{model} membalas dengan format yang tidak dikenali.", "other")
+            if re.search(r"MAX_TOKENS", finish, re.I):
+                warnings.append("Balasan AI terpotong; sebagian tipe belum terperiksa.")
+            return {"version": VERSION, "model": model, "grounded": grounded, "requested": len(units), "results": p["results"], "dropped": p["dropped"]}
+
+        result = with_key_rotation(ctx, env, "Verifikasi tipe HP", warnings, attempt)
+    except GeminiError as e:
+        return 502, {"ok": False, "error": clip(gemmsg(e), 300) or "Verifikasi tipe HP gagal.", "warnings": warnings}
+    return 200, {"ok": True, **result, "warnings": warnings, "keys": K.summary(keys)}
+
+
+def dedupe_overlapping_rows(photos):
+    """Buang baris kembar dari foto bertumpuk (hanya dibanding foto tepat sebelumnya di nota yang sama)."""
+    def row_key(it):
+        return (re.sub(r"[^a-z0-9]+", " ", str(it.get("name") or "").lower()).strip(),
+                max(1, it.get("qty") or 1), max(0, it.get("buy_price") or 0), max(0, it.get("line_total") or 0))
+
+    dropped, items, prev = [], [], []
+    for p in photos:
+        budget, mine = {}, []
+        for k in prev:
+            budget[k] = budget.get(k, 0) + 1
+        for it in p["items"]:
+            k = row_key(it)
+            if budget.get(k, 0) > 0:
+                budget[k] -= 1
+                dropped.append(it)
                 continue
-            warnings = ["Balasan AI terpotong; sebagian tipe belum terperiksa."] if re.search(r"MAX_TOKENS", finish, re.I) else []
-            return 200, {"ok": True, "version": VERSION, "model": model, "grounded": grounded, "requested": len(units),
-                         "results": p["results"], "dropped": p["dropped"], "warnings": warnings}
-        except GeminiError as e:
-            last = e
-            if e.kind == "key":
-                break
-    return 502, {"ok": False, "error": clip(gemmsg(last), 300) or "Verifikasi tipe HP gagal."}
+            mine.append(it)
+        prev = [] if num(p.get("printedTotal")) > 0 else [row_key(it) for it in mine]
+        items.extend(mine)
+    return items, dropped
 
 
 # ------------------------------------------------------------------ permintaan
@@ -442,17 +529,19 @@ def _handle(method, headers, raw_body, env, fetch, sleep):
         return 204, None
     if env.get("APP_TOKEN") and headers.get("x-app-token") != env.get("APP_TOKEN"):
         return 401, {"ok": False, "error": "Token akses server salah atau belum diisi."}
+    keys = K.collect(env)
     if method == "GET":
         out = {"ok": True, "worker": "StokHP", "version": VERSION, "aiBinding": False, "features": ["read", "verify"],
-               "gemini": {"configured": bool(env.get("GEMINI_API_KEY"))}}
-        if env.get("GEMINI_API_KEY"):
+               "gemini": {"configured": bool(keys)}}
+        if keys:
+            key = K.candidates(keys, 0)[1][0]
             try:
-                allm = list_gemini_models(env, fetch)
+                allm = list_gemini_models(env, fetch, key)
                 ranked, forced = rank_models(allm), forced_models(env)
                 out["gemini"]["models"] = (forced if forced else ranked)[:MAX_MODELS_TRIED]
                 if not forced and ranked:
                     with _lock:
-                        _cache.update(at=time.time(), key=env.get("GEMINI_API_KEY"), names=ranked)
+                        _cache.update(at=time.time(), key=key["value"], names=ranked)
                 known = {re.sub(r"^models/", "", str(m.get("name") or "")) for m in allm}
                 missing = [m for m in forced if m not in known]
                 if missing:
@@ -461,12 +550,14 @@ def _handle(method, headers, raw_body, env, fetch, sleep):
                     out["gemini"]["error"] = "Tidak ada model Gemini yang mendukung pembacaan gambar untuk kunci ini."
             except GeminiError as e:
                 out["gemini"]["error"] = clip(gemmsg(e), 300)
+                K.cool(key, e, env)
+            out["gemini"]["keys"] = K.summary(keys)
         out["ready"] = bool(out["gemini"]["configured"] and not out["gemini"].get("error"))
         return 200, out
     if method != "POST":
         return 405, {"ok": False, "error": "Gunakan POST dari aplikasi StokHP (atau GET untuk tes)."}
-    if not env.get("GEMINI_API_KEY"):
-        return 500, {"ok": False, "error": "Belum ada pembaca AI. Set GEMINI_API_KEY (kunci gratis dari aistudio.google.com) sebagai variabel lingkungan server."}
+    if not keys:
+        return 500, {"ok": False, "error": "Belum ada pembaca AI. Set GEMINI_API_KEY (kunci gratis dari aistudio.google.com), atau GEMINI_API_KEY1, GEMINI_API_KEY2, ..., sebagai variabel lingkungan server."}
     try:
         body = json.loads(raw_body or b"")
     except ValueError:
@@ -480,16 +571,44 @@ def _handle(method, headers, raw_body, env, fetch, sleep):
     for i, im in enumerate(images):
         if not isinstance(im, str) or not re.match(r"^data:image/(png|jpeg|jpg|webp);base64,", im, re.I):
             return 400, {"ok": False, "error": f"Data foto ke-{i + 1} tidak valid."}
-    warnings, photos = [], []
-    for i, im in enumerate(images):                  # berurutan: menjaga batas permintaan per menit paket gratis
-        label = f"Foto {i + 1}"
-        try:
-            photo = read_photo_with_gemini(env, fetch, im, label, warnings, sleep)
-        except GeminiError as e:
-            warnings.append(f"{label}: {gemmsg(e)}")
-            photo = {"source": "none", "model": "", "printedTotal": 0, "printedQty": 0, "items": []}
-        photos.append({"index": i, **photo})
+    warnings, tally = [], K.Tally()
+    ctx = {"keys": keys, "models": [], "tally": tally, "lease": K.lease(keys)}
+    try:
+        ctx["models"] = resolve_models(env, fetch, keys, warnings, tally)[:MAX_MODELS_TRIED]
+    except GeminiError as e:
+        warnings.append(gemmsg(e))
+
+    def read_one(i):
+        label, local = f"Foto {i + 1}", []
+        photo = {"source": "none", "model": "", "printedTotal": 0, "printedQty": 0, "items": []}
+        if ctx["models"]:
+            try:
+                photo = read_photo_with_gemini(ctx, env, fetch, images[i], label, local, sleep)
+            except GeminiError as e:
+                local.append(f"{label}: {gemmsg(e)}")
+        return {"index": i, **photo}, local
+
+    with ThreadPoolExecutor(max_workers=K.parallel_limit(env, keys, len(images))) as pool:
+        results = list(pool.map(read_one, range(len(images))))
+    photos = [photo for photo, _ in results]
+    for _, local in results:
+        warnings.extend(local)
     if all(p["source"] == "none" for p in photos):
-        return 502, {"ok": False, "error": clip(" ".join(warnings), 400) or "Semua foto gagal dibaca.", "warnings": warnings}
-    items = [{**it, "sku": f"AI-{n + 1:03d}"} for n, it in enumerate(it for p in photos for it in p["items"])]
-    return 200, {"ok": True, "totalImages": len(images), "totalItems": len(items), "items": items, "photos": photos, "warnings": warnings}
+        state = K.summary(keys)
+        note = ""
+        if len(keys) > 1:
+            cooling = ", ".join(f"{c['label']} cooldown ~{c['retryInSec']} detik" for c in state["cooling"]) or "kunci lain sedang cooldown"
+            note = f"Kunci Gemini: {state['ready']} dari {state['total']} siap; {cooling}. "
+        return 502, {"ok": False, "error": clip(note + " ".join(warnings), 400) or "Semua foto gagal dibaca.", "warnings": warnings}
+    rows = [it for p in photos for it in p["items"]]
+    unique, dropped = dedupe_overlapping_rows(photos)
+    if dropped:
+        qty = lambda rs: sum(max(1, r.get("qty") or 1) for r in rs)
+        printed = sum(max(0, num(p.get("printedQty"))) for p in photos)
+        if printed > 0 and qty(rows) == printed and qty(unique) != printed:
+            warnings.append(f"{len(dropped)} baris kembar antar foto TIDAK dibuang karena jumlahnya sudah cocok dengan jumlah item di nota; periksa foto.")
+        else:
+            rows = unique
+            warnings.append(f"{len(dropped)} baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel).")
+    items = [{**it, "sku": f"AI-{n + 1:03d}"} for n, it in enumerate(rows)]
+    return 200, {"ok": True, "totalImages": len(images), "totalItems": len(items), "items": items, "photos": photos, "warnings": warnings, "keys": K.summary(keys)}

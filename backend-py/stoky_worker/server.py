@@ -14,9 +14,9 @@ def real_fetch(url, method, headers, body, timeout):
     req = urllib.request.Request(url, data=body.encode("utf-8") if body is not None else None, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read().decode("utf-8", "replace")
+            return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
     except urllib.error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", "replace")
+        return e.code, e.read().decode("utf-8", "replace"), dict(e.headers or {})
 
 
 def make_app(env=None, fetch=real_fetch):

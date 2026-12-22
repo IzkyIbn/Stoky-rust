@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
   const MODELS = { models: [{ name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] }] };
   const jres = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
   const real = globalThis.fetch; const IMG = 'data:image/jpeg;base64,AAAA';
-  const KEY = { GEMINI_API_KEY: 'k', RETRY_DELAY_MS: 0 };
+  const KEY = { GEMINI_API_KEY: 'k-test', RETRY_DELAY_MS: 0 };
   const run = async (text, req) => { globalThis.fetch = async (url) => /\/models\?/.test(String(url)) ? jres(MODELS) : jres({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] });
     try { const r = await worker.fetch(req, KEY); return { status: r.status, body: await r.json() }; } finally { globalThis.fetch = real; } };
   const post = o => new Request('https://x.test/', { method: 'POST', body: JSON.stringify(o) });

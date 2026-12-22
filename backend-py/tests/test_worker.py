@@ -35,6 +35,7 @@ def post(env, fetch, **b):
 class T(unittest.TestCase):
     def setUp(self):
         core.reset_cache()
+        core.K.reset()
 
     def test_parity_with_original_worker(self):
         for c in G["read"]:
@@ -102,6 +103,29 @@ class T(unittest.TestCase):
         st, j = post(KEY, fetch)
         self.assertEqual(len(j["items"]), 1); self.assertTrue(any("dibuang" in w for w in j["warnings"])); self.assertTrue(any("terpotong" in w for w in j["warnings"]))
 
+    def test_quota_moves_to_next_key(self):
+        def fetch(url, method, headers, body, timeout):
+            if "/models?" in url:
+                return 200, json.dumps(MODELS)
+            if headers["x-goog-api-key"] == "key-satu":
+                return 429, "{}", {"Retry-After": "120"}
+            return 200, json.dumps(gem(FX("ai-A1.txt")))
+        env = {"GEMINI_API_KEY1": "key-satu", "GEMINI_API_KEY2": "key-dua", "RETRY_DELAY_MS": 0}
+        st, j = post(env, fetch)
+        self.assertEqual((st, j["photos"][0]["key"], j["keys"]["ready"]), (200, "kunci #2", 1))
+        self.assertGreater(j["keys"]["cooling"][0]["retryInSec"], 100)
+        self.assertNotIn("key-satu", json.dumps(j))
+
+    def test_collect_keys_forms(self):
+        env = {"GEMINI_API_KEY": "aaaa", "GEMINI_API_KEY2": "cccc", "GEMINI_API_KEY_1": "bbbb",
+               "AI_API_KEYS": '["dddd","aaaa","x"]'}
+        self.assertEqual([k["value"] for k in core.K.collect(env)], ["aaaa", "bbbb", "cccc", "dddd"])
+
+    def test_overlapping_photos_deduped(self):
+        fetch, _ = mock(lambda m, b, n: (200, gem("ROW|1|1|5000|5000|LCD Contoh A15")))
+        st, j = post(KEY, fetch, imageData=[IMG, IMG])
+        self.assertEqual((st, j["totalItems"]), (200, 1))
+
     def test_guards(self):
         fetch, _ = mock(lambda *a: (200, gem("x")))
         self.assertEqual(handle("POST", {}, b"{}", {}, fetch)[0], 500)
@@ -111,7 +135,7 @@ class T(unittest.TestCase):
         self.assertEqual(handle("PUT", {}, b"", KEY, fetch)[0], 405)
         self.assertEqual(post(KEY, fetch, imageData=["bukan-data-url"])[0], 400)
         boom = lambda *a: (_ for _ in ()).throw(RuntimeError("meledak"))
-        st, j = handle("POST", {}, json.dumps({"imageData": [IMG]}).encode(), {"GEMINI_API_KEY": "k", "GEMINI_MODEL": "m"}, boom)
+        st, j = handle("POST", {}, json.dumps({"imageData": [IMG]}).encode(), {"GEMINI_API_KEY": "k-test", "GEMINI_MODEL": "m"}, boom)
         self.assertEqual(st, 502)
 
 

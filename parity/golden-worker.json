@@ -150,6 +150,7 @@
       "index": 0,
       "source": "gemini",
       "model": "gemini-3.8-flash",
+      "key": "kunci #1",
       "printedTotal": 0,
       "printedQty": 0,
       "items": [
@@ -282,7 +283,12 @@
       ]
      }
     ],
-    "warnings": []
+    "warnings": [],
+    "keys": {
+     "total": 1,
+     "ready": 1,
+     "cooling": []
+    }
    }
   },
   {
@@ -405,6 +411,7 @@
       "index": 0,
       "source": "gemini",
       "model": "gemini-3.8-flash",
+      "key": "kunci #1",
       "printedTotal": 1940000,
       "printedQty": 0,
       "items": [
@@ -509,7 +516,12 @@
       ]
      }
     ],
-    "warnings": []
+    "warnings": [],
+    "keys": {
+     "total": 1,
+     "ready": 1,
+     "cooling": []
+    }
    }
   },
   {
@@ -752,6 +764,7 @@
       "index": 0,
       "source": "gemini",
       "model": "gemini-3.8-flash",
+      "key": "kunci #1",
       "printedTotal": 1404000,
       "printedQty": 19,
       "items": [
@@ -968,7 +981,12 @@
       ]
      }
     ],
-    "warnings": []
+    "warnings": [],
+    "keys": {
+     "total": 1,
+     "ready": 1,
+     "cooling": []
+    }
    }
   },
   {
@@ -1016,6 +1034,7 @@
       "index": 0,
       "source": "gemini",
       "model": "gemini-3.8-flash",
+      "key": "kunci #1",
       "printedTotal": 18000,
       "printedQty": 3,
       "items": [
@@ -1052,7 +1071,12 @@
     ],
     "warnings": [
      "Foto 1: 2 baris balasan AI rusak dan dibuang."
-    ]
+    ],
+    "keys": {
+     "total": 1,
+     "ready": 1,
+     "cooling": []
+    }
    }
   },
   {
@@ -1069,12 +1093,18 @@
       "index": 0,
       "source": "gemini",
       "model": "gemini-3.8-flash",
+      "key": "kunci #1",
       "printedTotal": 0,
       "printedQty": 0,
       "items": []
      }
     ],
-    "warnings": []
+    "warnings": [],
+    "keys": {
+     "total": 1,
+     "ready": 1,
+     "cooling": []
+    }
    }
   }
  ],
@@ -1084,7 +1114,7 @@
    "status": 200,
    "body": {
     "ok": true,
-    "version": "8",
+    "version": "10",
     "model": "gemini-3.8-flash",
     "grounded": false,
     "requested": 4,
@@ -1111,7 +1141,12 @@
      }
     ],
     "dropped": 3,
-    "warnings": []
+    "warnings": [],
+    "keys": {
+     "total": 1,
+     "ready": 1,
+     "cooling": []
+    }
    }
   }
  ]
