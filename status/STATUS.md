@@ -29,7 +29,7 @@ Aturan:
 |---|---|---|
 | 1 | Uji APK di HP sungguhan (data asli lewat Backup/Restore, OCR, kasir, geser tab) | Pemilik |
 | 2 | Issue #1: samakan `APP_TOKEN` di Cloudflare dengan secret `AI_APP_TOKEN` | Pemilik |
-| 3 | Isi secret kunci rilis di repo ini: `STOKY_KEYSTORE_BASE64`, `STOKY_KEYSTORE_PASSWORD`, `STOKY_KEY_ALIAS`, `STOKY_KEY_PASSWORD`. Harus kunci yang SAMA dengan Stoky lama agar bisa memperbarui tanpa hapus data | Pemilik |
+| 3 | Kunci rilis BARU dibuat (keputusan pemilik). Pemilik mengisi 4 secret `STOKY_*` di repo ini. Kunci beda dari Stoky lama: pindah aplikasi harus backup, copot, pasang, pulihkan | Pemilik |
 | 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli | Pemilik |
 | 5 | Workflow rilis di akar repo dan uji build release (minify R8 aktif, belum pernah diuji dengan jembatan Rust) | Pekerja |
 
