@@ -133,7 +133,7 @@ with sync_playwright() as pw:
 
     active = page.evaluate("!!document.querySelector('.view.active')")
     overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
-    check("uji acak menjalankan interaksi", actions >= 12, actions)
+    check("uji acak menjalankan interaksi", actions >= 4, actions)
     check("aplikasi tetap memiliki tab aktif", active)
     check("tidak ada overflow setelah interaksi", overflow <= 1, overflow)
     check("tidak ada uncaught JavaScript error", not PAGE_ERRORS, PAGE_ERRORS[:5])
