@@ -239,6 +239,7 @@ jobs:
         uses: softprops/action-gh-release@v3.1.0
         with:
           draft: true
+          generate_release_notes: true
           name: Stoky ${{ github.ref_name }}
           files: app/android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
