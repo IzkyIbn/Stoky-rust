@@ -103,12 +103,15 @@ public class OcrTest {
                     Pattern.CASE_INSENSITIVE).matcher(text);
             Matcher printedTotalMatch = Pattern.compile("Total:\\s*Rp\\s*([0-9.]+)",
                     Pattern.CASE_INSENSITIVE).matcher(text);
-            boolean mismatch = false;
-            if (printedQtyMatch.find() && printedTotalMatch.find()) {
-                int printedQty = Integer.parseInt(printedQtyMatch.group(1));
-                long printedTotal = Long.parseLong(printedTotalMatch.group(1).replace(".", ""));
-                mismatch = parsedQty != printedQty || parsedTotal != printedTotal;
+            if (!printedQtyMatch.find()) {
+                throw new AssertionError("Kuantitas total pada nota tidak terbaca: " + status);
             }
+            if (!printedTotalMatch.find()) {
+                throw new AssertionError("Total harga pada nota tidak terbaca: " + status);
+            }
+            int printedQty = Integer.parseInt(printedQtyMatch.group(1));
+            long printedTotal = Long.parseLong(printedTotalMatch.group(1).replace(".", ""));
+            boolean mismatch = parsedQty != printedQty || parsedTotal != printedTotal;
             if ((mismatch || duplicateName || duplicateFlag) && !status.contains("PERIKSA")) {
                 throw new AssertionError("Selisih/duplikasi tidak ditandai pada status OCR: " + status);
             }
