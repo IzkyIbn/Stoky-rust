@@ -50,7 +50,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 | 4 | Buat backup dan ekspor CSV | Selesai | `core-rs/src/export.rs` |
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
-| 7 | Audit paritas seluruh inti | Selesai; T7-04/T7-05 diperbaiki di PR #31: transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js`; modul lain diuji sebelumnya | `parity/` |
+| 7 | Audit paritas seluruh inti | Selesai; T7-04/T7-05 resolved di PR #31: transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js`; modul lain diuji sebelumnya | `parity/` |
 | 8 | Sambungkan UI asli ke Rust, uji, rilis | Penyambungan selesai; uji HP dan rilis belum | `app/www/js/` |
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
