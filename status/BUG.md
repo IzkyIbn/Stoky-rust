@@ -23,6 +23,13 @@ Belum ada yang diuji di HP sungguhan.
 | B-06 | Medium | Kasir: nama yang cocok dengan beberapa barang langsung memasukkan yang pertama. |
 | B-07 | Medium | Gagal menyimpan data tanpa peringatan. |
 
+## Diperbaiki di branch `fix/bug-b08-b09`
+
+| ID | Tingkat | Masalah |
+|---|---|---|
+| B-08 | Medium | Impor mode Timpa tidak mengganti Merek HP dan Merek Part. |
+| B-09 | High | Impor mode Timpa dengan berkas tanpa kolom harga menghapus Modal dan Jual menjadi 0. |
+
 ## Dilaporkan pengguna, menunggu uji di HP
 
 | ID | Tingkat | Masalah | Perbaikan (commit `b0a0494`) |

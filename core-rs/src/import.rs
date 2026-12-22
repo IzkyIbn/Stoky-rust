@@ -145,13 +145,27 @@ pub fn merge(mut items: Vec<Value>, rows: &[Value], mode: &str, settings: StockS
             let ex = &mut items[i];
             if mode == "OVERWRITE" {
                 let min = threshold(p, "min_qty", settings.low);
-                ex["category"] = p["category"].clone();
-                ex["brand"] = p["brand"].clone();
+                // B-08/B-09: kolom kosong tidak menghapus data lama.
+                let category = str_of(p, "category");
+                if !category.is_empty() && category != "Lainnya" {
+                    ex["category"] = p["category"].clone();
+                }
+                let phone = Some(str_of(p, "phone_brand")).filter(|v| !v.is_empty()).unwrap_or_else(|| str_of(p, "brand"));
+                if !phone.is_empty() {
+                    ex["brand"] = Value::from(phone);
+                    ex["phone_brand"] = Value::from(phone);
+                }
+                if !str_of(p, "part_brand").is_empty() {
+                    ex["part_brand"] = p["part_brand"].clone();
+                }
                 ex["qty"] = json_num(amount(p, "qty"));
                 ex["min_qty"] = json_num(min);
                 ex["safe_qty"] = json_num(threshold(p, "safe_qty", settings.safe).max(min + 1.0));
-                ex["buy_price"] = json_num(amount(p, "buy_price"));
-                ex["sell_price"] = json_num(amount(p, "sell_price"));
+                for key in ["buy_price", "sell_price"] {
+                    if amount(p, key) > 0.0 {
+                        ex[key] = json_num(amount(p, key));
+                    }
+                }
             } else {
                 ex["qty"] = json_num(amount(ex, "qty") + amount(p, "qty"));
                 for key in ["buy_price", "sell_price"] {

@@ -38,7 +38,7 @@
           if (!stockById && sameNames.length > 1) { skipped++; return; }
           if (ex) {
             if (mode === 'SKIP') { skipped++; return; }
-            if (mode === 'OVERWRITE') { ex.category = p.category; ex.brand = p.brand; ex.qty = Math.max(0, Number(p.qty) || 0); ex.min_qty = Number(p.min_qty ?? stockSettings.low); ex.safe_qty = Math.max(ex.min_qty + 1, Number(p.safe_qty ?? stockSettings.safe)); ex.buy_price = Math.max(0, Number(p.buy_price) || 0); ex.sell_price = Math.max(0, Number(p.sell_price) || 0); }
+            if (mode === 'OVERWRITE') { if (p.category && p.category !== 'Lainnya') ex.category = p.category; const phone = p.phone_brand || p.brand; if (phone) ex.brand = ex.phone_brand = phone; if (p.part_brand) ex.part_brand = p.part_brand; ex.qty = Math.max(0, Number(p.qty) || 0); ex.min_qty = Number(p.min_qty ?? stockSettings.low); ex.safe_qty = Math.max(ex.min_qty + 1, Number(p.safe_qty ?? stockSettings.safe)); if (p.buy_price) ex.buy_price = Math.max(0, Number(p.buy_price) || 0); if (p.sell_price) ex.sell_price = Math.max(0, Number(p.sell_price) || 0); }
             else { ex.qty = Math.max(0, Number(ex.qty) || 0) + Math.max(0, Number(p.qty) || 0); if (p.buy_price) ex.buy_price = Math.max(0, Number(p.buy_price) || 0); if (p.sell_price) ex.sell_price = Math.max(0, Number(p.sell_price) || 0); }
             merged++;
           } else {
