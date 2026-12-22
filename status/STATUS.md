@@ -19,7 +19,7 @@ Aturan:
 - Push ke branch dulu. `main` dan rilis hanya setelah lulus final.
 - Gabungkan PR setelah CI hijau, lalu tutup issue-nya secara manual (tidak tertutup otomatis karena basisnya bukan `main`).
 - Perbarui `STATUS.md` dan `BUG.md` setiap selesai.
-- Tampilan harus sama persis dengan Stoky asli.
+- Tampilan mengikuti Stoky asli, kecuali perubahan yang diminta pemilik (`modern.css`, `12b-motion.js`).
 - Jika mengubah berkas di `app/www/js` yang ada salinannya di `parity/legacy-js`, salin juga ke sana (CI memeriksanya).
 - Jangan tulis token atau kunci di repo, issue, atau PR.
 
@@ -30,8 +30,8 @@ Aturan:
 | 1 | Uji APK di HP sungguhan (data asli lewat Backup/Restore, OCR, kasir, geser tab) | Pemilik |
 | 2 | Baca nota AI: token sudah diterima (#1 ditutup), tetapi proses lebih dari 3 menit dan hasil akhirnya belum terlihat. Uji di HP | Pemilik |
 | 3 | Secret `STOKY_*` sudah terisi. Kunci beda dari Stoky lama: pindah aplikasi harus backup, copot, pasang, pulihkan | Pemilik |
-| 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli | Pemilik |
-| 5 | Build release + R8 sudah diuji di CI (`android-release-check`, hanya uji buka). Workflow penerbitan rilis di akar repo belum ada | Pekerja |
+| 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli. Tampilan modern diminta pemilik (22 Des); konfirmasi setelah dicoba di HP | Pemilik |
+| 5 | Build release + R8 sudah diuji di CI (`android-release-check`, hanya uji buka). Draft rilis: push tag `rilis-<versi>` (mis. `rilis-1.7.0`) membuat draft release; belum pernah dijalankan, tag hanya setelah final | Pemilik |
 
 Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. Temuan rendah yang terbuka: T7-04, T7-05.
 
