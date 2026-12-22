@@ -8,6 +8,7 @@ public final class StokyCore {
     public static native String nativeTransact(String request);
     public static native String nativeMergeImport(String items, String rows, String opts);
     public static native String nativeAnalyzeReceipt(String raw, String known);
+    public static native String nativeAnalyzeAi(String photos, String known);
     public static native String nativeSuggestions(String candidates, String sources, String stock, int low);
     public static native String nativeRestockEntry(String candidate, String now);
     public static native String nativeImportCsv(String text, String opts);
