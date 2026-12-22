@@ -1,3 +1,4 @@
+use crate::jsnum::JsTrim;
 use crate::config::rx;
 use crate::jsnum::{field_number, is_integer, js_str, json_num, number};
 use crate::stock::StockSettings;
@@ -38,7 +39,7 @@ pub fn valid_stock_settings(v: Option<&Value>) -> Option<StockSettings> {
 
 fn text(v: Option<&Value>, max: usize) -> String {
     match v {
-        Some(x @ Value::String(_)) | Some(x @ Value::Number(_)) => js_str(x).trim().chars().take(max).collect(),
+        Some(x @ Value::String(_)) | Some(x @ Value::Number(_)) => js_str(x).js_trim().chars().take(max).collect(),
         _ => String::new(),
     }
 }
@@ -66,7 +67,7 @@ fn sku_seq(v: Option<&Value>) -> u64 {
         Some(x @ Value::String(_)) | Some(x @ Value::Number(_)) => js_str(x),
         _ => return 0,
     };
-    let t = s.trim();
+    let t = s.js_trim();
     let head = t.trim_end_matches(|c: char| c.is_ascii_digit());
     // Dibatasi agar angka raksasa tidak meluap saat ditambah satu.
     t[head.len()..].parse::<u64>().unwrap_or(0).min(1_000_000_000_000)

@@ -1,5 +1,6 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
+use crate::jsnum::JsTrim;
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
 use crate::{backup, catalog, category, csvutil, export, health, ocr, suggest, verify, import, receipt, sku, stock, tx};
 use serde::Serialize;
@@ -80,7 +81,7 @@ fn strings(json_array: &str) -> Vec<String> {
 /// `others` = SKU barang lain (JSON array), `current` = SKU lama barang yang sedang diedit.
 pub fn resolve_sku(others: &str, typed: &str, current: &str) -> String {
     let list = strings(others);
-    let typed = typed.trim();
+    let typed = typed.js_trim();
     let keep_own = !typed.is_empty() && sku::key(typed) == sku::key(current);
     if !typed.is_empty() && !keep_own && sku::taken(&list, typed) {
         return err(&format!("SKU {typed} sudah dipakai barang lain. Nomor bebas: {}", sku::next(&list)));

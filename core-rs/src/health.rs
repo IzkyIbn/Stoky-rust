@@ -1,4 +1,5 @@
 //! Kesehatan Data (port dari sku-utils.js dan aksi 12-smart-stock.js): SKU kembar/kosong, baris kembar, perbaikan.
+use crate::jsnum::JsTrim;
 use crate::jsnum::{js_round, js_str, json_num, number};
 use crate::stock::{threshold_low, threshold_safe, StockSettings};
 use crate::{catalog, csvutil, sku};
@@ -28,7 +29,7 @@ fn collate(a: &str, b: &str) -> Ordering {
 /// Angka di ujung kode; kode tanpa angka diurutkan paling belakang.
 fn number_of(item: &Value) -> u64 {
     let v = s(item, "sku");
-    let t = v.trim();
+    let t = v.js_trim();
     let head = t.trim_end_matches(|c: char| c.is_ascii_digit());
     t[head.len()..].parse().unwrap_or(u64::MAX)
 }
@@ -100,7 +101,7 @@ fn merge_groups(items: &[Value]) -> Vec<(String, Vec<usize>)> {
 fn candidate(items: &[Value], key: &str, rows: &[usize]) -> Value {
     let list: Vec<&Value> = rows.iter().map(|&i| &items[i]).collect();
     let mut brands: Vec<String> = Vec::new();
-    for b in list.iter().map(|i| phone(i).trim().to_string()).filter(|b| !b.is_empty()) {
+    for b in list.iter().map(|i| phone(i).js_trim().to_string()).filter(|b| !b.is_empty()) {
         if !brands.contains(&b) {
             brands.push(b);
         }
@@ -127,7 +128,7 @@ pub fn merge_rows(rows: &[&Value]) -> Value {
     };
     let min = rows.iter().map(|r| n(r, "min_qty")).fold(0.0, f64::max);
     let safe = rows.iter().map(|r| n(r, "safe_qty")).fold(0.0, f64::max).max(min + 1.0);
-    let trimmed = |key: &str| -> Vec<String> { rows.iter().map(|r| s(r, key).trim().to_string()).filter(|v| !v.is_empty()).collect() };
+    let trimmed = |key: &str| -> Vec<String> { rows.iter().map(|r| s(r, key).js_trim().to_string()).filter(|v| !v.is_empty()).collect() };
     let mut notes: Vec<String> = Vec::new();
     for note in trimmed("notes") {
         if !notes.contains(&note) {
@@ -135,7 +136,7 @@ pub fn merge_rows(rows: &[&Value]) -> Value {
         }
     }
     let notes = if notes.is_empty() { s(base, "notes") } else { notes.join(" · ") };
-    let brand = rows.iter().map(|r| phone(r).trim().to_string()).find(|v| !v.is_empty()).unwrap_or_default();
+    let brand = rows.iter().map(|r| phone(r).js_trim().to_string()).find(|v| !v.is_empty()).unwrap_or_default();
     let part = trimmed("part_brand").into_iter().next().unwrap_or_default();
     let mut out = (**base).clone();
     out["qty"] = json_num(rows.iter().map(|r| n(r, "qty").max(0.0)).sum());
@@ -210,7 +211,7 @@ pub fn renumber(items: &[Value], duplicates: bool) -> Value {
         .iter()
         .map(|item| {
             let key = sku::key(&s(item, "sku"));
-            let fix = if duplicates { key.is_empty() || !seen.insert(key) } else { s(item, "sku").trim().is_empty() };
+            let fix = if duplicates { key.is_empty() || !seen.insert(key) } else { s(item, "sku").js_trim().is_empty() };
             let mut next = item.clone();
             if fix {
                 let code = loop {
@@ -234,7 +235,7 @@ pub fn summary(items: &[Value]) -> Value {
     duplicates.retain(|(_, rows)| rows.len() > 1);
     duplicates.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then_with(|| collate(&a.0, &b.0)));
     let groups = merge_groups(items);
-    let missing = items.iter().filter(|i| s(i, "sku").trim().is_empty()).count();
+    let missing = items.iter().filter(|i| s(i, "sku").js_trim().is_empty()).count();
     let mut numbers: Vec<u64> = items.iter().map(number_of).filter(|v| *v != u64::MAX && *v > 0).collect();
     numbers.sort_unstable();
     let sequential = !numbers.is_empty() && numbers.len() == items.len() && numbers.iter().enumerate().all(|(i, v)| *v == i as u64 + 1);

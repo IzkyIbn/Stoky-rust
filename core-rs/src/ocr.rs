@@ -1,4 +1,5 @@
 //! Susun baris ML Kit (dengan kotak posisi) menjadi teks per baris visual; port dari linesToText (06-receipt-ocr.js).
+use crate::jsnum::JsTrim;
 use serde_json::Value;
 
 struct Line {
@@ -12,7 +13,7 @@ pub fn lines_to_text(lines: &[Value]) -> String {
     let mut list: Vec<Line> = lines
         .iter()
         .filter_map(|l| {
-            let text = l["text"].as_str()?.trim().to_string();
+            let text = l["text"].as_str()?.js_trim().to_string();
             let n = |k: &str| l[k].as_f64().unwrap_or(0.0);
             (!text.is_empty()).then(|| Line { text, left: n("left"), cy: (n("top") + n("bottom")) / 2.0, h: (n("bottom") - n("top")).max(1.0) })
         })

@@ -1,4 +1,5 @@
 //! Transaksi, riwayat, dan pembacaan data lama (port dari handler 02-core, 04-cart, 05-export-settings, 09-init).
+use crate::jsnum::JsTrim;
 use crate::category::detect_category;
 use crate::jsnum::{is_integer, js_str, json_num, number};
 use crate::stock::StockSettings;
@@ -37,19 +38,19 @@ pub fn save_item(mut items: Vec<Value>, form: &Value, new_id: &str) -> Result<Va
     if !is_integer(low) || low < 0.0 || !is_integer(safe) || safe <= low {
         return Err("Batas aman harus bilangan bulat dan lebih tinggi dari batas menipis.".into());
     }
-    if s(form, "name").trim().is_empty() {
+    if s(form, "name").js_trim().is_empty() {
         return Err("Nama barang tidak boleh kosong.".into());
     }
     let existing = if id.is_empty() { None } else { position(&items, &id) };
     let others: Vec<String> = items.iter().filter(|i| i.get("id").and_then(Value::as_str) != Some(&id)).map(|i| s(i, "sku")).collect();
-    let typed = s(form, "sku").trim().to_string();
-    let current = existing.map(|i| s(&items[i], "sku").trim().to_string()).unwrap_or_default();
+    let typed = s(form, "sku").js_trim().to_string();
+    let current = existing.map(|i| s(&items[i], "sku").js_trim().to_string()).unwrap_or_default();
     let keep_own = !id.is_empty() && !typed.is_empty() && sku::key(&typed) == sku::key(&current);
     if !typed.is_empty() && !keep_own && sku::taken(&others, &typed) {
         return Err(format!("SKU {typed} sudah dipakai barang lain. Nomor bebas berikutnya: {}", sku::next(&others)));
     }
     let code = if typed.is_empty() || sku::is_preview(&typed) { sku::next(&others) } else { typed };
-    let text = |k: &str| s(form, k).trim().to_string();
+    let text = |k: &str| s(form, k).js_trim().to_string();
     let amount = |k: &str| json_num(number(&json!(s(form, k))).max(0.0));
     let record = json!({
         "id": if id.is_empty() { new_id.to_string() } else { id.clone() },
@@ -97,7 +98,8 @@ pub fn delete_item(mut items: Vec<Value>, mut cart: Vec<Value>, id: &str) -> Val
 pub fn cart_op(items: &[Value], mut cart: Vec<Value>, id: &str, op: &str) -> Vec<Value> {
     let at = position(&cart, id);
     match (op, at) {
-        ("add", Some(i)) | ("inc", Some(i)) => cart[i]["qty"] = json_num(n(&cart[i], "qty") + 1.0),
+        ("add", Some(i)) if position(items, id).is_some() => cart[i]["qty"] = json_num(n(&cart[i], "qty") + 1.0),
+        ("inc", Some(i)) => cart[i]["qty"] = json_num(n(&cart[i], "qty") + 1.0),
         ("add", None) if position(items, id).is_some() => cart.push(json!({ "id": id, "qty": 1 })),
         ("dec", Some(i)) => {
             let qty = n(&cart[i], "qty") - 1.0;
@@ -116,7 +118,7 @@ pub fn cart_op(items: &[Value], mut cart: Vec<Value>, id: &str, op: &str) -> Vec
 
 /// Kotak pindai kasir: SKU persis dulu (kembar tidak ditebak), lalu potongan nama.
 pub fn scan(items: &[Value], typed: &str) -> Value {
-    let typed = typed.trim();
+    let typed = typed.js_trim();
     if typed.is_empty() {
         return json!({});
     }
@@ -141,7 +143,7 @@ pub fn checkout(mut items: Vec<Value>, cart: &[Value], mode: &str, note: &str) -
         items[i]["qty"] = json_num(if out { (qty - take).max(0.0) } else { qty + take });
         pcs += take;
     }
-    let note = note.trim();
+    let note = note.js_trim();
     let suffix = if note.is_empty() { String::new() } else { format!(" ({note})") };
     let text = format!("{} {} pcs{suffix}", if out { "Jual" } else { "Restock" }, js_str(&json_num(pcs)));
     json!({ "items": items, "cart": [], "log": entry(text, if out { "SALE" } else { "RESTOCK" }) })
@@ -160,7 +162,7 @@ pub fn add_log(mut logs: Vec<Value>, ts: &str, text: &str, kind: &str) -> Vec<Va
 }
 
 pub fn filter_logs(logs: &[Value], kind: &str, query: &str) -> Vec<Value> {
-    let q = query.trim().to_lowercase();
+    let q = query.js_trim().to_lowercase();
     logs.iter()
         .filter(|l| kind == "ALL" || s(l, "kind") == kind)
         .filter(|l| q.is_empty() || s(l, "text").to_lowercase().contains(&q) || s(l, "ts").to_lowercase().contains(&q))
@@ -197,7 +199,7 @@ pub fn load_items(raw_items: &str, raw_settings: &str) -> Result<Value, String> 
             item["safe_qty"] = json_num((settings.safe as f64).max(min + 1.0));
             changed = true;
         }
-        if s(item, "brand").trim().eq_ignore_ascii_case("universal") {
+        if s(item, "brand").js_trim().eq_ignore_ascii_case("universal") {
             item["brand"] = json!("");
         }
         if s(item, "category").to_lowercase() == "lainnya" {

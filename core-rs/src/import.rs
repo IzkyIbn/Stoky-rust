@@ -1,4 +1,5 @@
 //! Impor CSV (port dari 08-csv-import.js) dan penggabungannya ke stok (tombol commit di 06-receipt-ocr.js).
+use crate::jsnum::JsTrim;
 use crate::config::{part_brands_in, phone_brands_in, CATS};
 use crate::jsnum::{field_number, json_num, number};
 use crate::stock::StockSettings;
@@ -17,7 +18,7 @@ fn number_cell(v: Option<&String>) -> f64 {
 
 fn brands(raw: &str, detected: Vec<String>) -> String {
     let mut out: Vec<String> = Vec::new();
-    let manual = raw.split([';', ',', '/', '|']).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    let manual = raw.split([';', ',', '/', '|']).map(|s| s.js_trim().to_string()).filter(|s| !s.is_empty());
     for b in manual.chain(detected) {
         if !out.contains(&b) {
             out.push(b);
@@ -66,7 +67,7 @@ pub fn parse_csv(text: &str, settings: StockSettings) -> Result<Vec<Value>, Stri
         if name.is_empty() {
             name = text_of(i_sku);
         }
-        if name.trim().is_empty() {
+        if name.js_trim().is_empty() {
             continue;
         }
         let raw_brand = text_of(i_brand);
@@ -83,7 +84,7 @@ pub fn parse_csv(text: &str, settings: StockSettings) -> Result<Vec<Value>, Stri
             (settings.safe as f64).max(low + 1.0)
         };
         out.push(json!({
-            "sku": text_of(i_sku), "name": name.trim(), "category": category, "brand": brand, "phone_brand": brand,
+            "sku": text_of(i_sku), "name": name.js_trim(), "category": category, "brand": brand, "phone_brand": brand,
             "part_brand": part_brand, "qty": json_num(number_cell(get(i_qty)).max(0.0)), "min_qty": json_num(low),
             "safe_qty": json_num(safe), "buy_price": json_num(number_cell(get(i_buy)).max(0.0)),
             "sell_price": json_num(number_cell(get(i_sell)).max(0.0)),
@@ -151,7 +152,7 @@ pub fn merge(mut items: Vec<Value>, rows: &[Value], mode: &str, settings: StockS
             }
             merged += 1;
         } else {
-            let provided = str_of(p, "sku").trim().to_string();
+            let provided = str_of(p, "sku").js_trim().to_string();
             let code = if provided.is_empty() || sku::is_preview(&provided) || sku::taken(&skus, &provided) {
                 sku::next(&skus)
             } else {

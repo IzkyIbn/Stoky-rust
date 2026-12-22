@@ -1,8 +1,9 @@
 //! Kebijakan SKU (port dari sku-utils.js): satu deret nomor yang selalu lanjut, tanpa SKU kembar.
+use crate::jsnum::JsTrim;
 use std::collections::HashSet;
 
 pub fn key(v: &str) -> String {
-    v.trim().to_uppercase()
+    v.js_trim().to_uppercase()
 }
 
 fn digits_after<'a>(v: &'a str, prefix: &str) -> Option<&'a str> {
@@ -11,7 +12,7 @@ fn digits_after<'a>(v: &'a str, prefix: &str) -> Option<&'a str> {
     if rest.is_empty() || !rest.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let t = v.trim();
+    let t = v.js_trim();
     Some(&t[t.len() - rest.len()..])
 }
 

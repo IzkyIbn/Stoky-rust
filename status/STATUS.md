@@ -16,7 +16,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 4 | Buat backup dan ekspor CSV | Selesai | `core-rs/src/export.rs` |
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
-| 7 | Audit paritas seluruh inti | Sebagian: diuji acak CSV, kategori, merek OCR, parser nota, katalog, ekspor, backup, kesehatan data, saran, penajaman foto (tanpa beda); belum: transaksi, SKU, nota AI | `parity/` |
+| 7 | Audit paritas seluruh inti | Selesai dengan catatan (T7-04 terbuka): transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js` di `uji/tahap-7`; modul lain diuji sebelumnya | `parity/` |
 | 8 | Sambungkan UI asli ke Rust, uji, rilis | Belum | |
 
 ## Perubahan di aplikasi uji (JavaScript, commit `b0a0494`)
@@ -50,6 +50,12 @@ Status keseluruhan: **BELUM LULUS FINAL**
 - `fixOcrBrands` sudah diport ke Rust (belum disambungkan ke JNI/UI).
 - APK uji (folder `app/`) memakai UI asli Stoky, ID `com.stoky.kyy.uji`. Unduh dari artefak `stoky-uji-apk` di GitHub Actions.
 - `android-kotlin/` (UI Compose) tidak lagi dibangun. `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
+
+## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
+
+- Diperbaiki di Rust: T7-01 pemangkasan spasi beda pada U+FEFF/U+0085; T7-02 keranjang menambah qty untuk barang yang sudah tidak ada; T7-03 angka `0x..`/`0b..` pada form.
+- Terbuka (Low): T7-04 `\s` pada regex nama nota AI memperlakukan U+0085 beda dari JavaScript.
+- Dikecualikan dari uji: U+0085, teks "Infinity" di form, SKU bernomor sangat besar (inti membatasi 10^12), checkout keranjang kosong. Transaksi diuji dengan data yang sudah dirapikan saat dimuat.
 
 ## Langkah berikutnya
 

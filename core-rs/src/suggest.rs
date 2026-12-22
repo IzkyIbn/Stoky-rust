@@ -19,7 +19,7 @@ fn category_match(stock: &Value, item: &Value) -> bool {
 
 fn signal(stock: &[Value], item: &Value, low_default: f64) -> Value {
     let terms: Vec<_> = strings(item, "inventoryTerms")
-        .map(str::trim)
+        .map(crate::jsnum::JsTrim::js_trim)
         .filter(|t| !t.is_empty())
         .map(|t| rx(&format!("(?i)(^|[^a-z0-9]){}(?=$|[^a-z0-9])", fancy_regex::escape(t))))
         .collect();

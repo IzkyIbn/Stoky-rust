@@ -1,4 +1,5 @@
 //! Verifikasi merek dan tipe HP pada hasil baca nota: port dari 06d-model-verify.js.
+use crate::jsnum::JsTrim;
 use crate::config::{is, rx};
 use crate::receipt::split_receipt_name;
 use fancy_regex::Regex;
@@ -132,7 +133,7 @@ fn scan(name: &str) -> Scan {
                 rest = g(3);
             }
         }
-        let text = rest.trim();
+        let text = rest.js_trim();
         let model_like = has_digit(text) || (text.chars().any(char::is_whitespace) && is(&VARIANT, text));
         let only_digits = !text.is_empty() && text.chars().all(|c| c.is_ascii_digit());
         let skip = text.is_empty() || units16(text) > MAX_TEXT || !model_like || matches!(text, "4G" | "5G" | "4g" | "5g") || only_digits || is(&BATTERY, text);
@@ -188,7 +189,7 @@ pub fn build_units(names: &[String], max: usize) -> Vec<Value> {
                 Some(i) => i,
                 None if list.len() >= cap => continue,
                 None => {
-                    list.push((key, u.text.trim().to_string(), Vec::new()));
+                    list.push((key, u.text.js_trim().to_string(), Vec::new()));
                     list.len() - 1
                 }
             };
@@ -210,7 +211,7 @@ pub fn acceptable_fix(orig: &str, fix: &str) -> String {
     }
     if let Some((first, rest)) = f.split_once(' ') {
         if brand_words().any(|b| b == first.to_uppercase()) {
-            f = rest.trim().to_string();
+            f = rest.js_trim().to_string();
         }
     }
     if !has_digit(&f) || units16(&f) > MAX_TEXT {

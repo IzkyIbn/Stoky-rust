@@ -1,3 +1,4 @@
+use crate::jsnum::JsTrim;
 use crate::config::{is, rx, CATS};
 use fancy_regex::Regex;
 use std::sync::LazyLock;
@@ -36,6 +37,6 @@ pub fn detect_category(raw_category: Option<&str>, name: Option<&str>) -> String
     if is(&ACC, &source) {
         return "Aksesoris".into();
     }
-    let normalized = raw.trim().to_lowercase();
+    let normalized = raw.js_trim().to_lowercase();
     CATS.iter().find(|c| c.to_lowercase() == normalized).map(|c| c.to_string()).unwrap_or_else(|| "Lainnya".into())
 }

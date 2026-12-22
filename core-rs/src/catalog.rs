@@ -1,4 +1,5 @@
 //! Merek, pencarian/filter, pilihan merek, dan hitungan dasbor (port dari 01-config.js dan 03-inventory.js).
+use crate::jsnum::JsTrim;
 use crate::config::{part_brands_in, phone_brands_in, CATS, PART_BRANDS, PHONE_BRANDS};
 use crate::jsnum::{js_str, json_num, number};
 use crate::stock::{status_of, threshold_safe, StockSettings};
@@ -19,11 +20,11 @@ fn text(item: &Value, key: &str) -> String {
 }
 
 fn brand_key(v: &str) -> String {
-    v.trim().to_lowercase()
+    v.js_trim().to_lowercase()
 }
 
 pub fn canonical_brand(value: &str, part: bool) -> String {
-    let raw = value.trim();
+    let raw = value.js_trim();
     if raw.is_empty() {
         return String::new();
     }
@@ -75,7 +76,7 @@ pub struct Filter<'a> {
 
 /// Indeks barang yang lolos filter. "ALL" berarti tidak disaring; status "CRITICAL" = semua selain Aman.
 pub fn filter(items: &[Value], f: &Filter, s: StockSettings) -> Vec<usize> {
-    let q = f.query.trim().to_lowercase();
+    let q = f.query.js_trim().to_lowercase();
     let wanted = brand_key(f.brand);
     let has = |v: &str| v.to_lowercase().contains(&q);
     items

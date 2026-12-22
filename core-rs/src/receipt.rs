@@ -1,4 +1,5 @@
 //! Port parser nota (06a) dan jalur AI (06b). Murni, tanpa I/O; paritas diuji terhadap kode JS asli.
+use crate::jsnum::JsTrim;
 use crate::category::detect_category;
 use crate::config::{is, part_brands_in, phone_brands_in, rx};
 use crate::jsnum::{js_round, number, rp, truthy};
@@ -208,7 +209,7 @@ pub fn clean_receipt_name(raw: &str) -> String {
         }
     }
     name = rep(&LCDTS, &name, "LCD+TS");
-    name = rep(&EDGE, &name, "").trim().to_string();
+    name = rep(&EDGE, &name, "").js_trim().to_string();
     rep(&WS, &fix_model_tokens(&normalize_quality(&name)), " ")
 }
 
@@ -222,8 +223,8 @@ pub struct Split {
 
 pub fn split_receipt_name(name: &str) -> Split {
     let (head, tail) = match first(&BLACK, name) {
-        Some(m) => (name[..m.start()].trim().to_string(), name[m.start()..].to_string()),
-        None => (name.trim().to_string(), String::new()),
+        Some(m) => (name[..m.start()].js_trim().to_string(), name[m.start()..].to_string()),
+        None => (name.js_trim().to_string(), String::new()),
     };
     let qual = first(&QUAL, &tail).map(|m| rep(&WS, &m.as_str().to_uppercase(), " ")).unwrap_or_default();
     let codes = CODES
@@ -253,10 +254,10 @@ pub fn dice_sim(a: &str, b: &str) -> f64 {
 
 pub fn stock_name_key(name: &str) -> String {
     let nfkd: String = name.nfkd().filter(|c| !('\u{0300}'..='\u{036f}').contains(c)).collect();
-    let s = nfkd.to_uppercase().trim().to_string();
+    let s = nfkd.to_uppercase().js_trim().to_string();
     let s = rep(&KEY_LCDTS, &s, "LCDTS");
     let s = rep(&KEY_SPLIT, &s, "${1}${2}");
-    rep(&WS, &rep(&KEY_NON, &s, " "), " ").trim().to_string()
+    rep(&WS, &rep(&KEY_NON, &s, " "), " ").js_trim().to_string()
 }
 
 // ------------------------------------------------------------------ pencocokan stok
@@ -512,7 +513,7 @@ pub fn parse_receipt_block(lines: &[String], idx: usize) -> Line {
 pub fn detect_receipt_items(raw: &str) -> Vec<Line> {
     let rows: Vec<String> = raw
         .split('\n')
-        .map(|x| rep(&WS, &x.replace('|', " "), " ").trim().to_string())
+        .map(|x| rep(&WS, &x.replace('|', " "), " ").js_trim().to_string())
         .filter(|x| !x.is_empty())
         .collect();
     let mut blocks: Vec<Vec<String>> = Vec::new();
@@ -709,7 +710,7 @@ pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
         }
     }
     parts.push(buf.join("\n"));
-    let mut photos: Vec<String> = parts.iter().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+    let mut photos: Vec<String> = parts.iter().map(|s| s.js_trim().to_string()).filter(|s| !s.is_empty()).collect();
     if photos.is_empty() {
         photos.push(raw.to_string());
     }
@@ -737,7 +738,7 @@ pub struct Candidate {
 }
 
 pub fn score_ocr_candidate(text: &str, known: &Value, engine_confidence: f64) -> Candidate {
-    let source = text.trim().to_string();
+    let source = text.js_trim().to_string();
     let a = analyze_receipt_text(&source, known);
     let mut score = (source.chars().count().min(1200) as f64) * 0.015;
     for it in &a.items {
@@ -775,11 +776,11 @@ pub fn score_ocr_candidate(text: &str, known: &Value, engine_confidence: f64) ->
 pub fn clean_ai_name(raw: Option<&str>) -> String {
     let mut s = raw.unwrap_or("").to_string();
     s = rep(&AI_ODD, &s, " ");
-    s = rep(&WS, &s, " ").trim().to_string();
+    s = rep(&WS, &s, " ").js_trim().to_string();
     s = rep(&AI_NUM, &s, "");
     for _ in 0..3 {
         s = rep(&AI_X, &s, "");
-        s = rep(&AI_RP, &s, "").trim().to_string();
+        s = rep(&AI_RP, &s, "").js_trim().to_string();
     }
     s = rep(&AI_LCDTS, &s, "LCD+TS");
     s = rep(&AI_TAIL, &s, "");
@@ -878,7 +879,7 @@ fn ai_row_key(it: &Line) -> (String, i64, i64, i64) {
             name.push(' ');
         }
     }
-    (name.trim().to_string(), it.qty.max(1), it.buy_price.max(0), it.line_total.max(0))
+    (name.js_trim().to_string(), it.qty.max(1), it.buy_price.max(0), it.line_total.max(0))
 }
 
 fn rows_qty(rows: &[Line]) -> i64 {
