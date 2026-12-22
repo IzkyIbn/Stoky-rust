@@ -358,7 +358,7 @@ def finalize_groups(groups, known):
             summary.append(label + (f"total cocok {jsnum.rp(g['total'])} ✓" if s == g["total"] else
                 f"PERIKSA: total nota {jsnum.rp(g['total'])}, hasil baca {jsnum.rp(s)}, selisih {jsnum.rp(abs(g['total'] - s))}"))
         if g["qtyPrinted"]:
-            summary.append(label + ("kuantitas cocok ✓" if q == g["qtyPrinted"] else
+            summary.append(label + ("total kuantitas sesuai; periksa tiap baris" if q == g["qtyPrinted"] else
                 f"PERIKSA: nota mencantumkan {g['qtyPrinted']} item, terbaca {q}"))
         summary.extend(label + n for n in rec["notes"])
         all_items = all_items + g["items"]

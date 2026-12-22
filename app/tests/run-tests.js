@@ -562,9 +562,9 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     assert.ok(r.items.every(i => /^LCD\+TS /.test(i.name)), 'awalan tidak seragam'); assert.ok(r.items[0].name.endsWith('/42949')); assert.ok(r.items[9].name.startsWith('LCD+TS INFINIX X6525'));
     assert.equal(r.items.filter(i => /terpotong/.test(i.flag)).length, 0); assert.equal(r.items[12].qty, 2); assert.equal(r.items[12].buy_price, 103000);
   });
-  await test('nota 1 (format daftar, hanya subtotal): 15 baris, qty 19, total Rp 1.404.000, kuantitas cocok', async () => {
+  await test('nota 1 (format daftar, hanya subtotal): 15 baris, qty 19, total Rp 1.404.000, periksa tiap baris', async () => {
     const r = ctx.AI(await viaWorker(['ai-C.txt']), []);
-    assert.equal(r.items.length, 15); assert.equal(qtyOf(r), 19); assert.equal(ctx.sum(r.items), 1404000); assert.match(r.summary, /total cocok Rp 1\.404\.000 ✓/); assert.match(r.summary, /kuantitas cocok ✓/);
+    assert.equal(r.items.length, 15); assert.equal(qtyOf(r), 19); assert.equal(ctx.sum(r.items), 1404000); assert.match(r.summary, /total cocok Rp 1\.404\.000 ✓/); assert.match(r.summary, /total kuantitas sesuai; periksa tiap baris/);
     const flex = r.items.filter(i => /^FLEX/.test(i.name)); assert.equal(flex.length, 2); flex.forEach(i => { assert.equal(i.qty, 3); assert.equal(i.buy_price, 4000); assert.equal(i.line_total, 12000); });
   });
   await test('nota 3 (tabel, foto 1 tanpa Total, foto 2 dengan Total): total Rp 1.923.000 dihitung per nota', async () => {
