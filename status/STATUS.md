@@ -7,7 +7,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 22 Des 2026, setelah PR #21:** branch kerja `fix/bug-b01-b04`. Tidak ada PR atau issue terbuka. Perbaikan OCR (PR #19) dan uji build rilis (PR #21) sudah digabung.
+**Posisi per 22 Des 2026, setelah PR #23:** branch kerja `fix/bug-b01-b04`. Tidak ada PR atau issue terbuka. Perbaikan OCR (PR #19) dan uji build rilis (PR #21), dan draft rilis (PR #23) sudah digabung.
 
 Sebelum mulai:
 1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
