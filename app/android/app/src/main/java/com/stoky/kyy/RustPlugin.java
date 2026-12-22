@@ -21,6 +21,12 @@ public class RustPlugin extends Plugin {
 
             @JavascriptInterface
             public String transact(String request) { return StokyCore.nativeTransact(request); }
+
+            @JavascriptInterface
+            public String exportCsv(String items, String opts) { return StokyCore.nativeExportCsv(items, opts); }
+
+            @JavascriptInterface
+            public String makeBackup(String items, String opts) { return StokyCore.nativeMakeBackup(items, opts); }
         }, "StokyRust");
     }
 }

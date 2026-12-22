@@ -39,6 +39,9 @@ bridge!(Java_com_stoky_kyy_core_StokyCore_nativeVersion, |env, _unused| api::ver
 
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeResolveSku, |env, others, typed, current| api::resolve_sku(&others, &typed, &current));
 
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeExportCsv, |env, items, opts| api::export_csv(&items, &opts));
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeMakeBackup, |env, items, opts| api::make_backup(&items, &opts));
+
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeTransact, |env, request| api::transact(&request));
 
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeImportCsv, |env, text, opts| api::import_csv(&text, &opts));

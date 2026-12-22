@@ -7,6 +7,25 @@
         if (p === 'REIMPORT') return { headers: ['SKU', 'Nama', 'Kategori', 'Merek HP', 'Merek Part', 'Stok', 'Menipis ≤', 'Aman ≥', 'Modal', 'Jual'], rows: src.map(it => [it.sku, it.name, it.category, getItemBrands(it).join(' / '), getPartBrands(it).join(' / '), it.qty, thresholdLow(it), thresholdSafe(it), it.buy_price, it.sell_price]) };
         return { headers: ['Toko', 'SKU', 'Nama', 'Kategori', 'Merek HP', 'Merek Part', 'Stok', 'Menipis ≤', 'Aman ≥', 'Modal', 'Jual', 'Margin', 'Status'], rows: src.map(it => [storeName, it.sku, it.name, it.category, getItemBrands(it).join(' / '), getPartBrands(it).join(' / '), it.qty, thresholdLow(it), thresholdSafe(it), it.buy_price, it.sell_price, it.sell_price - it.buy_price, statusLabel(statusOf(it))]) };
       };
+      // Di APK isi berkas CSV dan backup disusun inti Rust. Hasil null berarti pakai JavaScript.
+      const rustFile = (method, list, opts) => {
+        if (typeof window === 'undefined' || !window.StokyRust || !window.StokyRust[method]) return null;
+        try { return JSON.parse(window.StokyRust[method](JSON.stringify(list), JSON.stringify(opts))).ok || null; } catch (_) { return null; }
+      };
+      // Jumlah baris dicocokkan: data yang tak terbaca Rust tidak boleh menghasilkan berkas kosong.
+      const buildCsvContent = (delimiter, withBom) => {
+        const { headers, rows } = getExportData();
+        const src = expScope === 'FILTERED' ? getFiltered() : expScope === 'LOW_OUT' ? items.filter(it => statusOf(it) !== 'OK') : items;
+        const native = rustFile('exportCsv', src, { scope: 'ALL', preset: $('expPreset').value, store: storeName, delimiter, bom: withBom, low: stockSettings.low, safe: stockSettings.safe });
+        if (native && native.rows.length === rows.length) return native.csv;
+        return (withBom ? '\uFEFF' : '') + serializeCsv([headers, ...rows], delimiter);
+      };
+      const buildBackupContent = () => {
+        const now = new Date();
+        const native = rustFile('makeBackup', items, { store: storeName, low: stockSettings.low, safe: stockSettings.safe, now: now.toISOString() });
+        if (native) return native.content;
+        return JSON.stringify(buildBackupPayload(storeName, items, stockSettings, now), null, 2);
+      };
       let expFilenameTouched = false;
       const defaultCsvFilename = () => `stok-${slugify(storeName)}-${expScope.toLowerCase()}.csv`;
       // Pemisah kolom ikut ditampilkan: mengubah pilihan pemisah harus punya efek yang terlihat.
@@ -48,9 +67,9 @@
         const filename = sanitizeCsvFilename($('expFilename').value);
         if (!filename) { $('expFilename').focus(); updateCsvFilenameHint(); toast('Isi nama file CSV terlebih dahulu'); return; }
         $('expFilename').value = filename; updateCsvFilenameHint();
-        const d = $('expDelim').value, bom = $('expBom').checked ? '\uFEFF' : '';
+        const d = $('expDelim').value, bom = $('expBom').checked;
         try {
-          const result = await saveCsvFile(filename, bom + serializeCsv([headers, ...rows], d));
+          const result = await saveCsvFile(filename, buildCsvContent(d, bom));
           if (result?.saved === false) { toast('Penyimpanan CSV dibatalkan'); return; }
           addLog(`Export CSV (${rows.length} baris)`, 'BACKUP'); toast(`CSV disimpan: ${filename}`);
         } catch (err) { console.error(err); toast('CSV gagal disimpan. Coba lagi.'); }
@@ -188,7 +207,7 @@
         backupBusy = true;
         const filename = backupFilename(storeName);
         try {
-          const result = await saveBackupFile(filename, JSON.stringify(buildBackupPayload(storeName, items, stockSettings), null, 2));
+          const result = await saveBackupFile(filename, buildBackupContent());
           if (result?.saved === false) { toast('Backup dibatalkan'); return; }
           addLog(`Backup JSON (${items.length} barang)`, 'BACKUP'); toast(`Backup disimpan: ${filename}`);
         } catch (err) { console.error(err); toast('Backup gagal disimpan. Coba lagi.'); }
