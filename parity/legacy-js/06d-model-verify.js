@@ -173,3 +173,11 @@ const fixOcrBrands = name => {
   });
   return { name: text, fixes };
 };
+
+// Rapikan teks mentah ML Kit sebelum diurai: harga "15.00o", "Rp" menempel, dan merek yang terpecah/menempel.
+const normalizeOcrText = text => String(text || '')
+  .replace(/Rp\s?\d[\d.oO]*/g, m => m.replace(/[oO]/g, '0'))
+  .replace(/(\S)Rp(?=\s?\d)/g, '$1 Rp')
+  .replace(/\bO PPO\b/g, 'OPPO').replace(/\bVVO\b/g, 'VIVO').replace(/\bUNV\b/g, 'UNIV')
+  .replace(/\b(VOL|PRO|QUALCOMM)(?=(?:OPPO|VIVO|REALME|NARZO)\b)/g, '$1 ')
+  .replace(/\b(OPPO|REALME|REDMI)(?=[A-Z]\d)/g, '$1 ');

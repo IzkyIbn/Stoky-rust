@@ -150,8 +150,9 @@ g.export_logs = { logs: logRows, ok: '\uFEFF' + X.serializeCsv([['Waktu', 'Jenis
     return { input: hex(input), gray: shots[0], binary: shots[1] }; });
   const box = (text, left, top, bottom) => ({ text, left, top, bottom });
   const sets = [[], [box('B', 200, 10, 30), box('A', 5, 12, 32), box('  ', 0, 0, 9), box('C', 9, 40, 60)],
+    ['x1 Rp 15.00o', 'C17Rp 125.000', 'O PPO A5S', 'VVO UNV', 'VOLOPPO PROREALME REALMEC11'].map((t, i) => box(t, 0, i * 40, i * 40 + 20)),
     Array.from({ length: 40 }, (_, i) => { const top = r(200); return box('t' + i, r(500), top, top + r(25)); })];
-  const l = {}; vm.createContext(l); vm.runInContext(slice('06-receipt-ocr.js', 'const linesToText', "$('runOcrBtn')").replace('const linesToText', 'var linesToText'), l);
+  const l = {}; vm.createContext(l); vm.runInContext(L('06d-model-verify.js'), l); vm.runInContext(slice('06-receipt-ocr.js', 'const linesToText', "$('runOcrBtn')").replace('const linesToText', 'var linesToText'), l);
   g.ocr_lines = sets.map(lines => ({ lines, ok: l.linesToText(lines) }));
 }
 // Verifikasi tipe HP.

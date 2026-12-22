@@ -13875,6 +13875,41 @@
   {
    "lines": [
     {
+     "text": "x1 Rp 15.00o",
+     "left": 0,
+     "top": 0,
+     "bottom": 20
+    },
+    {
+     "text": "C17Rp 125.000",
+     "left": 0,
+     "top": 40,
+     "bottom": 60
+    },
+    {
+     "text": "O PPO A5S",
+     "left": 0,
+     "top": 80,
+     "bottom": 100
+    },
+    {
+     "text": "VVO UNV",
+     "left": 0,
+     "top": 120,
+     "bottom": 140
+    },
+    {
+     "text": "VOLOPPO PROREALME REALMEC11",
+     "left": 0,
+     "top": 160,
+     "bottom": 180
+    }
+   ],
+   "ok": "x1 Rp 15.000\nC17 Rp 125.000\nOPPO A5S\nVIVO UNIV\nVOL OPPO PRO REALME REALME C11"
+  },
+  {
+   "lines": [
+    {
      "text": "t0",
      "left": 321,
      "top": 196,

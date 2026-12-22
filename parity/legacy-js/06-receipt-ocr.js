@@ -122,7 +122,7 @@
         const L=(lines||[]).filter(l=>l&&String(l.text||'').trim()).map(l=>({text:String(l.text).trim(),left:l.left,cy:(l.top+l.bottom)/2,h:Math.max(1,l.bottom-l.top)})).sort((a,b)=>a.cy-b.cy);
         const rows=[];
         for(const l of L){ const r=rows.find(r=>Math.abs(r.cy-l.cy)<Math.min(r.h,l.h)*0.55); if(r){ r.items.push(l); r.cy=(r.cy*(r.items.length-1)+l.cy)/r.items.length; r.h=Math.max(r.h,l.h);} else rows.push({cy:l.cy,h:l.h,items:[l]}); }
-        return rows.sort((a,b)=>a.cy-b.cy).map(r=>r.items.sort((a,b)=>a.left-b.left).map(i=>i.text).join(' ')).join('\n');
+        return normalizeOcrText(rows.sort((a,b)=>a.cy-b.cy).map(r=>r.items.sort((a,b)=>a.left-b.left).map(i=>i.text).join(' ')).join('\n'));
       };
       $('runOcrBtn').onclick=async()=>{
         const files=selectedReceiptFiles;
