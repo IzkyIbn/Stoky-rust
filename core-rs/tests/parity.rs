@@ -394,7 +394,7 @@ fn suggestions_match_js() {
 
 #[test]
 fn js_whitespace_and_non_finite_numbers_match_json() {
-    let odd_space = "LCD\\u{0085}TS OPPO A15";
+    let odd_space = "LCD\u{0085}TS OPPO A15";
     assert_eq!(receipt::clean_receipt_name(odd_space), odd_space);
     assert_eq!(receipt::clean_ai_name(Some(odd_space)), odd_space);
 
