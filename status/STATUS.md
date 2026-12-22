@@ -19,14 +19,30 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 7 | Audit paritas seluruh inti | Belum | |
 | 8 | Sambungkan UI asli ke Rust, uji, rilis | Belum | |
 
+## Perubahan di aplikasi uji (JavaScript, commit `b0a0494`)
+
+- Mode OCR membetulkan salah baca merek (`fixOcrBrands`) dan menandai barisnya.
+- Geser antar tab mengikuti jari, dengan animasi masuk baru.
+
+## Hasil pemeriksaan terakhir
+
+- Tes paritas Rust: 19/19 (komputer dan emulator Android).
+- Tes JavaScript aplikasi: 22/22.
+- CI commit `b0a0494`: 7/7 lulus.
+- HP sungguhan: **belum diuji**.
+
 ## Hal yang perlu diketahui
 
-- "Selesai" berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji (19/19 tes).
-  Aplikasi **belum memakainya**: di APK baru penomoran SKU yang dihitung Rust.
+- "Selesai" berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji.
+  Aplikasi **belum memakainya**: di APK uji baru penomoran SKU yang dihitung Rust.
+- Modul tahap 4–6 belum disambungkan ke JNI/UI. Isi backup dari Rust sama, urutan kunci JSON-nya abjad.
+- Skala gambar, JPEG, ML Kit, dan panggilan Worker tetap di sisi aplikasi.
+- `fixOcrBrands` belum ada di Rust (kerjakan di tahap 7).
 - APK uji (folder `app/`) memakai UI asli Stoky, ID `com.stoky.kyy.uji`. Unduh dari artefak `stoky-uji-apk` di GitHub Actions.
-- `android-kotlin/` (UI Compose) tidak lagi dibangun.
-- `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
-- Tahap 4: isi backup sama dengan JavaScript, tetapi urutan kunci JSON diurutkan abjad. Belum disambungkan ke UI/JNI.
-- Tahap 5: skala gambar, JPEG, ML Kit, dan panggilan Worker tetap di sisi aplikasi; Rust hanya mengolah piksel mentah dan teks. Belum disambungkan ke UI/JNI.
-- Tes inti Rust kini juga dijalankan di emulator Android (CI `android-core-test`). Belum di HP sungguhan.
-- Aplikasi (JS): koreksi merek untuk OCR lokal (`fixOcrBrands`) dan animasi geser tab baru. `fixOcrBrands` belum ada di Rust (masukkan di tahap 7).
+- `android-kotlin/` (UI Compose) tidak lagi dibangun. `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
+
+## Langkah berikutnya
+
+1. Uji APK di HP: OCR dengan nota asli, baca nota AI, geser tab.
+2. Tahap 7, lalu tahap 8.
+3. Masuk `main` dan rilis hanya setelah lulus final.

@@ -13,6 +13,14 @@ Diperbarui: 22 Desember 2026
 
 Rust sengaja meniru B-02, B-03, dan B-04. B-01 tidak ditiru: Rust mengembalikan galat.
 
+## Dilaporkan pengguna, menunggu uji di HP
+
+| ID | Tingkat | Masalah | Perbaikan (commit `b0a0494`) |
+|---|---|---|---|
+| U-01 | Medium | Beberapa merek salah baca di mode OCR. | Koreksi merek otomatis. Contoh salah baca dari HP belum diterima. |
+| U-02 | Low | Geser antar tab tidak halus. | Konten mengikuti jari, animasi masuk baru. |
+| U-03 | Medium | Baca nota AI ditolak: token akses Worker salah atau kosong. | Secret `AI_APP_TOKEN` sudah diisi dan APK dibangun ulang. Kecocokan dengan `APP_TOKEN` di Worker belum diuji. |
+
 ## Belum dipastikan
 
 | ID | Masalah |
@@ -23,11 +31,11 @@ Rust sengaja meniru B-02, B-03, dan B-04. B-01 tidak ditiru: Rust mengembalikan 
 
 | ID | Masalah |
 |---|---|
-| M-01 | Secret `AI_APP_TOKEN` belum diisi di repo ini; bila Worker mewajibkan token, baca nota AI ditolak. |
+| M-01 | Lihat U-03: token AI perlu diuji di HP. |
 | M-02 | Urutan daftar barang kembar untuk nama ber-huruf non-Latin bisa berbeda dari JavaScript (hanya urutan tampil). |
 | M-03 | `backend-py` belum mengikuti Worker versi banyak API key. |
 | M-04 | APK uji ditandatangani kunci debug yang berbeda tiap build: backup, copot, baru pasang build baru. |
-| M-05 | Belum ada pengujian di HP sungguhan. |
+| M-05 | Belum ada pengujian di HP sungguhan oleh pengembang; baru emulator. |
 
 ## Sudah diperbaiki
 
@@ -40,5 +48,7 @@ Rust sengaja meniru B-02, B-03, dan B-04. B-01 tidak ditiru: Rust mengembalikan 
 | Warning Node 20 di CI | Action dinaikkan ke versi terbaru |
 
 ## Keamanan
+
+Tinjau visibilitas repo dan ganti nilai token AI setelah pengujian.
 
 Token GitHub yang dipakai selama pengerjaan pernah dibagikan lewat chat. Cabut (revoke) setelah pekerjaan selesai.
