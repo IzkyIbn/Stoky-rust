@@ -259,6 +259,14 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
+      - name: Siapkan keystore debug untuk Firebase Test Lab
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
       - name: Build APK uji dan APK tes
         working-directory: app
         env:
