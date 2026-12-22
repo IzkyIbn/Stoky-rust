@@ -17,7 +17,7 @@ Rust sengaja meniru B-02, B-03, dan B-04. B-01 tidak ditiru: Rust mengembalikan 
 
 | ID | Masalah |
 |---|---|
-| C-01 | Lengkungan gelap menimpa judul di layar Home pada potret emulator. Perlu dibandingkan dengan Stoky asli di HP. |
+| C-01 | Lengkungan gelap menimpa judul di layar Home pada potret emulator (terlihat lagi 22 Des, commit 40b5626). Perlu dibandingkan dengan Stoky asli di HP. |
 
 ## Terbuka: proyek migrasi
 

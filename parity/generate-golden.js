@@ -168,6 +168,25 @@ g.export_logs = { logs: logRows, ok: '\uFEFF' + X.serializeCsv([['Waktu', 'Jenis
     text: [v.V.describeVerifyStats(res.stats, false), v.V.describeVerifyStats(res.stats, true)],
     fixes: [['A60', 'A61'], ['A60', 'oppo a61'], ['Note 10', 'Note 11'], ['A60', 'A60'], ['A60', 'B71'], ['A60', '-'], ['A60', 'abc']].map(([a, b]) => ({ a, b, ok: v.V.acceptableFix(a, b) })) };
 }
+// Saran sparepart: data dan fungsi asli atas stok acak yang tetap.
+{
+  const v = { console }; vm.createContext(v);
+  vm.runInContext('var items=[], stockSettings={low:3,safe:6};\n' + L('10-suggestions-data.js') + slice('11-suggestions.js', 'const suggestionConfidenceClass', 'const suggestionCard')
+    + '\nthis.S={SUGGESTION_ITEMS,SUGGESTION_SOURCES,suggestionInventorySignal,suggestionEvidenceCount,suggestionPriority,suggestionRestockEntry};', v);
+  let s = 5; const r = n => (s = (s * 48271) % 2147483647) % n;
+  const cands = J(v.S.SUGGESTION_ITEMS);
+  const terms = cands.flatMap(c => c.inventoryTerms || []), cats = cands.flatMap(c => c.inventoryCategories || []);
+  const stock = Array.from({ length: 80 }, (_, i) => ({ sku: 'SKU-' + i, name: [cats[r(cats.length)], terms[r(terms.length)], ['', 'x', '5G', 'ori'][r(4)]].join(' ') + (r(4) ? '' : 'Z'),
+    category: ['LCD', 'Baterai', 'Fleksibel', 'Lainnya'][r(4)], brand: ['', 'Samsung', 'Oppo'][r(3)], notes: r(5) ? '' : terms[r(terms.length)],
+    qty: [0, 1, 3, 8, '2', 'abc'][r(6)], min_qty: [undefined, null, 0, 2, 5, -1][r(6)] }));
+  v.items = stock;
+  const ranked = ['lcd', 'battery', 'other'].flatMap(cat => v.S.SUGGESTION_ITEMS.filter(i => i.category === cat).slice().sort((a, b) => v.S.suggestionPriority(b) - v.S.suggestionPriority(a)))
+    .map(i => { const sig = v.S.suggestionInventorySignal(i); return { id: i.id, category: i.category, priority: v.S.suggestionPriority(i), evidence: v.S.suggestionEvidenceCount(i),
+      signal: { rank: sig.rank, label: sig.label, matches: sig.matches.map(m => ({ index: stock.indexOf(m.stock), qty: m.qty, threshold: m.threshold, low: m.low })) } }; });
+  const now = new Date(Date.UTC(2026, 11, 22, 12, 0, 0));
+  g.suggest = { candidates: cands, sources: J(v.S.SUGGESTION_SOURCES), stock: J(stock), ok: J(ranked), now: now.toISOString(),
+    entries: J(v.S.SUGGESTION_ITEMS.map(i => v.S.suggestionRestockEntry(i, now))) };
+}
 // Kesehatan Data atas daftar acak yang sengaja berisi nama dan SKU kembar.
 vm.runInContext('this.healthApi = { skuHealthSummary, consolidateStockRows, repairSkuSequence, repairDuplicateSkus, buildCleanStockCsv, findMergeCandidates, mergeStockRows, makeSkuAllocator, itemsWithoutSku };', ctx);
 const names = ['LCD Oppo A57', 'lcd  oppo-a57', 'Baterai BN59', 'baterai bn59', 'Flex Vivo Y17', 'Case', 'Zé', '', '- Case', 'case 2'];

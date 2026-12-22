@@ -15,6 +15,7 @@ pub mod ocr;
 pub mod receipt;
 pub mod sku;
 pub mod stock;
+pub mod suggest;
 pub mod tx;
 pub mod verify;
 

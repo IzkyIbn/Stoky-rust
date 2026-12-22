@@ -373,3 +373,17 @@ fn model_verification_matches_js() {
         assert_eq!(verify::acceptable_fix(c["a"].as_str().unwrap(), c["b"].as_str().unwrap()), c["ok"].as_str().unwrap(), "{c}");
     }
 }
+
+#[test]
+fn suggestions_match_js() {
+    let g = golden();
+    let s = &g["suggest"];
+    let got = run(&api::suggestions(&s["candidates"].to_string(), &s["sources"].to_string(), &s["stock"].to_string(), 3));
+    for category in ["lcd", "battery", "other"] {
+        let pick = |v: &Value| Value::Array(v.as_array().unwrap().iter().filter(|x| x["category"] == category).cloned().collect());
+        eq(&pick(&got["ok"]), &pick(&s["ok"]), category);
+    }
+    for (i, c) in s["candidates"].as_array().unwrap().iter().enumerate() {
+        eq(&run(&api::restock_entry(&c.to_string(), s["now"].as_str().unwrap()))["ok"], &s["entries"][i], "entri restock");
+    }
+}
