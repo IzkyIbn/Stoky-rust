@@ -141,7 +141,7 @@ public class BugTest {
         start("void 0");
         js(STOCK + "; window.__asli = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('penuh'); }; items[0].qty = 9; renderAll()");
         assertEquals("true", js("!!document.getElementById('saveWarning')"));
-        shot("10-b07-gagal-simpan");
+        shot("9-b07-gagal-simpan");
         js("Storage.prototype.setItem = window.__asli; renderAll()");
         assertEquals("false", js("!!document.getElementById('saveWarning')"));
         app.close();
