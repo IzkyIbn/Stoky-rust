@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(150)
 
     # Verify both search controls at the narrow target viewport.
-    page.evaluate("switchView('viewStock')")
+    page.evaluate("switchView('viewSearch')")
     search = page.locator("#qInput")
     check("kolom pencarian stok terlihat", visible(search))
     check("placeholder pencarian tersedia", bool(search.get_attribute("placeholder")))
