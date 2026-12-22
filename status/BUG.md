@@ -50,7 +50,7 @@ Belum ada yang diuji di HP sungguhan.
 |---|---|
 | M-01 | Baca nota AI lebih dari 3 menit di emulator; perlu diukur di HP. |
 | M-02 | Urutan daftar barang kembar untuk nama ber-huruf non-Latin bisa berbeda dari JavaScript (hanya urutan tampil). |
-| M-04 | APK uji ditandatangani kunci debug yang berbeda tiap build. Perbaikan signing stabil ada di branch `fix/kunci-uji-tetap`; menunggu verifikasi dua fingerprint CI. |
+| M-04 | Resolved | APK debug kini memakai keystore persisten GitHub Actions Cache (`stoky-debug-keystore-v1`); dua run CI terpisah lolos pemeriksaan SHA-256 sertifikat APK terhadap keystore. PR #29. |
 | M-05 | Belum ada pengujian di HP sungguhan oleh pengembang; baru emulator. |
 
 ## Sudah diperbaiki
