@@ -125,11 +125,11 @@ Lihat `docs/saran-sparepart.md` untuk sumber, tanggal tinjau 21 Desember 2026 da
 - Artifact Actions memakai nama yang sama dengan berkas APK (`StokHP-1.6.<nomor-run>.<percobaan>`).
 
 
-## Token Worker AI disuntikkan saat build (21 Desember 2026)
+## Autentikasi Worker AI
 
-- `AI_APP_TOKEN` tidak lagi diisi di repo. Nilainya disuntikkan saat build dari GitHub Actions Secret `AI_APP_TOKEN` lewat `scripts/inject-ai-token.mjs`, sementara `www/js/01-config.js` tetap memuat placeholder kosong. Bila Secret belum diisi, build tetap hijau dengan peringatan jelas bahwa Worker terbuka untuk umum.
-- Aplikasi mengirim header `X-App-Token` hanya bila token tersedia, jadi Worker yang belum memakai Secret `APP_TOKEN` tetap bekerja seperti sebelumnya.
-- Catatan jujur: nilai token yang tertanam di APK bisa diambil dari berkas aplikasi, jadi ia berfungsi sebagai penghalang pemakaian biasa, bukan pengamanan mutlak. Kuota Gemini tetap perlu dipantau di Google AI Studio.
+- Aplikasi membuat sesi Firebase Anonymous Auth dan mengirim ID token berumur pendek ke Worker. Worker memvalidasi token melalui Firebase Auth sebelum menerima permintaan AI.
+- Konfigurasi Firebase Web API key dibundel di APK dan bersifat publik; akses Worker bergantung pada validasi token, bukan kerahasiaan API key.
+- Batas 60 permintaan per UID per jam berada di memori tiap Worker instance. Karena akun anonim dapat dibuat ulang, konfigurasi ini bukan batas biaya yang tahan penyalahgunaan; aktifkan rate limiting Cloudflare sebelum pemakaian publik besar.
 
 ## Perbaikan SKU, pencarian merek, baris dobel nota, dan geser antar tab (22 Desember 2026)
 

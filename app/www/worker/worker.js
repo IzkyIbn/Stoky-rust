@@ -1,4 +1,4 @@
-// Worker StokHP v9 (Cloudflare Workers).
+// Worker StokHP v11 (Cloudflare Workers).
 // Pembaca nota utama: Google Gemini (paket gratis Google AI Studio) lewat API resmi generativelanguage.googleapis.com.
 // Cadangan: Workers AI (Llama 3.2 Vision) bila binding "AI" dipasang. Worker SELALU membalas JSON valid, termasuk saat error.
 // Model tidak diminta membuat JSON: ia membalas baris sederhana "ROW|no|qty|harga_satuan|subtotal|nama"; Worker yang menyusun JSON.
@@ -22,10 +22,15 @@
 //   AI_PARALLEL_KEYS (opsional) jumlah foto yang boleh diproses sekaligus pada kunci berbeda; "auto" (bawaan) = min(4, jumlah kunci sehat).
 //   AI_KEY_COOLDOWN_MS / AI_KEY_INVALID_COOLDOWN_MS (opsional) lama cooldown kunci kena limit / ditolak Google (bawaan 60 detik / 10 menit);
 //                    bila Google menyebut sendiri waktu tunggu yang lebih lama (header Retry-After), saran itu yang dipakai.
-//   APP_TOKEN        (opsional, Secret) bila diisi, aplikasi wajib mengirim token yang sama (cegah orang lain memakai kuota Anda).
+//   Firebase Auth    aplikasi mengirim ID token berumur pendek; Worker memvalidasinya ke Firebase Auth sebelum memakai kuota AI.
 //   AI               (opsional) binding Workers AI untuk cadangan Llama; AI_MODEL (opsional) mengganti model Llama.
-const VERSION = "10";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-App-Token" };
+const VERSION = "11";
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization" };
+const FIREBASE_AUTH_API_KEY = "AIzaSyBt_TYYKbqP5f1DuetGBOj30uUa5NpdNro";
+const AUTH_TOKEN_CACHE_MS = 5 * 60 * 1000;
+const authTokenCache = new Map();
+const AUTH_REQUEST_WINDOW_MS = 60 * 60 * 1000, AUTH_REQUEST_LIMIT = 60;
+const authRequestBuckets = new Map();
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 // Dipakai HANYA bila daftar model tidak bisa diambil (mis. jaringan putus). Nama dari dokumentasi Google (Des 2026).
 const GEMINI_LAST_RESORT = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
@@ -39,6 +44,44 @@ const COOLDOWN_QUOTA_MS = 60000, COOLDOWN_INVALID_MS = 600000, COOLDOWN_MAX_MS =
 
 
 const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+async function verifyFirebaseIdToken(request) {
+  const match = /^Bearer\s+(.+)$/i.exec(request.headers.get("Authorization") || "");
+  const token = match && match[1].trim();
+  if (!token || token.length > 8192) return "";
+  const now = Date.now();
+  const cached = authTokenCache.get(token);
+  if (cached && cached.expiresAt > now) return cached.uid;
+  try {
+    const response = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_AUTH_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: token })
+    });
+    if (!response.ok) return "";
+    const payload = await response.json();
+    const uid = String(payload?.users?.[0]?.localId || "");
+    if (!uid) return "";
+    if (authTokenCache.size >= 256) authTokenCache.delete(authTokenCache.keys().next().value);
+    authTokenCache.set(token, { uid, expiresAt: now + AUTH_TOKEN_CACHE_MS });
+    return uid;
+  } catch (_) {
+    return "";
+  }
+}
+function allowAuthenticatedRequest(uid, now = Date.now()) {
+  const current = authRequestBuckets.get(uid);
+  if (!current || now - current.startedAt >= AUTH_REQUEST_WINDOW_MS) {
+    authRequestBuckets.set(uid, { startedAt: now, count: 1 });
+    if (authRequestBuckets.size > 2000) {
+      const oldest = authRequestBuckets.keys().next().value;
+      if (oldest !== uid) authRequestBuckets.delete(oldest);
+    }
+    return true;
+  }
+  if (current.count >= AUTH_REQUEST_LIMIT) return false;
+  current.count++;
+  return true;
+}
 const num = v => { const s = String(v ?? "").trim().replace(/^\D+/, ""); return Number((/^\d{1,3}(?:\.\d{3})*,\d{1,2}$/.test(s) ? s.replace(/,\d{1,2}$/, "") : s).replace(/[^\d]/g, "")) || 0; };
 const clip = (s, n) => String(s || "").slice(0, n);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -627,7 +670,6 @@ function dedupeOverlappingRows(photos) {
 
 async function handle(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-  if (env.APP_TOKEN && request.headers.get("X-App-Token") !== env.APP_TOKEN) return reply({ ok: false, error: "Token akses Worker salah atau belum diisi. Samakan nilai APP_TOKEN di Worker dengan AI_APP_TOKEN di www/js/01-config.js, lalu bangun ulang APK." }, 401);
   const keys = collectApiKeys(env);
   if (request.method === "GET") {
     const out = { ok: true, worker: "StokHP", version: VERSION, aiBinding: !!env.AI, model: env.AI_MODEL || DEFAULT_LLAMA, features: ["read", "verify"], gemini: { configured: keys.length > 0 } };
@@ -649,6 +691,9 @@ async function handle(request, env) {
     return reply(out);
   }
   if (request.method !== "POST") return reply({ ok: false, error: "Gunakan POST dari aplikasi StokHP (atau GET untuk tes)." }, 405);
+  const uid = await verifyFirebaseIdToken(request);
+  if (!uid) return reply({ ok: false, error: "Sesi autentikasi AI tidak valid. Periksa koneksi dan coba lagi." }, 401);
+  if (!allowAuthenticatedRequest(uid)) return reply({ ok: false, error: "Batas pemakaian AI sementara tercapai. Coba lagi nanti." }, 429);
   if (!keys.length && !env.AI) return reply({ ok: false, error: "Belum ada pembaca AI. Tambahkan Secret GEMINI_API_KEY (kunci gratis dari aistudio.google.com), atau GEMINI_API_KEY1, GEMINI_API_KEY2, ... bila punya beberapa kunci, di Settings > Variables and Secrets; atau pasang binding Workers AI bernama AI." }, 500);
 
   let body;

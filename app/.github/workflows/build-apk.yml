@@ -234,18 +234,8 @@ jobs:
           sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${VERSION_CODE}/" "$G"
           sed -i -E "s/versionName[[:space:]]+\"[^\"]+\"/versionName \"${VERSION_NAME}\"/" "$G"
 
-      - name: Suntikkan token Worker AI saat build (dari GitHub Secrets)
-        env:
-          AI_APP_TOKEN_SECRET: ${{ secrets.AI_APP_TOKEN }}
-        run: node scripts/inject-ai-token.mjs www/js/01-config.js
-
       - name: Sync Capacitor Android
         run: npx cap sync android
-
-      - name: Pastikan konfigurasi Worker AI ikut ter-bundle di aset APK
-        env:
-          AI_APP_TOKEN_SECRET: ${{ secrets.AI_APP_TOKEN }}
-        run: node scripts/inject-ai-token.mjs android/app/src/main/assets/public/js/01-config.js --verify
 
       - name: Pastikan foreground ikon kustom menang atas ikon default Capacitor
         shell: bash

@@ -114,15 +114,12 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
-      - name: Tes JavaScript asli, suntik token AI, sinkron Capacitor
+      - name: Tes JavaScript asli dan sinkron Capacitor
         working-directory: app
-        env:
-          AI_APP_TOKEN_SECRET: ${{ secrets.AI_APP_TOKEN }}
         run: |
           npm ci
           npm test
           cp -R android-native/res/. android/app/src/main/res/
-          node scripts/inject-ai-token.mjs www/js/01-config.js
           npx cap sync android
           cp android-native/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/
       # Kunci debug tetap antar build, agar APK uji baru bisa menimpa yang lama (M-04). Tidak disimpan di repo.
@@ -199,14 +196,11 @@ jobs:
           STOKY_KEY_ALIAS: ${{ secrets.STOKY_KEY_ALIAS }}
           STOKY_KEY_PASSWORD: ${{ secrets.STOKY_KEY_PASSWORD }}
         run: bash scripts/prepare-release-signing.sh
-      - name: Versi rilis dan token AI (hanya tag rilis-*)
+      - name: Versi rilis (hanya tag rilis-*)
         if: startsWith(github.ref, 'refs/tags/rilis-')
         working-directory: app
-        env:
-          AI_APP_TOKEN_SECRET: ${{ secrets.AI_APP_TOKEN }}
         run: |
           sed -i -E "s/versionCode [0-9]+/versionCode $((200000 + GITHUB_RUN_NUMBER))/; s/versionName \"[^\"]+\"/versionName \"${GITHUB_REF_NAME#rilis-}\"/" android/app/build.gradle
-          node scripts/inject-ai-token.mjs www/js/01-config.js
       - name: Build rilis dan periksa tanda tangan
         working-directory: app
         env:
@@ -233,7 +227,7 @@ jobs:
           arch: x86_64
           working-directory: app/android
           script: bash ../scripts/smoke-release.sh
-      # Draft saja: repo publik dan APK memuat token AI. Pemilik yang memutuskan terbit.
+      # Draft rilis menunggu tinjauan checklist perangkat/data nyata pada issue #30.
       - name: Draft rilis
         if: startsWith(github.ref, 'refs/tags/rilis-')
         uses: softprops/action-gh-release@v3.1.0
@@ -246,7 +240,7 @@ jobs:
             - Tanda tangan APK release berbeda dari Stoky lama; bila Android menolak pembaruan langsung, ekspor Backup JSON, copot aplikasi lama, pasang APK ini, lalu pulihkan Backup JSON.
             - Log aktivitas tidak termasuk dalam Backup JSON.
             ## Keamanan
-            - Tinjau otorisasi AI sebelum menerbitkan Release publik: token statis yang disuntikkan ke APK dapat diekstrak.
+            - Permintaan AI memakai Firebase Anonymous Auth ID token berumur pendek. Rate limit saat ini per UID dan per instance; tinjau batas abuse sebelum distribusi publik luas.
           name: Stoky ${{ github.ref_name }}
           files: app/android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
@@ -277,11 +271,8 @@ jobs:
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
       - name: Build APK uji dan APK tes
         working-directory: app
-        env:
-          AI_APP_TOKEN_SECRET: ${{ secrets.AI_APP_TOKEN }}
         run: |
           npm ci
-          node scripts/inject-ai-token.mjs www/js/01-config.js
           cp -R android-native/res/. android/app/src/main/res/
           npx cap sync android
           cp android-native/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/

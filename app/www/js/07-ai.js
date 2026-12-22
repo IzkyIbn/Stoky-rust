@@ -7,7 +7,49 @@
       class AiNetworkError extends Error {}
       // Sisa pengaturan lama (URL/token yang pernah diketik) dibersihkan agar tidak membingungkan.
       try { localStorage.removeItem('stokhp_ai_worker_url'); localStorage.removeItem('stokhp_ai_worker_token'); } catch (_) {}
-      const aiHeaders = (json) => { const h = {}; if (json) h['Content-Type'] = 'application/json'; if (AI_APP_TOKEN) h['X-App-Token'] = AI_APP_TOKEN; return h; };
+      const AUTH_SESSION_KEY = 'stoky_ai_firebase_auth_v1';
+      const firebaseAuthJson = async (url, init) => {
+        let response;
+        try { response = await fetch(url, init); }
+        catch (_) { throw new AiNetworkError('Tidak dapat menyiapkan autentikasi layanan AI. Periksa koneksi internet.'); }
+        let result;
+        try { result = await response.json(); }
+        catch (_) { throw new Error('Layanan autentikasi AI tidak mengirim JSON yang valid.'); }
+        if (!response.ok) throw new Error(result?.error?.message || result?.error || `Autentikasi AI gagal (HTTP ${response.status})`);
+        return result;
+      };
+      const getAiIdToken = async () => {
+        const now = Date.now(); let session = null;
+        try { session = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null'); } catch (_) {}
+        if (session?.idToken && Number(session.expiresAt) > now + 60000) return session.idToken;
+        let auth;
+        if (session?.refreshToken) {
+          const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: session.refreshToken });
+          try {
+            auth = await firebaseAuthJson(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_AUTH_API_KEY)}`, {
+              method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body
+            });
+          } catch (e) {
+            if (!/INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED/i.test(String(e.message || e))) throw e;
+            session = null;
+          }
+        }
+        if (!auth) {
+          auth = await firebaseAuthJson(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_AUTH_API_KEY)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+          });
+        }
+        const expiresIn = Number(auth.expiresIn || auth.expires_in || 3600);
+        const next = { idToken: auth.idToken || auth.id_token, refreshToken: auth.refreshToken || auth.refresh_token, expiresAt: now + expiresIn * 1000 };
+        if (!next.idToken || !next.refreshToken) throw new Error('Layanan autentikasi AI tidak memberi token yang lengkap.');
+        try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(next)); } catch (_) {}
+        return next.idToken;
+      };
+      const aiHeaders = async (json) => {
+        const h = { Authorization: `Bearer ${await getAiIdToken()}` };
+        if (json) h['Content-Type'] = 'application/json';
+        return h;
+      };
       const fileAsDataUrl = file => new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(new Error('Gagal membaca foto'));r.readAsDataURL(file);});
       // Cadangan bila penajaman gagal: perbesar/perkecil saja seperti versi sebelumnya (maks 2200 px; format selain PNG/JPEG/WEBP diubah ke JPEG).
       const prepareForAi = async file => {
@@ -56,11 +98,11 @@
           if (onProgress) onProgress(`Memeriksa merek & tipe HP (${c + 1}/${chunks.length})…`);
           const units = chunks[c].map((u, i) => ({ n: i + 1, brands: u.brands, text: u.text }));
           try {
-            const p = await callWorker({ method: 'POST', headers: aiHeaders(true), body: JSON.stringify({ action: 'verify', units }) });
+            const p = await callWorker({ method: 'POST', headers: await aiHeaders(true), body: JSON.stringify({ action: 'verify', units }) });
             (p.results || []).forEach(r => { const u = chunks[c][Number(r.n) - 1]; if (u && ['ok', 'no', 'unsure'].includes(r.verdict)) verdictByKey[u.key] = { verdict: r.verdict, fix: String(r.fix || '') }; });
             if (p.grounded === false) grounded = false; else if (grounded === null) grounded = !!p.grounded;
             (p.warnings || []).forEach(w => notes.push(String(w))); okChunks++;
-          } catch (e) { notes.push(/Jumlah foto harus|tidak valid/i.test(e.message || '') ? 'Pemeriksaan merek/tipe belum aktif di Worker (perbarui worker.js ke versi 10).' : `Pemeriksaan merek/tipe gagal: ${e.message}`); if (e instanceof AiNetworkError) break; }
+          } catch (e) { notes.push(/Jumlah foto harus|tidak valid/i.test(e.message || '') ? 'Pemeriksaan merek/tipe belum aktif di Worker (perbarui worker.js ke versi 11).' : `Pemeriksaan merek/tipe gagal: ${e.message}`); if (e instanceof AiNetworkError) break; }
         }
         if (list.length < new Set(readItems.flatMap(it => extractModelUnits(it.name).map(u => unitKey(u.text)))).size) notes.push(`Hanya ${list.length} tipe pertama yang diperiksa.`);
         const res = applyModelVerdicts(readItems, verdictByKey);
@@ -87,7 +129,7 @@
             setStatus(`AI membaca foto ${i+1}/${prepared.length} (${enhNotes[i]})…`);
             const ocrText=String(photoOcrTexts[i]||'').trim();
             const cands=ocrText?detectReceiptItems(ocrText).map(({name,category,phone_brand,part_brand,qty,buy_price,verified})=>({name,category,phone_brand,part_brand,qty,buy_price,verified})):[];
-            const send=img=>callWorker({method:'POST',headers:aiHeaders(true),body:JSON.stringify({imageData:[img],imageOcrTexts:[ocrText],imageCandidates:[cands]})});
+            const send=async img=>callWorker({method:'POST',headers:await aiHeaders(true),body:JSON.stringify({imageData:[img],imageOcrTexts:[ocrText],imageCandidates:[cands]})});
             try{
               let p=await send(prepared[i].data);
               let one=Array.isArray(p.photos)&&p.photos[0]?p.photos[0]:{printedTotal:0,printedQty:0,items:Array.isArray(p.items)?p.items:[]};

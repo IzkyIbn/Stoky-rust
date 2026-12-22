@@ -368,7 +368,11 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   const tmp = path.join(require('os').tmpdir(), 'stokhp-worker.mjs'); fs.writeFileSync(tmp, src);
   const worker = (await import('file://' + tmp)).default;
   const IMG = 'data:image/jpeg;base64,AAAA';
-  const post = (env, body) => worker.fetch(new Request('https://x.test/analyze', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }), env);
+  const realFetch = globalThis.fetch;
+  const firebaseLookup = url => /identitytoolkit\.googleapis\.com\/v1\/accounts:lookup/.test(String(url));
+  const testFetch = async (url, init = {}) => firebaseLookup(url) ? new Response(JSON.stringify({ users: [{ localId: 'uid-test' }] }), { status: 200 }) : realFetch(url, init);
+  globalThis.fetch = testFetch;
+  const post = (env, body, token = 'test-token') => worker.fetch(new Request('https://x.test/analyze', { method: 'POST', headers: token ? { Authorization: `Bearer ${token}` } : {}, body: typeof body === 'string' ? body : JSON.stringify(body) }), env);
   const cand = { name: 'LCD+TS OPPO A15 BLACK MEETOO', qty: 1, buy_price: 108000, verified: false };
   await test('GET = tes koneksi, JSON valid', async () => { const r = await worker.fetch(new Request('https://x.test/'), { AI: {} }); const j = await r.json(); assert.equal(j.ok, true); assert.equal(j.aiBinding, true); });
   await test('isi permintaan rusak -> JSON 400 (bukan teks/HTML)', async () => { const r = await post({ AI: {} }, '{bukan json'); assert.equal(r.status, 400); assert.equal((await r.json()).ok, false); });
@@ -387,11 +391,11 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     const r = await post({ AI }, { imageData: [IMG], imageCandidates: [[cand]] }); const j = await r.json();
     assert.deepEqual(calls.slice(0, 3), ['run', 'agree', 'run']); assert.equal(j.items[0].buy_price, 110000);
   });
-  await test('error tak terduga -> tetap JSON 500', async () => { const r = await worker.fetch(new Request('https://x.test/', { method: 'POST', body: '{}' }), { get AI() { throw new Error('meledak'); } }); assert.equal(r.status, 500); const j = await r.json(); assert.equal(j.ok, false); assert.match(j.error, /meledak/); });
+  await test('error tak terduga -> tetap JSON 500', async () => { const r = await worker.fetch(new Request('https://x.test/', { method: 'POST', headers: { Authorization: 'Bearer test-token' }, body: '{}' }), { get AI() { throw new Error('meledak'); } }); assert.equal(r.status, 500); const j = await r.json(); assert.equal(j.ok, false); assert.match(j.error, /meledak/); });
 
   // ---------- 2b. Worker v7: Gemini (fetch Google ditiru; pembacaan nyata tidak bisa diuji di sini, lihat README) ----------
   console.log('Worker Gemini');
-  const realFetch = globalThis.fetch; const GEN = /\/models\/([^:/?]+):generateContent/;
+  const GEN = /\/models\/([^:/?]+):generateContent/;
   const MODELS = { models: [
     { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] },
     { name: 'models/gemini-nano-banana-3', supportedGenerationMethods: ['generateContent'] },
@@ -405,11 +409,12 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   const withGemini = async (handler, fn) => {
     const calls = []; globalThis.fetch = async (url, init = {}) => {
       url = String(url); const hdr = init.headers || {};
+      if (firebaseLookup(url)) return jres({ users: [{ localId: 'uid-test' }] });
       if (/\/models\?/.test(url)) { calls.push({ list: true, url, hdr }); return jres(MODELS); }
       const m = GEN.exec(url); const body = JSON.parse(init.body); calls.push({ model: m[1], body, hdr, url });
       return handler(m[1], body, calls.filter(c => c.model).length);
     };
-    try { return await fn(calls); } finally { globalThis.fetch = realFetch; }
+    try { return await fn(calls); } finally { globalThis.fetch = testFetch; }
   };
   const KEY = { GEMINI_API_KEY: 'k-test', RETRY_DELAY_MS: 0 };
   const postImg = (env, extra = {}) => post(env, { imageData: [IMG], ...extra });
@@ -436,7 +441,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   });
   await test('nama lebih panjang dari batas lama 400 huruf (Worker v6 memotongnya) kini utuh', async () => {
     const [p] = await viaWorker(['ai-A2.txt']); const long = p.items.find(i => /BENCO V91/.test(i.name));
-    const expect = fxt('ai-A2.txt').split('\n').find(l => /BENCO V91/.test(l)).split('|').slice(5).join('|');
+    const expect = fxt('ai-A2.txt').split('\n').find(l => /BENCO V91/.test(l)).replace(/\r$/, '').split('|').slice(5).join('|');
     assert.ok(expect.length > 400, 'panjang fixture ' + expect.length); assert.equal(long.name, expect);
   });
   await test('model tidak ada (404) -> otomatis memakai model berikutnya', async () => {
@@ -482,11 +487,10 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   await test('foto tanpa barang ("NONE") = sukses dengan 0 baris, bukan error', async () => {
     await withGemini(() => jres(gemText('NONE')), async () => { const j = await (await postImg(KEY)).json(); assert.equal(j.ok, true); assert.equal(j.totalItems, 0); });
   });
-  await test('APP_TOKEN: tanpa/salah token ditolak 401 (JSON), token benar diterima', async () => {
+  await test('Firebase ID token wajib untuk permintaan AI', async () => {
     await withGemini(() => jres(gemText(fxt('ai-C.txt'))), async () => {
-      const env = { ...KEY, APP_TOKEN: 'rahasia' };
-      const r1 = await worker.fetch(new Request('https://x.test/', { method: 'POST', body: JSON.stringify({ imageData: [IMG] }) }), env); assert.equal(r1.status, 401); assert.equal((await r1.json()).ok, false);
-      const r2 = await worker.fetch(new Request('https://x.test/', { method: 'POST', headers: { 'X-App-Token': 'rahasia' }, body: JSON.stringify({ imageData: [IMG] }) }), env); assert.equal((await r2.json()).ok, true);
+      const r1 = await post(KEY, { imageData: [IMG] }, ''); assert.equal(r1.status, 401); assert.equal((await r1.json()).ok, false);
+      const good = await postImg(KEY); assert.equal((await good.json()).ok, true);
     });
   });
   await test('tanpa kunci Gemini dan tanpa binding AI -> petunjuk menyebut GEMINI_API_KEY', async () => { const r = await post({}, { imageData: [IMG] }); assert.match((await r.json()).error, /GEMINI_API_KEY/); });
@@ -500,7 +504,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   await test('verify: permintaan ke Gemini memasang Google Search, memuat daftar "nomor|merek|tipe", hasil terparse dan grounded dilaporkan', async () => {
     await withGemini(() => jres(gemText(vText, { groundingMetadata: { webSearchQueries: ['oppo a60'] } })), async (calls) => {
       const r = await postVerify(KEY); const j = await r.json(); const g = calls.find(c => c.model);
-      assert.equal(r.status, 200); assert.equal(j.ok, true); assert.equal(j.version, '10'); assert.equal(j.grounded, true); assert.equal(j.model, 'gemini-3.8-flash');
+      assert.equal(r.status, 200); assert.equal(j.ok, true); assert.equal(j.version, '11'); assert.equal(j.grounded, true); assert.equal(j.model, 'gemini-3.8-flash');
       assert.deepEqual(g.body.tools, [{ googleSearch: {} }]); assert.equal(g.body.generationConfig.temperature, 1); assert.equal(g.body.contents[0].parts.length, 1);
       const prompt = g.body.contents[0].parts[0].text; assert.ok(prompt.includes('1|Oppo, Realme|A60') && prompt.includes('2|Vivo|Y2O'), prompt);
       assert.deepEqual(j.results, [{ n: 1, verdict: 'ok', fix: '' }, { n: 2, verdict: 'no', fix: 'Y20' }, { n: 3, verdict: 'unsure', fix: '' }]);
@@ -536,12 +540,11 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
       const r = await postVerify(KEY); const j = await r.json(); assert.equal(r.status, 502); assert.match(j.error, /GEMINI_API_KEY/); assert.equal(calls.filter(c => c.model).length, 1);
     });
   });
-  await test('verify: masukan tidak valid -> JSON 400; tanpa kunci Gemini -> JSON 503; APP_TOKEN tetap berlaku', async () => {
+  await test('verify: masukan tidak valid -> JSON 400; tanpa kunci Gemini -> JSON 503', async () => {
     let r = await postVerify(KEY, []); assert.equal(r.status, 400); assert.equal((await r.json()).ok, false);
     r = await postVerify(KEY, Array.from({ length: 81 }, (_, i) => ({ n: i + 1, brands: 'Oppo', text: 'A' + (i + 10) }))); assert.equal(r.status, 400);
     r = await postVerify(KEY, [{ n: 1, text: '' }, { n: 'x', text: 'A60' }, null]); assert.equal(r.status, 400);
     r = await postVerify({ AI: {} }); assert.equal(r.status, 503); assert.match((await r.json()).error, /GEMINI_API_KEY/);
-    r = await postVerify({ ...KEY, APP_TOKEN: 'rahasia' }); assert.equal(r.status, 401);
   });
   await test('verify: karakter "|" dan baris baru pada teks tipe dibersihkan agar tidak merusak format; teks dipotong 40 huruf', async () => {
     await withGemini(() => jres(gemText('1|YA')), async (calls) => {
@@ -550,7 +553,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     });
   });
   await test('GET menyebut fitur verify; pembacaan foto (v7) tidak terganggu', async () => {
-    await withGemini(() => null, async () => { const j = await (await worker.fetch(new Request('https://x.test/analyze'), KEY)).json(); assert.equal(j.version, '10'); assert.deepEqual(j.features, ['read', 'verify']); });
+    await withGemini(() => null, async () => { const j = await (await worker.fetch(new Request('https://x.test/analyze'), KEY)).json(); assert.equal(j.version, '11'); assert.deepEqual(j.features, ['read', 'verify']); });
     await withGemini(() => jres(gemText(fxt('ai-C.txt'))), async (calls) => { const j = await (await postImg(KEY)).json(); assert.equal(j.photos[0].items.length, 15); assert.equal(calls.filter(c => c.model).length, 1); assert.equal(calls.find(c => c.model).body.tools, undefined); });
   });
 
@@ -779,10 +782,10 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     assert.equal(app.store.stok_hp_v4_store_logo, undefined);
     assert.equal(app.els.storeLogoModal.classList.contains('open'), false);
   });
-  const resp = (obj, status = 200) => ({ ok: status < 400, status, text: async () => JSON.stringify(obj) });
+  const resp = (obj, status = 200) => ({ ok: status < 400, status, text: async () => JSON.stringify(obj), json: async () => obj });
   const aiRow = (name, qty, unit) => ({ no: 1, name, qty, buy_price: unit, line_total: unit * qty, price_kind: 'table', verified: true });
   const readOk = items => ({ ok: true, photos: [{ index: 0, model: 'gemini-test', printedTotal: items.reduce((s, r) => s + r.line_total, 0), printedQty: items.reduce((s, r) => s + r.qty, 0), items }], warnings: [] });
-  const startAi = (app, fetchImpl) => { vm.runInContext("selectedReceiptFiles=[{name:'nota.jpg',size:2000,type:'image/jpeg'}];photoOcrTexts=[];prevItems=[]", app.g); app.g.fetch = fetchImpl; return app.els.runAiBtn.click(); };
+  const startAi = (app, fetchImpl) => { vm.runInContext("selectedReceiptFiles=[{name:'nota.jpg',size:2000,type:'image/jpeg'}];photoOcrTexts=[];prevItems=[]", app.g); app.g.fetch = async (url, init) => String(url).includes('accounts:signUp') ? resp({ idToken: 'id-test', refreshToken: 'refresh-test', expiresIn: '3600' }) : fetchImpl(url, init); return app.els.runAiBtn.click(); };
   const stateOf = app => ({ status: app.els.ocrStatus.textContent, items: vm.runInContext('prevItems', app.g), btn: app.els.runAiBtn });
   const NAME1 = 'LCD+TS OPPQ A60/C55/Y2O BLACK MEETOO/42949';
   const verifyAnswer = (units, fn) => ({ ok: true, grounded: true, results: units.map(u => fn(u)) });
@@ -830,7 +833,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
       return body.action === 'verify' ? resp(verifyAnswer(body.units, u => u.text === 'Y2O' ? { n: u.n, verdict: 'no', fix: 'Vivo Y20' } : { n: u.n, verdict: 'ok', fix: '' })) : resp(readOk([aiRow(NAME1, 1, 100000)]));
     });
     const s = stateOf(app);
-    assert.equal(calls.length, 2); assert.equal(calls[0].url, USER_URL); assert.equal(calls[1].url, USER_URL); assert.equal(calls[0].init.headers['X-App-Token'], undefined);
+    assert.equal(calls.length, 2); assert.equal(calls[0].url, USER_URL); assert.equal(calls[1].url, USER_URL); assert.ok(calls[0].init.headers.Authorization.startsWith('Bearer '));
     assert.equal(calls[0].body.imageData[0], 'data:image/jpeg;base64,ENHANCED');                         // foto yang dikirim adalah hasil penajaman
     assert.equal(calls[1].body.action, 'verify'); assert.deepEqual(calls[1].body.units.map(u => [u.n, u.text]), [[1, 'A60'], [2, 'C55'], [3, 'Y2O']]);
     assert.equal(s.items.length, 1); assert.equal(s.items[0].name, 'LCD+TS OPPO A60/C55/Y20 BLACK MEETOO/42949'); assert.match(s.items[0].flag, /merek dibetulkan: OPPQ→OPPO/); assert.match(s.items[0].flag, /Y2O→Y20/);
@@ -840,7 +843,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   await test('Worker lama (v7) tanpa fitur verify: hasil baca tetap muncul, status menyuruh memperbarui Worker, merek jelas salah tetap dibetulkan', async () => {
     const app = buildApp();
     await startAi(app, async (url, init) => { const b = JSON.parse(init.body); return b.action === 'verify' ? resp({ ok: false, error: 'Jumlah foto harus 1 sampai 10.' }, 400) : resp(readOk([aiRow(NAME1, 1, 100000)])); });
-    const s = stateOf(app); assert.equal(s.items.length, 1); assert.equal(s.items[0].name, 'LCD+TS OPPO A60/C55/Y2O BLACK MEETOO/42949'); assert.match(s.status, /versi 10/); assert.ok(!/tipe HP diperiksa/.test(s.status)); assert.equal(s.btn.disabled, false);
+    const s = stateOf(app); assert.equal(s.items.length, 1); assert.equal(s.items[0].name, 'LCD+TS OPPO A60/C55/Y2O BLACK MEETOO/42949'); assert.match(s.status, /versi 11/); assert.ok(!/tipe HP diperiksa/.test(s.status)); assert.equal(s.btn.disabled, false);
   });
   await test('verifikasi gagal (Worker 502) tidak menghapus hasil baca; foto yang sama tidak dikirim ulang', async () => {
     const app = buildApp(); let reads = 0;
@@ -870,13 +873,13 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   });
   await test('banyak tipe: dipecah per 60 per permintaan (nomor mulai 1 tiap paket); paket gagal tidak membatalkan paket lain', async () => {
     const app = buildApp(), reqs = []; const names = Array.from({ length: 130 }, (_, i) => `LCD+TS OPPO Q${100 + i} BLACK MEETOO`);
-    app.g.fetch = async (url, init) => { const b = JSON.parse(init.body); reqs.push(b.units); return reqs.length === 2 ? resp({ ok: false, error: 'sibuk' }, 502) : resp(verifyAnswer(b.units, u => ({ n: u.n, verdict: 'ok', fix: '' }))); };
+    app.g.fetch = async (url, init) => { if (String(url).includes('accounts:signUp')) return resp({ idToken: 'id-test', refreshToken: 'refresh-test', expiresIn: '3600' }); const b = JSON.parse(init.body); reqs.push(b.units); return reqs.length === 2 ? resp({ ok: false, error: 'sibuk' }, 502) : resp(verifyAnswer(b.units, u => ({ n: u.n, verdict: 'ok', fix: '' }))); };
     const fnVerify = vm.runInContext('verifyReceiptModels', app.g), v = await fnVerify(names.map(name => ({ name, flag: '' })));
     assert.deepEqual(reqs.map(u => u.length), [60, 60, 10]); assert.ok(reqs.every(u => u[0].n === 1)); assert.equal(v.stats.checked, 70); assert.equal(v.stats.noAnswer, 60); assert.match(v.note, /Pemeriksaan merek\/tipe gagal: sibuk/); assert.equal(v.okChunks, 2);
   });
   await test('lebih dari batas 300 tipe: hanya 300 pertama diperiksa dan status jujur soal itu', async () => {
     const app = buildApp(), reqs = []; const names = Array.from({ length: 320 }, (_, i) => `LCD+TS OPPO Q${100 + i} BLACK MEETOO`);
-    app.g.fetch = async (url, init) => { const b = JSON.parse(init.body); reqs.push(b.units.length); return resp(verifyAnswer(b.units, u => ({ n: u.n, verdict: 'ok', fix: '' }))); };
+    app.g.fetch = async (url, init) => { if (String(url).includes('accounts:signUp')) return resp({ idToken: 'id-test', refreshToken: 'refresh-test', expiresIn: '3600' }); const b = JSON.parse(init.body); reqs.push(b.units.length); return resp(verifyAnswer(b.units, u => ({ n: u.n, verdict: 'ok', fix: '' }))); };
     const v = await vm.runInContext('verifyReceiptModels', app.g)(names.map(name => ({ name, flag: '' }))); assert.equal(reqs.reduce((a, b) => a + b, 0), 300); assert.match(v.note, /Hanya 300 tipe pertama/);
   });
   await test('APK bridge: export memakai nama pilihan dan template memakai Storage Access Framework', async () => {
@@ -1013,12 +1016,10 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     assert.equal(app.els.runAiBtn.disabled, false);
   });
   await test('BUG-05: pesan 401 Worker menunjuk cara yang masih ada, bukan menu yang sudah dihapus', async () => {
-    const r = await post({ AI: {}, APP_TOKEN: 'rahasia' }, { imageData: [IMG] });
+    const r = await post({ AI: {} }, { imageData: [IMG] }, '');
     assert.equal(r.status, 401);
     const j = await r.json();
-    assert.doesNotMatch(j.error, /Pengaturan AI/);
-    assert.match(j.error, /AI_APP_TOKEN/);
-    assert.match(j.error, /01-config\.js/);
+    assert.match(j.error, /Sesi autentikasi AI/);
   });
   await test('BUG-06: stok lama bertipe teks ("5") dihitung sebagai angka, bukan dirangkai', () => {
     const seed = JSON.stringify([bugStock('a', { qty: '5' }), bugStock('b', { sku: 'SKU-002', name: 'LCD Oppo A16', qty: '3' })]);

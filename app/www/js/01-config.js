@@ -11,11 +11,11 @@
       const STOCK_SETTINGS_DEFAULT = { low: 3, safe: 6 };
 
       // Alamat Worker AI dipasang tetap di sini: pengguna tidak perlu mengisi pengaturan apa pun.
-      // AI_APP_TOKEN sengaja dibiarkan kosong di repo ini. Nilainya diisi otomatis saat build dari
-      // GitHub Actions Secret "AI_APP_TOKEN" (lihat scripts/inject-ai-token.mjs yang dipanggil workflow Build Release APK),
-      // dan harus sama dengan Secret APP_TOKEN di Worker Cloudflare agar alamat Worker tidak bisa dipakai orang lain.
       const AI_ENDPOINT = 'https://divine-river-db90.ibnusholeh152.workers.dev/analyze';
-      const AI_APP_TOKEN = '';
+      // Firebase Web API key adalah konfigurasi publik. Worker tetap memvalidasi ID token Firebase
+      // berumur pendek sebelum menggunakan kuota AI; API key ini bukan rahasia atau kontrol akses.
+      const FIREBASE_PROJECT_ID = 'stoky-ff1be';
+      const FIREBASE_AUTH_API_KEY = 'AIzaSyBt_TYYKbqP5f1DuetGBOj30uUa5NpdNro';
 
       const CATS = ['LCD', 'Baterai', 'Fleksibel', 'Papan Cas', 'Tombol Luar', 'Aksesoris', 'Lainnya'];
       // Merek HP kompatibilitas dipisahkan dari merek/pabrikan sparepart.

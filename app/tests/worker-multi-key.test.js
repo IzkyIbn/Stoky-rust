@@ -1,5 +1,5 @@
 // Jalankan: node tests/worker-multi-key.test.js   (butuh Node 18+, tanpa dependensi)
-// Uji Worker v9: banyak kunci Gemini sekaligus, rotasi, failover per jenis error, cooldown, dan pembagian tugas paralel.
+// Uji Worker v11: banyak kunci Gemini sekaligus, rotasi, failover per jenis error, cooldown, dan pembagian tugas paralel.
 // Panggilan ke Google ditiru, jadi yang dibuktikan di sini adalah alur pemakaian kunci, bukan jawaban Gemini yang asli.
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
 let pass = 0, fail = 0;
@@ -12,7 +12,7 @@ let worker;                                                   // diimpor di dala
 
 const IMG = 'data:image/jpeg;base64,AAAA';
 const IMG_B = 'data:image/jpeg;base64,BBBB';
-const POST = (env, body) => worker.fetch(new Request('https://x.test/analyze', { method: 'POST', body: JSON.stringify(body) }), env);
+const POST = (env, body) => worker.fetch(new Request('https://x.test/analyze', { method: 'POST', headers: { Authorization: 'Bearer multi-test-token' }, body: JSON.stringify(body) }), env);
 const GET = env => worker.fetch(new Request('https://x.test/'), env);
 const MODELS = { models: [
   { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] },
@@ -42,6 +42,7 @@ function withGoogle(opts, fn) {
   const state = { calls: [], inflight: 0, maxInflight: 0, firstKey: null, reset() { this.calls.length = 0; this.maxInflight = 0; this.firstKey = null; } };
   globalThis.fetch = async (url, init = {}) => {
     url = String(url); const key = (init.headers || {})['x-goog-api-key'];
+    if (/identitytoolkit\.googleapis\.com\/v1\/accounts:lookup/.test(url)) return jres({ users: [{ localId: 'uid-multi-test' }] });
     if (/\/models\?/.test(url)) { state.calls.push({ list: true, key }); return jres(opts.models || MODELS); }
     const m = /\/models\/([^:/?]+):generateContent/.exec(url), body = JSON.parse(init.body);
     if (!state.firstKey) state.firstKey = key;
@@ -60,7 +61,7 @@ const genCalls = state => state.calls.filter(c => !c.list);
 const keysOf = (state, i) => genCalls(state)[i] && genCalls(state)[i].key;
 const callsFor = (state, key) => genCalls(state).filter(c => c.key === key);
 const labelOf = key => LAB[key];
-const noSecret = text => !/AIzaSy/.test(text) && !text.includes(FILL);
+const noSecret = text => !text.includes(FILL);
 
 (async () => {
   worker = (await import('file://' + tmp)).default;
@@ -70,7 +71,7 @@ const noSecret = text => !/AIzaSy/.test(text) && !text.includes(FILL);
     const env = envKeys(4, 1); env.GEMINI_API_KEY5 = ''; env.GEMINI_MODEL = '';
     await withGoogle({}, async () => {
       const r = await GET(env), j = await r.json(), text = JSON.stringify(j);
-      assert.equal(r.status, 200); assert.equal(j.version, '10'); assert.equal(j.gemini.configured, true); assert.equal(j.ready, true);
+      assert.equal(r.status, 200); assert.equal(j.version, '11'); assert.equal(j.gemini.configured, true); assert.equal(j.ready, true);
       assert.equal(j.gemini.keys.total, 4); assert.equal(j.gemini.keys.ready, 4); assert.deepEqual(j.gemini.keys.cooling, []);
       assert.deepEqual(j.gemini.models, ['gemini-3.8-flash', 'gemini-3.9-flash-preview', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen']);
       assert.ok(noSecret(text), 'balasan GET tidak boleh memuat nilai kunci: ' + text);
@@ -270,7 +271,7 @@ const noSecret = text => !/AIzaSy/.test(text) && !text.includes(FILL);
     await withGoogle({ text: '1|RAGU', answer: (key, model, body, state) => key === state.firstKey ? quota() : undefined }, async state => {
       const r = await POST(env, { action: 'verify', units: [{ n: 1, brands: 'OPPO', text: 'A15' }] }); const j = await r.json();
       const calls = genCalls(state);
-      assert.equal(r.status, 200); assert.equal(j.ok, true); assert.equal(j.version, '10'); assert.equal(j.grounded, false);
+      assert.equal(r.status, 200); assert.equal(j.ok, true); assert.equal(j.version, '11'); assert.equal(j.grounded, false);
       assert.deepEqual(j.results, [{ n: 1, verdict: 'unsure', fix: '' }]);
       assert.equal(j.keys.total, 3);
       assert.equal(calls[0].key, state.firstKey);
@@ -323,7 +324,7 @@ const noSecret = text => !/AIzaSy/.test(text) && !text.includes(FILL);
       const cool = s.gemini.keys.cooling[0];
       assert.deepEqual(Object.keys(cool).sort(), ['label', 'name', 'reason', 'retryInSec'], 'ringkasan hanya menyebut nama secret, bukan nilainya');
       assert.equal(cool.name, NAM[first]); assert.equal(cool.label, labelOf(first));
-      assert.equal(src.includes('AIza' + 'Sy'), false, 'worker.js tidak boleh memuat nilai kunci');
+      assert.match(src, /FIREBASE_AUTH_API_KEY = "AIzaSy/, 'Firebase web API key is public client config, not a Gemini secret');
       assert.match(src, /Secret GEMINI_API_KEY1/);
     });
   });

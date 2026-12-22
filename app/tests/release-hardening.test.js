@@ -4,9 +4,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
+const bash = process.platform === 'win32' && fs.existsSync('C:/Program Files/Git/bin/bash.exe') ? 'C:/Program Files/Git/bin/bash.exe' : 'bash';
+const base64 = process.platform === 'win32' && fs.existsSync('C:/Program Files/Git/usr/bin/base64.exe') ? 'C:/Program Files/Git/usr/bin/base64.exe' : 'base64';
 
 const root = path.join(__dirname, '..');
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/build-apk.yml'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/build-apk.yml'), 'utf8').replace(/\r\n/g, '\n');
 const gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
 const rules = fs.readFileSync(path.join(root, 'android/app/proguard-rules.pro'), 'utf8');
 const panduan = fs.readFileSync(path.join(root, 'docs/panduan-teknis.md'), 'utf8');
@@ -15,7 +17,6 @@ const signingScript = path.join(root, 'scripts/prepare-release-signing.sh');
 const iconVerifyScript = path.join(root, 'scripts/verify-apk-icon-resources.sh');
 const signingSource = fs.readFileSync(signingScript, 'utf8');
 const configSource = fs.readFileSync(path.join(root, 'www/js/01-config.js'), 'utf8');
-const injectScript = path.join(root, 'scripts/inject-ai-token.mjs');
 
 // Release mode stays optimized and signs with protected GitHub Actions inputs.
 assert.match(gradle, /versionCode 100005/);
@@ -63,33 +64,12 @@ assert.doesNotMatch(workflow, /dump xmltree "\$APK" res\/mipmap-anydpi-v26\/ic_l
 assert.doesNotMatch(workflow, /dump xmltree "\$APK" res\/drawable-v24\/ic_launcher_foreground\.xml/);
 assert.match(workflow, /bash scripts\/verify-apk-icon-resources\.sh/);
 
-// Token Worker AI: repo hanya menyimpan placeholder; nilai asli disuntikkan saat build dari GitHub Secret.
-assert.match(configSource, /const AI_APP_TOKEN = '';/);
-assert.doesNotMatch(configSource, /const AI_APP_TOKEN = '[^']+'/);
-assert.match(workflow, /AI_APP_TOKEN_SECRET: \$\{\{ secrets\.AI_APP_TOKEN \}\}/);
-assert.match(workflow, /node scripts\/inject-ai-token\.mjs www\/js\/01-config\.js/);
-assert.match(workflow, /node scripts\/inject-ai-token\.mjs android\/app\/src\/main\/assets\/public\/js\/01-config\.js --verify/);
-const injectPosition = workflow.indexOf('node scripts/inject-ai-token.mjs www/js/01-config.js');
-const bundleVerifyPosition = workflow.indexOf('--verify');
-const syncPosition = workflow.indexOf('name: Sync Capacitor Android');
-assert.ok(injectPosition > 0 && injectPosition < syncPosition, 'token Worker AI harus disuntikkan sebelum cap sync agar ikut masuk APK');
-assert.ok(bundleVerifyPosition > syncPosition, 'verifikasi token di aset ter-bundle dijalankan setelah cap sync');
-
-const tokenTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stoky-ai-token-'));
-try {
-  const sample = path.join(tokenTmp, '01-config.js');
-  fs.writeFileSync(sample, "const AI_ENDPOINT = 'https://contoh.invalid/analyze';\n      const AI_APP_TOKEN = '';\n");
-  const injected = spawnSync(process.execPath, [injectScript, sample], { encoding: 'utf8', env: { ...process.env, AI_APP_TOKEN_SECRET: 'RahasiaUji123' } });
-  assert.equal(injected.status, 0, injected.stderr);
-  assert.doesNotMatch(injected.stdout + injected.stderr, /RahasiaUji123/);
-  assert.match(fs.readFileSync(sample, 'utf8'), /const AI_APP_TOKEN = 'RahasiaUji123';/);
-  const verified = spawnSync(process.execPath, [injectScript, sample, '--verify'], { encoding: 'utf8', env: { ...process.env, AI_APP_TOKEN_SECRET: 'RahasiaUji123' } });
-  assert.equal(verified.status, 0, verified.stderr);
-  assert.doesNotMatch(verified.stdout + verified.stderr, /RahasiaUji123/);
-  const tanpaSecret = spawnSync(process.execPath, [injectScript, sample], { encoding: 'utf8', env: { ...process.env, AI_APP_TOKEN_SECRET: '' } });
-  assert.equal(tanpaSecret.status, 0, tanpaSecret.stderr);
-  assert.match(tanpaSecret.stdout, /PERINGATAN/);
-} finally { fs.rmSync(tokenTmp, { recursive: true, force: true }); }
+// APK contains only public Firebase client configuration; the Worker requires a Firebase ID token.
+assert.match(configSource, /const FIREBASE_PROJECT_ID = 'stoky-ff1be';/);
+assert.match(configSource, /const FIREBASE_AUTH_API_KEY = 'AIza/);
+assert.doesNotMatch(configSource, /AI_APP_TOKEN|X-App-Token/);
+assert.match(fs.readFileSync(path.join(root, 'worker.js'), 'utf8'), /verifyFirebaseIdToken\(request\)/);
+assert.doesNotMatch(workflow, /AI_APP_TOKEN|inject-ai-token/);
 const iconScriptSource = fs.readFileSync(iconVerifyScript, 'utf8');
 for (const resource of ['mipmap/ic_launcher', 'mipmap/ic_launcher_round', 'drawable/ic_launcher_foreground', 'drawable/ic_launcher_monochrome', 'color/ic_launcher_background']) assert.ok(iconScriptSource.includes(resource), `missing launcher resource check: ${resource}`);
 const iconTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stoky-icon-resources-'));
@@ -97,10 +77,10 @@ try {
   const resourcesFile = path.join(iconTmp, 'aapt-resources.txt');
   const names = ['mipmap/ic_launcher', 'mipmap/ic_launcher_round', 'drawable/ic_launcher_foreground', 'drawable/ic_launcher_monochrome', 'color/ic_launcher_background'];
   fs.writeFileSync(resourcesFile, names.map((name, i) => `resource 0x7f0800${i} com.stoky.kyy:${name}: t=0x03`).join('\n') + '\n');
-  const pass = spawnSync('bash', [iconVerifyScript, resourcesFile, 'com.stoky.kyy'], { encoding: 'utf8' });
+  const pass = spawnSync(bash, [iconVerifyScript, resourcesFile, 'com.stoky.kyy'], { encoding: 'utf8' });
   assert.equal(pass.status, 0, pass.stderr);
   fs.writeFileSync(resourcesFile, 'resource 0x7f080001 com.stoky.kyy:mipmap/ic_launcher: t=0x03\n');
-  const fail = spawnSync('bash', [iconVerifyScript, resourcesFile, 'com.stoky.kyy'], { encoding: 'utf8' });
+  const fail = spawnSync(bash, [iconVerifyScript, resourcesFile, 'com.stoky.kyy'], { encoding: 'utf8' });
   assert.equal(fail.status, 1);
   assert.match(fail.stderr, /resource ikon APK tidak terpaket/);
 } finally { fs.rmSync(iconTmp, { recursive: true, force: true }); }
@@ -121,7 +101,7 @@ assert.match(panduan, /HTML\/JavaScript di dalam WebView tidak diobfuscate oleh 
 function git(cwd, ...args) { return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim(); }
 function runNotes(repo, version) {
   const target = git(repo, 'rev-parse', 'HEAD');
-  const result = spawnSync('bash', [notesScript], {
+  const result = spawnSync(bash, [notesScript], {
     cwd: repo,
     encoding: 'utf8',
     env: { ...process.env, RELEASE_TAG: `v${version}`, TARGET_COMMIT: target,
@@ -167,7 +147,7 @@ try {
 // Missing signing secrets must fail clearly before a build, never fall back to debug.
 const missingTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stoky-signing-missing-'));
 try {
-  const missing = spawnSync('bash', [signingScript], { encoding: 'utf8', env: {
+  const missing = spawnSync(bash, [signingScript], { encoding: 'utf8', env: {
     ...process.env, RUNNER_TEMP: missingTmp, GITHUB_ENV: path.join(missingTmp, 'github-env'),
     STOKY_KEYSTORE_BASE64: '', STOKY_KEYSTORE_PASSWORD: '', STOKY_KEY_ALIAS: '', STOKY_KEY_PASSWORD: ''
   }});
@@ -191,9 +171,9 @@ try {
   if (hasKeytool) {
     const sourceKey = path.join(validTmp, 'test-only.jks');
     execFileSync('keytool', ['-genkeypair', '-noprompt', '-keystore', sourceKey, '-storepass', 'TempTestPass123', '-keypass', 'TempTestPass123', '-alias', 'test-only', '-dname', 'CN=Stoky Test Only', '-keyalg', 'RSA', '-validity', '1'], { stdio: 'ignore' });
-    const encoded = execFileSync('base64', ['-w0', sourceKey], { encoding: 'utf8' });
+    const encoded = execFileSync(base64, ['-w0', sourceKey], { encoding: 'utf8' });
     const envFile = path.join(validTmp, 'github-env');
-    const prepared = spawnSync('bash', [signingScript], { encoding: 'utf8', env: {
+    const prepared = spawnSync(bash, [signingScript], { encoding: 'utf8', env: {
       ...process.env, RUNNER_TEMP: validTmp, GITHUB_ENV: envFile,
       STOKY_KEYSTORE_BASE64: encoded, STOKY_KEYSTORE_PASSWORD: 'TempTestPass123',
       STOKY_KEY_ALIAS: 'test-only', STOKY_KEY_PASSWORD: 'TempTestPass123'
@@ -203,7 +183,7 @@ try {
     const created = fs.readFileSync(envFile, 'utf8').match(/^STOKY_KEYSTORE_FILE=(.+)$/m);
     assert.ok(created);
     assert.ok(fs.statSync(created[1]).size > 0);
-    assert.equal(fs.statSync(created[1]).mode & 0o777, 0o600);
+    if (process.platform !== 'win32') assert.equal(fs.statSync(created[1]).mode & 0o777, 0o600);
   }
 } finally { fs.rmSync(validTmp, { recursive: true, force: true }); }
 

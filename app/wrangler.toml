@@ -1,0 +1,16 @@
+name = "divine-river-db90"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+preview_urls = false
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+
+[observability.traces]
+enabled = true
