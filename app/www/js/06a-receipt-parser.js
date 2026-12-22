@@ -225,7 +225,7 @@ const finalizeReceiptGroups = (groups, knownNames) => {
     const label = groups.filter(x => x.items.length).length > 1 ? `Nota ${gi + 1}: ` : '';
     const sum = sumLines(g.items), q = g.items.reduce((s, i) => s + i.qty, 0);
     if (g.total) summary.push(`${label}${sum === g.total ? `total cocok ${rp(g.total)} ✓` : `PERIKSA: total nota ${rp(g.total)}, hasil baca ${rp(sum)}, selisih ${rp(Math.abs(g.total - sum))}`}`);
-    if (g.qtyPrinted) summary.push(`${label}${q === g.qtyPrinted ? 'kuantitas cocok ✓' : `PERIKSA: nota mencantumkan ${g.qtyPrinted} item, terbaca ${q}`}`);
+    if (g.qtyPrinted) summary.push(`${label}${q === g.qtyPrinted ? 'total kuantitas sesuai; periksa tiap baris' : `PERIKSA: nota mencantumkan ${g.qtyPrinted} item, terbaca ${q}`}`);
     rec.notes.forEach(n => summary.push(`${label}${n}`));
     all = all.concat(g.items);
   });
@@ -268,7 +268,7 @@ const analyzeReceiptText = (raw, knownNames) => {
 const getReceiptCheck = (raw, parsed) => {
   const text = String(raw || ''); const totalQty = parsed.reduce((s, i) => s + (Number(i.qty) || 0), 0);
   const checks = [`${parsed.length} baris barang`, `kuantitas ${totalQty}`, `jumlah harga ${rp(sumLines(parsed))}`];
-  const pq = printedQtysOf(text); if (pq.length) { const q = pq.reduce((a, b) => a + b, 0); checks.push(q === totalQty ? 'kuantitas cocok' : `PERIKSA: nota mencantumkan ${q} item`); }
+  const pq = printedQtysOf(text); if (pq.length) { const q = pq.reduce((a, b) => a + b, 0); checks.push(q === totalQty ? 'total kuantitas sesuai; periksa tiap baris' : `PERIKSA: nota mencantumkan ${q} item`); }
   const pt = printedTotalsOf(text); if (pt.length) { const t = pt.reduce((a, b) => a + b, 0), s = sumLines(parsed); checks.push(t === s ? 'total cocok dengan nota ✓' : `PERIKSA: total nota ${rp(t)}, selisih ${rp(Math.abs(t - s))}`); }
   const noPrice = parsed.filter(i => !i.buy_price).length; if (noPrice) checks.push(`${noPrice} baris tanpa harga`);
   return checks.join(' · ');
