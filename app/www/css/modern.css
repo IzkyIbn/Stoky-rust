@@ -45,3 +45,4 @@
 }
 .kpi-tile:has(#kpiAsset) #kpiAsset{color:#fff!important}
 .kpi-tile:has(#kpiLow){grid-column:1/-1}
+.gl{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
