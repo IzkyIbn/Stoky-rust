@@ -187,6 +187,27 @@ const noSecret = text => !/AIzaSy/.test(text) && !text.includes(FILL);
     });
   });
 
+
+  await test('kuota Gemini: kunci berikutnya mengulang urutan model dari awal, lalu fallback ke model berikutnya', async () => {
+    const env = envKeys(2, 51); env.RETRY_DELAY_MS = 0;
+    await withGoogle({ answer: (key, model, body, state) => {
+      if (key === state.firstKey) return quota();
+      if (callsFor(state, key).length === 1) return jres({ error: { code: 404, message: 'model not found' } }, 404);
+      return undefined;
+    } }, async state => {
+      const r = await POST(env, { imageData: [IMG] }); const j = await r.json();
+      const calls = genCalls(state);
+      assert.equal(r.status, 200); assert.equal(j.photos[0].model, 'gemini-3.9-flash-preview');
+      assert.deepEqual(calls.map(c => [c.key, c.model]), [
+        [state.firstKey, 'gemini-3.8-flash'],
+        [keysOf(state, 1), 'gemini-3.8-flash'],
+        [keysOf(state, 1), 'gemini-3.9-flash-preview']
+      ]);
+      assert.equal(j.photos[0].key, labelOf(keysOf(state, 1)));
+      assert.ok(noSecret(JSON.stringify(j)), 'balasan tidak boleh membocorkan nilai API key');
+    });
+  });
+
   console.log('Worker multi-kunci: bagi tugas (paralel)');
 
   await test('4 foto diproses bersamaan pada 4 kunci berbeda, hasil digabung', async () => {
