@@ -116,6 +116,32 @@ class T(unittest.TestCase):
         self.assertGreater(j["keys"]["cooling"][0]["retryInSec"], 100)
         self.assertNotIn("key-satu", json.dumps(j))
 
+
+    def test_quota_restarts_model_order_on_next_key(self):
+        calls = []
+        def fetch(url, method, headers, body, timeout):
+            if "/models?" in url:
+                return 200, json.dumps(MODELS)
+            model = GEN.search(url).group(1)
+            key = headers["x-goog-api-key"]
+            calls.append((key, model))
+            if key == "key-satu":
+                return 429, json.dumps({"error": {"message": "quota exceeded"}})
+            if len([k for k, _ in calls if k == "key-dua"]) == 1:
+                return 404, json.dumps({"error": {"message": "model not found"}})
+            return 200, json.dumps(gem(FX("ai-A1.txt")))
+        env = {"GEMINI_API_KEY1": "key-satu", "GEMINI_API_KEY2": "key-dua", "RETRY_DELAY_MS": 0}
+        st, j = post(env, fetch)
+        self.assertEqual(st, 200)
+        self.assertEqual(j["photos"][0]["model"], "gemini-3.9-flash-preview")
+        self.assertEqual(calls, [
+            ("key-satu", "gemini-3.8-flash"),
+            ("key-dua", "gemini-3.8-flash"),
+            ("key-dua", "gemini-3.9-flash-preview"),
+        ])
+        self.assertEqual(j["photos"][0]["key"], "kunci #2")
+        self.assertNotIn("key-satu", json.dumps(j))
+
     def test_collect_keys_forms(self):
         env = {"GEMINI_API_KEY": "aaaa", "GEMINI_API_KEY2": "cccc", "GEMINI_API_KEY_1": "bbbb",
                "AI_API_KEYS": '["dddd","aaaa","x"]'}
