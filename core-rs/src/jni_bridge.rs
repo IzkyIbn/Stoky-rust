@@ -54,7 +54,6 @@ pub extern "system" fn Java_com_stoky_kyy_core_StokyCore_nativeSuggestions<'l>(
     let out = catch_unwind(AssertUnwindSafe(|| api::suggestions(&candidates, &sources, &stock, low as i64))).map_err(|_| ());
     reply(&mut env, out)
 }
-bridge!(Java_com_stoky_kyy_core_StokyCore_nativeAnalyzeAi, |env, photos, known| api::analyze_ai(&photos, &known));
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeImportCsv, |env, text, opts| api::import_csv(&text, &opts));
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeMergeImport, |env, items, rows, opts| api::merge_import(&items, &rows, &opts));
 
