@@ -259,6 +259,17 @@ public class BugTest {
     }
 
     @Test
+    public void rustAiReceiptMatchesJs() throws Exception {
+        start("void 0");
+        js("window.__p = [{printedTotal:0,printedQty:0,items:[{name:'LCD+TS Samsung A15 MEETOO',qty:2,buy_price:50000,line_total:100000}]},"
+            + "{printedTotal:150000,printedQty:3,items:[{name:'LCD+TS Samsung A15 MEETOO',qty:2,buy_price:50000,line_total:100000},{name:'Baterai Oppo A3S',qty:1,buy_price:50000,line_total:50000}]}];"
+            + " window.__pick = r => JSON.stringify([r.summary, r.droppedRows, r.items.map(i => [i.sku,i.name,i.qty,i.buy_price,i.line_total,i.verified])])");
+        assertEquals("true", js("!!(window.StokyRust && StokyRust.analyzeAi)"));
+        assertEquals("true", js("__pick(JSON.parse(StokyRust.analyzeAi(JSON.stringify(__p), '[]')).ok) === __pick(analyzeAiPhotos(__p, []))"));
+        app.close();
+    }
+
+    @Test
     public void rustSuggestionsMatchJs() throws Exception {
         start("void 0");
         js(SORT + "window.__run = () => { items=[{id:'a',sku:'SKU-001',name:'LCD Samsung A15',category:'LCD',qty:0,min_qty:2},{id:'b',sku:'SKU-002',name:'Baterai Samsung A16',category:'Baterai',qty:9}];"

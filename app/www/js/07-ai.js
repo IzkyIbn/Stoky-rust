@@ -98,7 +98,8 @@
             }catch(e){ lastErr=e; photos.push({index:i,printedTotal:0,printedQty:0,items:[]}); warnings.push(`Foto ${i+1} gagal: ${e.message}`); }
           }
           if(!okCount){ if(lastErr instanceof AiNetworkError){ fallbackToOcr=true; throw lastErr; } throw lastErr||new Error('Analisis AI gagal.'); }
-          const analysis=analyzeAiPhotos(photos,getKnownReceiptNames());
+          const known=getKnownReceiptNames();
+          const analysis=(typeof rustCall==='function'&&rustCall('analyzeAi',JSON.stringify(photos),JSON.stringify(known)))||analyzeAiPhotos(photos,known);
           if(!analysis.items.length) throw new Error('AI belum menemukan baris barang. Coba foto yang lebih dekat dan terang.');
           const v=await verifyReceiptModels(analysis.items,setStatus);
           prevItems=alignReceiptItemsToStock(v.items,getKnownReceiptNames()); renderPreview();
