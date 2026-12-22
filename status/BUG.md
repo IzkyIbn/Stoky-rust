@@ -11,6 +11,8 @@ Diperbarui: 22 Desember 2026
 | B-03 | Low | Nama kosong/spasi ditolak. | Paritas JS dan Rust, browser desktop |
 | B-04 | Low | Jual melebihi stok minta konfirmasi (di UI; inti Rust tetap membatasi ke 0). | Browser desktop |
 
+Uji emulator Android 34 (commit `e8b9dea`): B-01 (termasuk pemilih simpan berkas), B-02, B-03, B-04, OCR nota buatan, dan geser tab lulus.
+Baca nota AI GAGAL: Worker menolak token (U-03/M-01 masih terbuka). Samakan `APP_TOKEN` di Worker dengan secret `AI_APP_TOKEN`.
 Belum ada yang diuji di HP sungguhan.
 
 ## Dilaporkan pengguna, menunggu uji di HP
