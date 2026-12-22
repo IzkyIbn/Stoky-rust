@@ -17,7 +17,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
 | 7 | Audit paritas seluruh inti | Selesai dengan catatan (T7-04 terbuka): transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js` di `uji/tahap-7`; modul lain diuji sebelumnya | `parity/` |
-| 8 | Sambungkan UI asli ke Rust, uji, rilis | Belum | |
+| 8 | Sambungkan UI asli ke Rust, uji, rilis | Sebagian: tombol +/- dan checkout kasir memakai Rust di APK (JavaScript sebagai cadangan); simpan/hapus barang, impor, ekspor, nota belum; belum rilis | `app/www/js/` |
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
@@ -50,7 +50,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 ## Hal yang perlu diketahui
 
 - "Selesai" berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji.
-  Aplikasi **belum memakainya**: di APK uji baru penomoran SKU yang dihitung Rust.
+  Aplikasi **belum memakainya**: di APK uji yang dihitung Rust baru penomoran SKU, tombol +/-, dan checkout kasir.
 - Modul tahap 4–6 belum disambungkan ke JNI/UI. Isi backup dari Rust sama, urutan kunci JSON-nya abjad.
 - Skala gambar, JPEG, ML Kit, dan panggilan Worker tetap di sisi aplikasi.
 - `fixOcrBrands` sudah diport ke Rust (belum disambungkan ke JNI/UI).

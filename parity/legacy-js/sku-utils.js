@@ -46,6 +46,11 @@
           }
         };
       };
+      // Transaksi stok lewat inti Rust di APK; null = pakai JavaScript (browser, tes, atau inti gagal).
+      const rustTx = request => {
+        if (typeof window === 'undefined' || !window.StokyRust || !window.StokyRust.transact) return null;
+        try { return JSON.parse(window.StokyRust.transact(JSON.stringify(request))).ok || null; } catch (_) { return null; }
+      };
       // Di APK nomor dihitung inti Rust (paritasnya diuji); di browser/tes memakai JavaScript.
       const nextSkuFrom = list => {
         if (typeof window !== 'undefined' && window.StokyRust) {

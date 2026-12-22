@@ -41,6 +41,10 @@ public class ScreenTest {
                     shot.compress(Bitmap.CompressFormat.PNG, 100, f);
                 }
             }
+            // Jual lewat tombol asli. Rust mengembalikan kunci terurut abjad, bukti jalur Rust yang dipakai.
+            assertEquals("\"0|id,name,qty|Jual 1 pcs\"", js(app, "items=[{qty:1,name:'Uji',id:'t'}];cart=[{id:'t',qty:1}];cartMode='OUT';"
+                + "document.getElementById('checkoutBtn').onclick();items[0].qty+'|'+Object.keys(items[0]).join()+'|'+logs[0].text"));
+            js(app, "localStorage.clear()");
         }
     }
 }

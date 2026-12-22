@@ -71,7 +71,10 @@
       $('tbody').onclick = (e) => {
         const b = e.target.closest('button[data-act]'); if (!b) return;
         const { act, id } = b.dataset, i = items.findIndex(x => x.id === id); if (i === -1) return;
-        if (act === 'inc') { items[i].qty++; renderAll(); addLog(`+1 ${items[i].name}`, 'RESTOCK'); }
+        // Hanya barang yang ditekan yang dikirim ke Rust, supaya daftar besar tetap ringan.
+        const native = act === 'inc' || act === 'dec' ? rustTx({ action: act, id, items: [items[i]] }) : null;
+        if (native) { if (native.log) { items[i] = native.items[0]; renderAll(); addLog(native.log.text, native.log.kind); } }
+        else if (act === 'inc') { items[i].qty++; renderAll(); addLog(`+1 ${items[i].name}`, 'RESTOCK'); }
         else if (act === 'dec' && items[i].qty > 0) { items[i].qty--; renderAll(); addLog(`-1 ${items[i].name}`, 'SALE'); }
         else if (act === 'cart') addToCart(id);
         else if (act === 'edit') { const it = items[i]; $('crudTitle').textContent = 'Edit Barang'; $('cId').value = it.id; $('cName').value = it.name; $('cSku').value = it.sku; $('cCat').value = it.category; $('cPhoneBrand').value = it.phone_brand || it.brand || ''; $('cBrand').value = it.part_brand || ''; $('cQty').value = it.qty; $('cBuy').value = it.buy_price; $('cSell').value = it.sell_price; $('cMinQty').value = thresholdLow(it); $('cSafeQty').value = thresholdSafe(it); $('cNotes').value = it.notes || ''; openModal('crudModal'); }
@@ -138,7 +141,14 @@
       $('cartPick').onchange = (e) => { if (e.target.value) { addToCart(e.target.value); e.target.value = ''; } };
       $('cartList').onclick = (e) => { const b = e.target.closest('button[data-ca]'); if (!b) return; const i = cart.findIndex(c => c.id === b.dataset.id); if (i === -1) return; if (b.dataset.ca === 'inc') cart[i].qty++; else if (b.dataset.ca === 'dec') { cart[i].qty--; if (cart[i].qty <= 0) cart.splice(i, 1); } else cart.splice(i, 1); renderCart(); };
       $('clearCartBtn').onclick = () => { cart = []; renderCart(); };
-      const doCheckout = () => { const note = $('cartNote').value.trim(); let pcs = 0; cart.forEach(c => { const it = items.find(x => x.id === c.id); if (!it) return; it.qty = cartMode === 'OUT' ? Math.max(0, it.qty - c.qty) : it.qty + c.qty; pcs += c.qty; }); cart = []; $('cartNote').value = ''; renderAll(); addLog(`${cartMode === 'OUT' ? 'Jual' : 'Restock'} ${pcs} pcs${note ? ' (' + note + ')' : ''}`, cartMode === 'OUT' ? 'SALE' : 'RESTOCK'); toast('Transaksi selesai'); };
+      const doCheckout = () => {
+        const touched = [...new Set(cart.map(c => items.find(x => x.id === c.id)).filter(Boolean))];
+        const native = rustTx({ action: 'checkout', items: touched, cart, mode: cartMode, note: $('cartNote').value });
+        if (native) {
+          native.items.forEach(next => { items[items.findIndex(x => x.id === next.id)] = next; });
+          cart = []; $('cartNote').value = ''; renderAll(); addLog(native.log.text, native.log.kind); toast('Transaksi selesai'); return;
+        }
+        const note = $('cartNote').value.trim(); let pcs = 0; cart.forEach(c => { const it = items.find(x => x.id === c.id); if (!it) return; it.qty = cartMode === 'OUT' ? Math.max(0, it.qty - c.qty) : it.qty + c.qty; pcs += c.qty; }); cart = []; $('cartNote').value = ''; renderAll(); addLog(`${cartMode === 'OUT' ? 'Jual' : 'Restock'} ${pcs} pcs${note ? ' (' + note + ')' : ''}`, cartMode === 'OUT' ? 'SALE' : 'RESTOCK'); toast('Transaksi selesai'); };
       // B-04: jual melebihi stok harus dikonfirmasi dulu.
       $('checkoutBtn').onclick = () => {
         const short = cartMode === 'OUT' ? cart.map(c => ({ c, it: items.find(x => x.id === c.id) })).filter(x => x.it && x.c.qty > x.it.qty) : [];

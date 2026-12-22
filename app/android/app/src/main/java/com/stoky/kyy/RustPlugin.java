@@ -18,6 +18,9 @@ public class RustPlugin extends Plugin {
             public String resolveSku(String others, String typed, String current) {
                 return StokyCore.nativeResolveSku(others, typed, current);
             }
+
+            @JavascriptInterface
+            public String transact(String request) { return StokyCore.nativeTransact(request); }
         }, "StokyRust");
     }
 }
