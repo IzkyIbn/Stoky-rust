@@ -1,7 +1,7 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
-use crate::{backup, catalog, category, csvutil, health, import, receipt, sku, stock};
+use crate::{backup, catalog, category, csvutil, health, import, receipt, sku, stock, tx};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -167,4 +167,31 @@ pub fn health_fix(items: &str, action: &str) -> String {
 
 pub fn clean_csv(items: &str, opts: &str) -> String {
     ok(&health::clean_csv(&list(items), options(opts).0))
+}
+
+fn outcome(r: Result<Value, String>) -> String {
+    match r {
+        Ok(v) => ok(&v),
+        Err(e) => err(&e),
+    }
+}
+
+/// request = {"action": "...", ...}; satu pintu untuk semua transaksi agar jembatan JNI tetap kecil.
+pub fn transact(request: &str) -> String {
+    let r = parse(request);
+    let text = |k: &str| r.get(k).and_then(Value::as_str).unwrap_or("");
+    let rows = |k: &str| r.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+    match text("action") {
+        "save" => outcome(tx::save_item(rows("items"), &r["form"], text("newId"))),
+        "inc" => ok(&tx::adjust(rows("items"), text("id"), true)),
+        "dec" => ok(&tx::adjust(rows("items"), text("id"), false)),
+        "delete" => ok(&tx::delete_item(rows("items"), rows("cart"), text("id"))),
+        "cart" => ok(&tx::cart_op(&rows("items"), rows("cart"), text("id"), text("op"))),
+        "scan" => ok(&tx::scan(&rows("items"), text("typed"))),
+        "checkout" => ok(&tx::checkout(rows("items"), &rows("cart"), text("mode"), text("note"))),
+        "log" => ok(&tx::add_log(rows("logs"), text("ts"), text("text"), text("kind"))),
+        "filter-logs" => ok(&tx::filter_logs(&rows("logs"), text("kind"), text("query"))),
+        "load" => outcome(tx::load_items(text("items"), text("settings"))),
+        _ => err("Aksi tidak dikenal."),
+    }
 }

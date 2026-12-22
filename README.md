@@ -26,7 +26,7 @@ UI asli Stoky v1.6.20.1 (Capacitor) dengan inti Rust dipasang di `window.StokyRu
 
 - [x] Tahap 1: merek, pencarian/filter, dasbor (`core-rs/src/catalog.rs`)
 - [x] Tahap 2: SKU lanjutan dan Kesehatan Data (`core-rs/src/health.rs`)
-- [ ] Tahap 3: transaksi, riwayat, data lama
+- [x] Tahap 3: transaksi, riwayat, data lama (`core-rs/src/tx.rs`)
 - [ ] Tahap 4: backup dan ekspor CSV
 - [ ] Tahap 5: sisa logika nota dan penajaman foto
 - [ ] Tahap 6: saran sparepart

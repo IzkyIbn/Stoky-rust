@@ -125,6 +125,57 @@ g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
     fixSku: J(ctx.healthApi.repairSkuSequence(copy())), fixDup: J(ctx.healthApi.repairDuplicateSkus(copy())), fill: { items: J(fill), changed: miss.length }, one,
     csv: J({ csv: csv.csv, rows: csv.rows, items: csv.items }) };
 });
+// Transaksi dan data lama: handler asli dijalankan di konteks terpisah dengan DOM tiruan.
+{
+  const t = {}; vm.createContext(t);
+  const els = {}; t.$ = id => els[id] || (els[id] = { value: '', classList: { add() {}, remove() {} }, focus() {} });
+  t.store = {}; t.localStorage = { getItem: k => (k in t.store ? t.store[k] : null), setItem(k, v) { t.store[k] = v; } };
+  t.Date = class { static now() { return 1000; } toLocaleString() { return 'T'; } };
+  vm.runInContext(`var items=[], logs=[], cart=[], cartMode='OUT', stockSettings={low:3,safe:6};
+    const renderAll=()=>{}, renderCart=()=>{}, renderLogs=()=>{}, renderAnalytics=()=>{}, closeModal=()=>{}, openModal=()=>{}, closePopovers=()=>{}, pushRecent=()=>{}, save=()=>{};
+    let said=''; const toast=m=>{said=m;}; const openConfirm=(a,b,fn)=>fn(); let picked=''; const renderPopover=()=>{};`, t);
+  const run = c => vm.runInContext(c, t);
+  run(L('01-config.js')); run(L('sku-utils.js'));
+  run(slice('03-inventory.js', 'const thresholdLow', 'const statusLabel'));
+  run(slice('08-csv-import.js', 'const detectCsvCategory', 'const parseCsvRow'));
+  run(slice('02-core.js', 'const normalizeStockNumbers', 'const applyStoreName') + slice('02-core.js', 'const addLog', 'window.closeModal'));
+  run(slice('04-cart.js', 'const addToCart', '/* Search'));
+  run(slice('04-cart.js', 'const scanCart', "addToCart(f.id);") + 'picked = f.id; };');
+  run(slice('05-export-settings.js', "$('crudForm').onsubmit", "$('clearAllBtn')") + slice('05-export-settings.js', "$('tbody').onclick", "$('shortcutBtn')")
+    + slice('05-export-settings.js', "$('cartList').onclick", "$('clearCartBtn')") + slice('05-export-settings.js', "$('checkoutBtn').onclick", "$('logFilter')"));
+  run(slice('03-inventory.js', 'const getFilteredLogs', 'const renderLogs'));
+  const initSrc = L('09-init.js'), a = initSrc.indexOf('const raw'), b = initSrc.indexOf('} catch (_) { items = SEED.map');
+  run(`this.load = () => { try { ${initSrc.slice(a, b)} return { items, settings: stockSettings, changed: migratedCategory || migratedThresholds || migratedNumbers }; } catch (_) { return null; } };`);
+
+  const base = [{ id: 'a', sku: 'SKU-001', name: 'LCD A', category: 'LCD', qty: 2, min_qty: 3, safe_qty: 6 }, { id: 'b', sku: 'SKU-007', name: 'Baterai B', qty: 0, extra: 'x' },
+    { id: 'c', sku: 'DUP', name: 'Flex C', qty: 5 }, { id: 'd', sku: 'dup', name: 'Case D', qty: 1 }];
+  const reset = () => { t.items = J(base); t.logs = []; t.cart = []; run("said=''; picked=''"); };
+  const state = () => ({ items: J(t.items), cart: J(t.cart), log: t.logs.length ? { text: t.logs[0].text, kind: t.logs[0].kind } : null });
+  const form = { id: '', sku: '', name: ' Baru ', category: 'LCD', phone_brand: ' Oppo ', part_brand: '', qty: '4', min_qty: '2', safe_qty: '5', buy_price: '1000', sell_price: '-5', notes: ' n ' };
+  g.tx_save = [{}, { sku: 'sku-001' }, { sku: 'AI-003' }, { sku: 'KODE' }, { id: 'a', sku: 'SKU-001', name: 'Ganti' }, { id: 'a', sku: 'sku-007' }, { id: 'c', sku: 'DUP' }, { id: 'b', sku: '' },
+    { min_qty: '', safe_qty: '1' }, { min_qty: '5', safe_qty: '5' }, { min_qty: '1.5' }, { qty: 'abc', buy_price: '2.5', safe_qty: ' 9 ' }, { id: 'hilang' }].map(patch => {
+    reset(); const f = { ...form, ...patch };
+    for (const [k, id] of Object.entries({ id: 'cId', sku: 'cSku', name: 'cName', category: 'cCat', phone_brand: 'cPhoneBrand', part_brand: 'cBrand', qty: 'cQty', min_qty: 'cMinQty', safe_qty: 'cSafeQty', buy_price: 'cBuy', sell_price: 'cSell', notes: 'cNotes' })) t.$(id).value = f[k];
+    t.$('crudForm').onsubmit({ preventDefault() {} });
+    return { form: f, items: base, ...(t.logs.length ? { ok: state() } : { err: true }) };
+  });
+  const click = (el, act, id) => t.$(el).onclick({ target: { closest: () => ({ dataset: { act, ca: act, id } }) } });
+  g.tx_row = [['inc', 'a'], ['dec', 'a'], ['dec', 'b'], ['del', 'c'], ['del', 'zz']].map(([act, id]) => { reset(); t.cart = [{ id: 'c', qty: 2 }]; click('tbody', act, id); return { act, id, items: base, cart: [{ id: 'c', qty: 2 }], ok: state() }; });
+  g.tx_cart = [['add', 'a'], ['add', 'b'], ['add', 'zz'], ['inc', 'a'], ['dec', 'a'], ['dec', 'b'], ['remove', 'a']].map(([op, id]) => { reset(); const c = [{ id: 'a', qty: 1 }]; t.cart = J(c);
+    if (op === 'add') t.addTo = id, run('addToCart(addTo)'); else click('cartList', op === 'remove' ? 'rm' : op, id); return { op, id, items: base, cart: c, ok: J(t.cart) }; });
+  g.tx_scan = ['sku-007', 'dup', 'case', 'LCD a', 'tidak ada', '  ', 'flex'].map(typed => { reset(); t.$('scanInput').value = typed; t.$('scanClearBtn'); run('scanCart()');
+    const said = run('said'), picked = run('picked'); return { typed, items: base, ok: picked ? { id: picked } : said === 'Tidak ditemukan' ? { notFound: true } : said ? { ambiguous: 2 } : {} }; });
+  g.tx_checkout = [['OUT', '', [{ id: 'a', qty: 5 }, { id: 'c', qty: 2 }]], ['IN', ' dari A ', [{ id: 'b', qty: 3 }, { id: 'zz', qty: 9 }]], ['OUT', 'x', []]].map(([mode, note, c]) => {
+    reset(); t.cart = J(c); t.cartMode = mode; t.$('cartNote').value = note; t.$('checkoutBtn').onclick(); return { mode, note, items: base, cart: c, ok: state() }; });
+  reset(); for (let i = 0; i < 125; i++) { t.i = i; run("addLog('Aksi ' + i, ['SALE','RESTOCK','IMPORT','BACKUP','EDIT'][i % 5])"); }
+  g.tx_logs = { all: J(t.logs), filters: [['ALL', ''], ['SALE', ''], ['ALL', ' aksi 12 '], ['EDIT', 't'], ['ALL', 'zzz']].map(([kind, query]) => { t.$('logFilter').value = kind; t.$('logSearch').value = query; return { kind, query, ok: J(run('getFilteredLogs()')) }; }) };
+  const messy = [{ id: '1', name: 'LCD Oppo', category: 'Lainnya', brand: ' Universal ', qty: '5', buy_price: -3, sell_price: 'x' }, { id: '2', name: 'Barang', category: 'lainnya', qty: 2.7, min_qty: null, safe_qty: 'abc' },
+    { id: '3', name: 'C', min_qty: '4', safe_qty: 2, qty: 1, buy_price: 1.5, sell_price: 2 }, { id: '4', name: 'D', category: 'LCD', qty: 1, min_qty: 0, safe_qty: 1, buy_price: 0, sell_price: 0 }];
+  g.tx_load = [[JSON.stringify(messy), null], [JSON.stringify(messy), '{"low":1,"safe":9}'], [JSON.stringify(messy), '{"low":"1","safe":9}'], [JSON.stringify([messy[3]]), 'rusak'], ['[]', null], ['{rusak', null], ['[null]', null], ['{"a":1}', null]].map(([items, settings]) => {
+    t.store = { stok_hp_v4_items: items }; if (settings !== null) t.store.stok_hp_v4_stock_settings = settings; run('stockSettings={low:3,safe:6}');
+    let isList = false; try { isList = Array.isArray(JSON.parse(items)); } catch (_) {}
+    const r = isList ? t.load() : null; return { items, settings: settings || '', ...(r ? { ok: J(r) } : { err: true }) }; });
+}
 g.known = known;
 fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
 console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));

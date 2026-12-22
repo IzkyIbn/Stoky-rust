@@ -21005,6 +21005,4252 @@
    }
   }
  ],
+ "tx_save": [
+  {
+   "form": {
+    "id": "",
+    "sku": "",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "1000",
+      "sku": "SKU-008",
+      "name": "Baru",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 4,
+      "min_qty": 2,
+      "safe_qty": 5,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Tambah Baru",
+     "kind": "RESTOCK"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "sku-001",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "err": true
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "AI-003",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "1000",
+      "sku": "SKU-008",
+      "name": "Baru",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 4,
+      "min_qty": 2,
+      "safe_qty": 5,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Tambah Baru",
+     "kind": "RESTOCK"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "KODE",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "1000",
+      "sku": "KODE",
+      "name": "Baru",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 4,
+      "min_qty": 2,
+      "safe_qty": 5,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Tambah Baru",
+     "kind": "RESTOCK"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "a",
+    "sku": "SKU-001",
+    "name": "Ganti",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "Ganti",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 4,
+      "min_qty": 2,
+      "safe_qty": 5,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Edit Ganti",
+     "kind": "EDIT"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "a",
+    "sku": "sku-007",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "err": true
+  },
+  {
+   "form": {
+    "id": "c",
+    "sku": "DUP",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Baru",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 4,
+      "min_qty": 2,
+      "safe_qty": 5,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Edit Baru",
+     "kind": "EDIT"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "b",
+    "sku": "",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-002",
+      "name": "Baru",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 4,
+      "min_qty": 2,
+      "safe_qty": 5,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Edit Baru",
+     "kind": "EDIT"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "",
+    "safe_qty": "1",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "1000",
+      "sku": "SKU-008",
+      "name": "Baru",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 4,
+      "min_qty": 0,
+      "safe_qty": 1,
+      "buy_price": 1000,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Tambah Baru",
+     "kind": "RESTOCK"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "5",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "err": true
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "1.5",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "err": true
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "abc",
+    "min_qty": "2",
+    "safe_qty": " 9 ",
+    "buy_price": "2.5",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "1000",
+      "sku": "SKU-008",
+      "name": "Baru",
+      "category": "LCD",
+      "phone_brand": "Oppo",
+      "part_brand": "",
+      "brand": "Oppo",
+      "qty": 0,
+      "min_qty": 2,
+      "safe_qty": 9,
+      "buy_price": 2.5,
+      "sell_price": 0,
+      "notes": "n"
+     },
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Tambah Baru",
+     "kind": "RESTOCK"
+    }
+   }
+  },
+  {
+   "form": {
+    "id": "hilang",
+    "sku": "",
+    "name": " Baru ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Edit Baru",
+     "kind": "EDIT"
+    }
+   }
+  }
+ ],
+ "tx_row": [
+  {
+   "act": "inc",
+   "id": "a",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "c",
+     "qty": 2
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 3,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [
+     {
+      "id": "c",
+      "qty": 2
+     }
+    ],
+    "log": {
+     "text": "+1 LCD A",
+     "kind": "RESTOCK"
+    }
+   }
+  },
+  {
+   "act": "dec",
+   "id": "a",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "c",
+     "qty": 2
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 1,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [
+     {
+      "id": "c",
+      "qty": 2
+     }
+    ],
+    "log": {
+     "text": "-1 LCD A",
+     "kind": "SALE"
+    }
+   }
+  },
+  {
+   "act": "dec",
+   "id": "b",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "c",
+     "qty": 2
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [
+     {
+      "id": "c",
+      "qty": 2
+     }
+    ],
+    "log": null
+   }
+  },
+  {
+   "act": "del",
+   "id": "c",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "c",
+     "qty": 2
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Hapus Flex C",
+     "kind": "EDIT"
+    }
+   }
+  },
+  {
+   "act": "del",
+   "id": "zz",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "c",
+     "qty": 2
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [
+     {
+      "id": "c",
+      "qty": 2
+     }
+    ],
+    "log": null
+   }
+  }
+ ],
+ "tx_cart": [
+  {
+   "op": "add",
+   "id": "a",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ],
+   "ok": [
+    {
+     "id": "a",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "op": "add",
+   "id": "b",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ],
+   "ok": [
+    {
+     "id": "a",
+     "qty": 1
+    },
+    {
+     "id": "b",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "op": "add",
+   "id": "zz",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ],
+   "ok": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "op": "inc",
+   "id": "a",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ],
+   "ok": [
+    {
+     "id": "a",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "op": "dec",
+   "id": "a",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ],
+   "ok": []
+  },
+  {
+   "op": "dec",
+   "id": "b",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ],
+   "ok": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "op": "remove",
+   "id": "a",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 1
+    }
+   ],
+   "ok": []
+  }
+ ],
+ "tx_scan": [
+  {
+   "typed": "sku-007",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "id": "b"
+   }
+  },
+  {
+   "typed": "dup",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "ambiguous": 2
+   }
+  },
+  {
+   "typed": "case",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "id": "d"
+   }
+  },
+  {
+   "typed": "LCD a",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "id": "a"
+   }
+  },
+  {
+   "typed": "tidak ada",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "notFound": true
+   }
+  },
+  {
+   "typed": "  ",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {}
+  },
+  {
+   "typed": "flex",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "ok": {
+    "id": "c"
+   }
+  }
+ ],
+ "tx_checkout": [
+  {
+   "mode": "OUT",
+   "note": "",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "a",
+     "qty": 5
+    },
+    {
+     "id": "c",
+     "qty": 2
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 0,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 3
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Jual 7 pcs",
+     "kind": "SALE"
+    }
+   }
+  },
+  {
+   "mode": "IN",
+   "note": " dari A ",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [
+    {
+     "id": "b",
+     "qty": 3
+    },
+    {
+     "id": "zz",
+     "qty": 9
+    }
+   ],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 3,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Restock 3 pcs (dari A)",
+     "kind": "RESTOCK"
+    }
+   }
+  },
+  {
+   "mode": "OUT",
+   "note": "x",
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "cart": [],
+   "ok": {
+    "items": [
+     {
+      "id": "a",
+      "sku": "SKU-001",
+      "name": "LCD A",
+      "category": "LCD",
+      "qty": 2,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "b",
+      "sku": "SKU-007",
+      "name": "Baterai B",
+      "qty": 0,
+      "extra": "x"
+     },
+     {
+      "id": "c",
+      "sku": "DUP",
+      "name": "Flex C",
+      "qty": 5
+     },
+     {
+      "id": "d",
+      "sku": "dup",
+      "name": "Case D",
+      "qty": 1
+     }
+    ],
+    "cart": [],
+    "log": {
+     "text": "Jual 0 pcs (x)",
+     "kind": "SALE"
+    }
+   }
+  }
+ ],
+ "tx_logs": {
+  "all": [
+   {
+    "ts": "T",
+    "text": "Aksi 124",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 123",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 122",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 121",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 120",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 119",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 118",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 117",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 116",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 115",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 114",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 113",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 112",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 111",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 110",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 109",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 108",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 107",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 106",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 105",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 104",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 103",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 102",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 101",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 100",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 99",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 98",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 97",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 96",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 95",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 94",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 93",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 92",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 91",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 90",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 89",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 88",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 87",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 86",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 85",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 84",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 83",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 82",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 81",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 80",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 79",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 78",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 77",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 76",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 75",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 74",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 73",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 72",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 71",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 70",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 69",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 68",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 67",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 66",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 65",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 64",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 63",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 62",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 61",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 60",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 59",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 58",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 57",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 56",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 55",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 54",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 53",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 52",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 51",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 50",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 49",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 48",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 47",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 46",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 45",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 44",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 43",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 42",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 41",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 40",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 39",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 38",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 37",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 36",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 35",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 34",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 33",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 32",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 31",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 30",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 29",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 28",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 27",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 26",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 25",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 24",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 23",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 22",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 21",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 20",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 19",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 18",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 17",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 16",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 15",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 14",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 13",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 12",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 11",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 10",
+    "kind": "SALE",
+    "dot": "warn"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 9",
+    "kind": "EDIT",
+    "dot": "info"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 8",
+    "kind": "BACKUP",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 7",
+    "kind": "IMPORT",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 6",
+    "kind": "RESTOCK",
+    "dot": "ok"
+   },
+   {
+    "ts": "T",
+    "text": "Aksi 5",
+    "kind": "SALE",
+    "dot": "warn"
+   }
+  ],
+  "filters": [
+   {
+    "kind": "ALL",
+    "query": "",
+    "ok": [
+     {
+      "ts": "T",
+      "text": "Aksi 124",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 123",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 122",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 121",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 120",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 119",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 118",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 117",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 116",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 115",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 114",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 113",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 112",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 111",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 110",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 109",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 108",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 107",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 106",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 105",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 104",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 103",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 102",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 101",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 100",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 99",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 98",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 97",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 96",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 95",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 94",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 93",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 92",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 91",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 90",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 89",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 88",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 87",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 86",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 85",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 84",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 83",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 82",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 81",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 80",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 79",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 78",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 77",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 76",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 75",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 74",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 73",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 72",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 71",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 70",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 69",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 68",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 67",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 66",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 65",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 64",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 63",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 62",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 61",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 60",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 59",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 58",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 57",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 56",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 55",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 54",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 53",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 52",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 51",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 50",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 49",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 48",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 47",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 46",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 45",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 44",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 43",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 42",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 41",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 40",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 39",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 38",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 37",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 36",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 35",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 34",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 33",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 32",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 31",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 30",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 29",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 28",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 27",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 26",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 25",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 24",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 23",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 22",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 21",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 20",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 19",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 18",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 17",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 16",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 15",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 14",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 13",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 12",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 11",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 10",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 9",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 8",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 7",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 6",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 5",
+      "kind": "SALE",
+      "dot": "warn"
+     }
+    ]
+   },
+   {
+    "kind": "SALE",
+    "query": "",
+    "ok": [
+     {
+      "ts": "T",
+      "text": "Aksi 120",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 115",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 110",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 105",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 100",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 95",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 90",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 85",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 80",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 75",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 70",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 65",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 60",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 55",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 50",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 45",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 40",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 35",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 30",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 25",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 20",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 15",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 10",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 5",
+      "kind": "SALE",
+      "dot": "warn"
+     }
+    ]
+   },
+   {
+    "kind": "ALL",
+    "query": " aksi 12 ",
+    "ok": [
+     {
+      "ts": "T",
+      "text": "Aksi 124",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 123",
+      "kind": "BACKUP",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 122",
+      "kind": "IMPORT",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 121",
+      "kind": "RESTOCK",
+      "dot": "ok"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 120",
+      "kind": "SALE",
+      "dot": "warn"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 12",
+      "kind": "IMPORT",
+      "dot": "ok"
+     }
+    ]
+   },
+   {
+    "kind": "EDIT",
+    "query": "t",
+    "ok": [
+     {
+      "ts": "T",
+      "text": "Aksi 124",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 119",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 114",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 109",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 104",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 99",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 94",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 89",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 84",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 79",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 74",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 69",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 64",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 59",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 54",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 49",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 44",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 39",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 34",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 29",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 24",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 19",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 14",
+      "kind": "EDIT",
+      "dot": "info"
+     },
+     {
+      "ts": "T",
+      "text": "Aksi 9",
+      "kind": "EDIT",
+      "dot": "info"
+     }
+    ]
+   },
+   {
+    "kind": "ALL",
+    "query": "zzz",
+    "ok": []
+   }
+  ]
+ },
+ "tx_load": [
+  {
+   "items": "[{\"id\":\"1\",\"name\":\"LCD Oppo\",\"category\":\"Lainnya\",\"brand\":\" Universal \",\"qty\":\"5\",\"buy_price\":-3,\"sell_price\":\"x\"},{\"id\":\"2\",\"name\":\"Barang\",\"category\":\"lainnya\",\"qty\":2.7,\"min_qty\":null,\"safe_qty\":\"abc\"},{\"id\":\"3\",\"name\":\"C\",\"min_qty\":\"4\",\"safe_qty\":2,\"qty\":1,\"buy_price\":1.5,\"sell_price\":2},{\"id\":\"4\",\"name\":\"D\",\"category\":\"LCD\",\"qty\":1,\"min_qty\":0,\"safe_qty\":1,\"buy_price\":0,\"sell_price\":0}]",
+   "settings": "",
+   "ok": {
+    "items": [
+     {
+      "id": "1",
+      "name": "LCD Oppo",
+      "category": "LCD",
+      "brand": "",
+      "qty": 5,
+      "buy_price": 0,
+      "sell_price": 0,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "2",
+      "name": "Barang",
+      "category": "lainnya",
+      "qty": 2,
+      "min_qty": null,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0
+     },
+     {
+      "id": "3",
+      "name": "C",
+      "min_qty": "4",
+      "safe_qty": 6,
+      "qty": 1,
+      "buy_price": 1.5,
+      "sell_price": 2
+     },
+     {
+      "id": "4",
+      "name": "D",
+      "category": "LCD",
+      "qty": 1,
+      "min_qty": 0,
+      "safe_qty": 1,
+      "buy_price": 0,
+      "sell_price": 0
+     }
+    ],
+    "settings": {
+     "low": 3,
+     "safe": 6
+    },
+    "changed": true
+   }
+  },
+  {
+   "items": "[{\"id\":\"1\",\"name\":\"LCD Oppo\",\"category\":\"Lainnya\",\"brand\":\" Universal \",\"qty\":\"5\",\"buy_price\":-3,\"sell_price\":\"x\"},{\"id\":\"2\",\"name\":\"Barang\",\"category\":\"lainnya\",\"qty\":2.7,\"min_qty\":null,\"safe_qty\":\"abc\"},{\"id\":\"3\",\"name\":\"C\",\"min_qty\":\"4\",\"safe_qty\":2,\"qty\":1,\"buy_price\":1.5,\"sell_price\":2},{\"id\":\"4\",\"name\":\"D\",\"category\":\"LCD\",\"qty\":1,\"min_qty\":0,\"safe_qty\":1,\"buy_price\":0,\"sell_price\":0}]",
+   "settings": "{\"low\":1,\"safe\":9}",
+   "ok": {
+    "items": [
+     {
+      "id": "1",
+      "name": "LCD Oppo",
+      "category": "LCD",
+      "brand": "",
+      "qty": 5,
+      "buy_price": 0,
+      "sell_price": 0,
+      "min_qty": 1,
+      "safe_qty": 9
+     },
+     {
+      "id": "2",
+      "name": "Barang",
+      "category": "lainnya",
+      "qty": 2,
+      "min_qty": null,
+      "safe_qty": 9,
+      "buy_price": 0,
+      "sell_price": 0
+     },
+     {
+      "id": "3",
+      "name": "C",
+      "min_qty": "4",
+      "safe_qty": 9,
+      "qty": 1,
+      "buy_price": 1.5,
+      "sell_price": 2
+     },
+     {
+      "id": "4",
+      "name": "D",
+      "category": "LCD",
+      "qty": 1,
+      "min_qty": 0,
+      "safe_qty": 1,
+      "buy_price": 0,
+      "sell_price": 0
+     }
+    ],
+    "settings": {
+     "low": 1,
+     "safe": 9
+    },
+    "changed": true
+   }
+  },
+  {
+   "items": "[{\"id\":\"1\",\"name\":\"LCD Oppo\",\"category\":\"Lainnya\",\"brand\":\" Universal \",\"qty\":\"5\",\"buy_price\":-3,\"sell_price\":\"x\"},{\"id\":\"2\",\"name\":\"Barang\",\"category\":\"lainnya\",\"qty\":2.7,\"min_qty\":null,\"safe_qty\":\"abc\"},{\"id\":\"3\",\"name\":\"C\",\"min_qty\":\"4\",\"safe_qty\":2,\"qty\":1,\"buy_price\":1.5,\"sell_price\":2},{\"id\":\"4\",\"name\":\"D\",\"category\":\"LCD\",\"qty\":1,\"min_qty\":0,\"safe_qty\":1,\"buy_price\":0,\"sell_price\":0}]",
+   "settings": "{\"low\":\"1\",\"safe\":9}",
+   "ok": {
+    "items": [
+     {
+      "id": "1",
+      "name": "LCD Oppo",
+      "category": "LCD",
+      "brand": "",
+      "qty": 5,
+      "buy_price": 0,
+      "sell_price": 0,
+      "min_qty": 3,
+      "safe_qty": 6
+     },
+     {
+      "id": "2",
+      "name": "Barang",
+      "category": "lainnya",
+      "qty": 2,
+      "min_qty": null,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0
+     },
+     {
+      "id": "3",
+      "name": "C",
+      "min_qty": "4",
+      "safe_qty": 6,
+      "qty": 1,
+      "buy_price": 1.5,
+      "sell_price": 2
+     },
+     {
+      "id": "4",
+      "name": "D",
+      "category": "LCD",
+      "qty": 1,
+      "min_qty": 0,
+      "safe_qty": 1,
+      "buy_price": 0,
+      "sell_price": 0
+     }
+    ],
+    "settings": {
+     "low": 3,
+     "safe": 6
+    },
+    "changed": true
+   }
+  },
+  {
+   "items": "[{\"id\":\"4\",\"name\":\"D\",\"category\":\"LCD\",\"qty\":1,\"min_qty\":0,\"safe_qty\":1,\"buy_price\":0,\"sell_price\":0}]",
+   "settings": "rusak",
+   "ok": {
+    "items": [
+     {
+      "id": "4",
+      "name": "D",
+      "category": "LCD",
+      "qty": 1,
+      "min_qty": 0,
+      "safe_qty": 1,
+      "buy_price": 0,
+      "sell_price": 0
+     }
+    ],
+    "settings": {
+     "low": 3,
+     "safe": 6
+    },
+    "changed": false
+   }
+  },
+  {
+   "items": "[]",
+   "settings": "",
+   "ok": {
+    "items": [],
+    "settings": {
+     "low": 3,
+     "safe": 6
+    },
+    "changed": false
+   }
+  },
+  {
+   "items": "{rusak",
+   "settings": "",
+   "err": true
+  },
+  {
+   "items": "[null]",
+   "settings": "",
+   "err": true
+  },
+  {
+   "items": "{\"a\":1}",
+   "settings": "",
+   "err": true
+  }
+ ],
  "known": [
   {
    "id": "k1",

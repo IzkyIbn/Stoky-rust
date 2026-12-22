@@ -242,3 +242,63 @@ fn health_matches_js() {
         eq(&run(&api::clean_csv(&items, "{}"))["ok"], &c["csv"], &format!("{n} csv"));
     }
 }
+
+fn transact(request: Value) -> Value {
+    run(&api::transact(&request.to_string()))
+}
+
+#[test]
+fn transactions_match_js() {
+    let g = golden();
+    let list = |k: &str| g[k].as_array().unwrap().clone();
+    for c in list("tx_save") {
+        let got = transact(json!({ "action": "save", "items": c["items"], "form": c["form"], "newId": "1000" }));
+        if c["err"] == json!(true) {
+            assert!(got["err"].is_string(), "harus ditolak: {}", c["form"]);
+            continue;
+        }
+        eq(&got["ok"]["items"], &c["ok"]["items"], &format!("simpan {}", c["form"]));
+        eq(&got["ok"]["log"], &c["ok"]["log"], "log simpan");
+    }
+    for c in list("tx_row") {
+        let action = if c["act"] == "del" { json!("delete") } else { c["act"].clone() };
+        let got = transact(json!({ "action": action, "id": c["id"], "items": c["items"], "cart": c["cart"] }))["ok"].clone();
+        eq(&got["items"], &c["ok"]["items"], &format!("baris {} {}", c["act"], c["id"]));
+        eq(&got["log"], &c["ok"]["log"], "log baris");
+        if c["act"] == "del" {
+            eq(&got["cart"], &c["ok"]["cart"], "keranjang setelah hapus");
+        }
+    }
+    for c in list("tx_cart") {
+        let got = transact(json!({ "action": "cart", "op": c["op"], "id": c["id"], "items": c["items"], "cart": c["cart"] }));
+        eq(&got["ok"], &c["ok"], &format!("kasir {} {}", c["op"], c["id"]));
+    }
+    for c in list("tx_scan") {
+        let got = transact(json!({ "action": "scan", "typed": c["typed"], "items": c["items"] }));
+        eq(&got["ok"], &c["ok"], &format!("pindai {}", c["typed"]));
+    }
+    for c in list("tx_checkout") {
+        let got = transact(json!({ "action": "checkout", "mode": c["mode"], "note": c["note"], "items": c["items"], "cart": c["cart"] }))["ok"].clone();
+        for k in ["items", "cart", "log"] {
+            eq(&got[k], &c["ok"][k], &format!("checkout {k}"));
+        }
+    }
+    let mut logs = json!([]);
+    for i in 0..125 {
+        let kind = ["SALE", "RESTOCK", "IMPORT", "BACKUP", "EDIT"][i % 5];
+        logs = transact(json!({ "action": "log", "logs": logs, "ts": "T", "text": format!("Aksi {i}"), "kind": kind }))["ok"].clone();
+    }
+    eq(&logs, &g["tx_logs"]["all"], "riwayat");
+    for c in g["tx_logs"]["filters"].as_array().unwrap() {
+        let got = transact(json!({ "action": "filter-logs", "logs": logs, "kind": c["kind"], "query": c["query"] }));
+        eq(&got["ok"], &c["ok"], "saring riwayat");
+    }
+    for c in list("tx_load") {
+        let got = transact(json!({ "action": "load", "items": c["items"], "settings": c["settings"] }));
+        if c["err"] == json!(true) {
+            assert!(got["err"].is_string(), "harus galat: {}", c["items"]);
+        } else {
+            eq(&got["ok"], &c["ok"], &format!("muat {}", c["settings"]));
+        }
+    }
+}

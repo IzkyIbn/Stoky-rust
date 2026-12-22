@@ -12,6 +12,7 @@ pub mod jsnum;
 pub mod receipt;
 pub mod sku;
 pub mod stock;
+pub mod tx;
 
 #[cfg(feature = "android")]
 pub mod jni_bridge;
