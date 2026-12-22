@@ -5,7 +5,8 @@ use std::path::PathBuf;
 use stoky_core::{api, enhance, receipt, verify};
 
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("parity")
+    // STOKY_PARITY dipakai saat tes dijalankan di Android, tempat folder proyek tidak ada.
+    std::env::var_os("STOKY_PARITY").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("parity"))
 }
 
 fn golden() -> Value {
