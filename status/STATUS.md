@@ -33,7 +33,7 @@ Aturan:
 | 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli. Tampilan modern diminta pemilik (22 Des); konfirmasi setelah dicoba di HP | Pemilik |
 | 5 | Build release + R8 sudah diuji di CI (`android-release-check`, hanya uji buka). Draft rilis: push tag `rilis-<versi>` (mis. `rilis-1.7.0`) membuat draft release; belum pernah dijalankan, tag hanya setelah final | Pemilik |
 
-Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. Temuan rendah yang terbuka: T7-04, T7-05.
+Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. T7-04 dan T7-05 sudah diperbaiki di PR #31; menunggu CI dan merge.
 
 ## Tahap 8: penyambungan UI ke Rust (SELESAI)
 
@@ -50,13 +50,13 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 | 4 | Buat backup dan ekspor CSV | Selesai | `core-rs/src/export.rs` |
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
-| 7 | Audit paritas seluruh inti | Selesai dengan catatan (T7-04 terbuka): transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js` di `uji/tahap-7`; modul lain diuji sebelumnya | `parity/` |
+| 7 | Audit paritas seluruh inti | Selesai; T7-04/T7-05 diperbaiki di PR #31: transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js`; modul lain diuji sebelumnya | `parity/` |
 | 8 | Sambungkan UI asli ke Rust, uji, rilis | Penyambungan selesai; uji HP dan rilis belum | `app/www/js/` |
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
 - Alat: `parity/fuzz.js` + `core-rs/tests/fuzz.rs`. 8 benih, sekitar 70.400 kasus, tanpa beda.
-- Dikecualikan dari uji: T7-04 dan T7-05 (lihat BUG.md). Data barang dipakai dalam bentuk setelah dimuat aplikasi.
+- PR #31 menambahkan regresi untuk U+0085 dan Infinity, serta memasukkan keduanya ke input parity fuzz. Data barang tetap dipakai dalam bentuk setelah dimuat aplikasi.
 - Tahap 7 untuk tiga bagian ini selesai; sudah digabung ke branch kerja.
 
 ## Perubahan di aplikasi uji (JavaScript, commit `b0a0494`)
@@ -100,7 +100,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 
 - Diperbaiki di Rust: T7-01 pemangkasan spasi beda pada U+FEFF/U+0085; T7-02 keranjang menambah qty untuk barang yang sudah tidak ada; T7-03 angka `0x..`/`0b..` pada form.
 - Terbuka (Low): T7-04 `\s` pada regex nama nota AI memperlakukan U+0085 beda dari JavaScript.
-- Dikecualikan dari uji: U+0085, teks "Infinity" di form, SKU bernomor sangat besar (inti membatasi 10^12), checkout keranjang kosong. Transaksi diuji dengan data yang sudah dirapikan saat dimuat.
+- U+0085 dan Infinity kini dicakup oleh regresi dan input parity fuzz di PR #31. Pengecualian tersisa: SKU bernomor sangat besar (inti membatasi 10^12), checkout keranjang kosong. Transaksi diuji dengan data yang sudah dirapikan saat dimuat.
 
 ## Langkah berikutnya
 
