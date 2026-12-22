@@ -259,6 +259,19 @@ public class BugTest {
     }
 
     @Test
+    public void rustSuggestionsMatchJs() throws Exception {
+        start("void 0");
+        js(SORT + "window.__run = () => { items=[{id:'a',sku:'SKU-001',name:'LCD Samsung A15',category:'LCD',qty:0,min_qty:2},{id:'b',sku:'SKU-002',name:'Baterai Samsung A16',category:'Baterai',qty:9}];"
+            + " suggestionRender(); return ['LCD','Battery','Other'].map(n => $('suggestionCards'+n).innerHTML).join('#'); };");
+        assertEquals("true", js("!!StokyRust.suggestions && !!StokyRust.restockEntry"));
+        assertEquals("true", js("!!suggestionRankNative()"));
+        assertEquals("true", js("(function(){ const d='2026-01-02T03:04:05.000Z'; return SUGGESTION_ITEMS.every(i => JSON.stringify(__urut(JSON.parse(StokyRust.restockEntry(JSON.stringify(i), d)).ok)) === JSON.stringify(__urut(JSON.parse(JSON.stringify(suggestionRestockEntry(i, new Date(d))))))); })()"));
+        js("window.__rust = __run(); window.__asli = StokyRust; window.StokyRust = {}");
+        assertEquals("true", js("__run() === __rust"));
+        app.close();
+    }
+
+    @Test
     public void b02CsvWithoutSkuColumn() throws Exception {
         start("void 0");
         js("items=[]; renderAll(); const t=new DataTransfer(); t.items.add(new File(['Nama,Stok\\nLCD Oppo A57,3\\nBaterai BN59,2\\n'],'a.csv',{type:'text/csv'})); $('csvInput').files=t.files; $('csvInput').dispatchEvent(new Event('change',{bubbles:true}))");
