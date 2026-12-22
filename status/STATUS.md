@@ -5,6 +5,12 @@ Branch kerja: `fix/bug-b01-b04` (turunan `migrasi/sinkron-v1.6.20.1`) (`main` be
 Sumber acuan: Stoky v1.6.20.1
 Status keseluruhan: **BELUM LULUS FINAL**
 
+## Tahap 8 bagian 3 (branch `fitur/ekspor-rust`, commit `d731693`, belum digabung)
+
+- Isi CSV stok dan backup JSON di APK disusun inti Rust, dengan JavaScript sebagai cadangan.
+- CI dan emulator Android 34 lulus, termasuk `rustExportMatchesJs` dan `exportFallsBackForBrokenText`.
+- Tombol simpan sampai berkas tertulis belum diuji otomatis.
+
 ## Tahapan inti (UI menunggu inti selesai)
 
 | Tahap | Isi | Status | Berkas |
