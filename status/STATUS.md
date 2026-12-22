@@ -99,7 +99,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
 - Diperbaiki di Rust: T7-01 pemangkasan spasi beda pada U+FEFF/U+0085; T7-02 keranjang menambah qty untuk barang yang sudah tidak ada; T7-03 angka `0x..`/`0b..` pada form.
-- Terbuka (Low): T7-04 `\s` pada regex nama nota AI memperlakukan U+0085 beda dari JavaScript.
+- T7-04 diperbaiki di PR #31; CI/merge menunggu.
 - U+0085 dan Infinity kini dicakup oleh regresi dan input parity fuzz di PR #31. Pengecualian tersisa: SKU bernomor sangat besar (inti membatasi 10^12), checkout keranjang kosong. Transaksi diuji dengan data yang sudah dirapikan saat dimuat.
 
 ## Langkah berikutnya
