@@ -72,7 +72,7 @@ Belum ada yang diuji di HP sungguhan.
 | T7-02 | Low | `add` di kasir menambah jumlah walau barangnya sudah tidak ada. | Diperbaiki |
 | T7-03 | Low | Angka `0x..`, `0b..`, `0o..`, `Infinity` dibaca beda dari `Number()`. | Diperbaiki |
 | T7-04 | Informational | Nota AI: regex `\s` menganggap U+0085 spasi, JavaScript tidak. | Resolved — PR #31 merged; tes paritas 20/20 lulus. |
-| T7-05 | Informational | Simpan barang dengan teks "Infinity": Rust menulis 0, JavaScript menyimpan Infinity (menjadi null). | Diperbaiki di PR #31; CI/merge menunggu. |
+| T7-05 | Informational | Simpan barang dengan teks "Infinity": Rust menulis 0, JavaScript menyimpan Infinity (menjadi null). | Resolved — PR #31 merged; tes paritas 20/20 lulus. |
 
 ## Keamanan
 
