@@ -13,11 +13,9 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## Kemajuan terbaru
 
-- PR #4 (ekspor lewat Rust) dan #6 (B-05..B-07) sudah digabung ke `fix/bug-b01-b04`. `main` belum diubah.
-- Berikutnya: B-08, B-09 (`fix/bug-b08-b09`), lalu lanjut cari bug di restore dan sisa tahap 8 (issue #2).
-- Baca nota AI dilewati dulu (issue #1).
-- Penggabungan impor dan olah nota OCR lewat Rust: branch `fitur/gabung-impor-rust`.
-- Baca CSV impor dan restore backup lewat Rust: branch `fitur/impor-restore-rust`. Gabung hasil impor ke stok masih JavaScript (`import.rs` belum menangani `stock_match_id`).
+- PR #11 (saran sparepart), #12 (M-03, banyak kunci Gemini di `backend-py`), dan #13 (olah hasil nota AI) sudah digabung ke `fix/bug-b01-b04`. CI tiap PR lulus. `main` belum diubah.
+- Issue #2 dan #3 selesai. Issue #1 (token Worker) masih terbuka: perlu akses Cloudflare.
+- Masih JavaScript di APK: verifikasi tipe HP, koreksi merek OCR, penajaman foto, pencarian/filter, dasbor, Kesehatan Data (modulnya sudah ada di Rust, belum disambungkan).
 
 ## Tahapan inti (UI menunggu inti selesai)
 
@@ -31,7 +29,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
 | 7 | Audit paritas seluruh inti | Selesai dengan catatan (T7-04 terbuka): transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js` di `uji/tahap-7`; modul lain diuji sebelumnya | `parity/` |
-| 8 | Sambungkan UI asli ke Rust, uji, rilis | Sebagian: tombol +/-, checkout kasir, simpan dan hapus barang memakai Rust di APK (JavaScript sebagai cadangan; validasi form tetap JavaScript); impor, ekspor, nota belum; belum rilis | `app/www/js/` |
+| 8 | Sambungkan UI asli ke Rust, uji, rilis | Sebagian: transaksi, simpan/hapus barang, impor, restore, ekspor, olah nota OCR/AI, dan saran sparepart memakai Rust di APK (JavaScript sebagai cadangan); sisanya lihat Kemajuan terbaru; belum rilis | `app/www/js/` |
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 

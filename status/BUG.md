@@ -50,7 +50,6 @@ Belum ada yang diuji di HP sungguhan.
 |---|---|
 | M-01 | Lihat U-03: token AI perlu diuji di HP. |
 | M-02 | Urutan daftar barang kembar untuk nama ber-huruf non-Latin bisa berbeda dari JavaScript (hanya urutan tampil). |
-| M-03 | `backend-py` belum mengikuti Worker versi banyak API key. |
 | M-04 | APK uji ditandatangani kunci debug yang berbeda tiap build: backup, copot, baru pasang build baru. |
 | M-05 | Belum ada pengujian di HP sungguhan oleh pengembang; baru emulator. |
 
@@ -58,6 +57,7 @@ Belum ada yang diuji di HP sungguhan.
 
 | Masalah | Keterangan |
 |---|---|
+| M-03: `backend-py` belum mengikuti Worker banyak API key | Selesai di PR #12 |
 | Rust gagal mengenali merek di teks berhuruf seperti "é" | Batas kata regex disamakan dengan JavaScript |
 | Filter 5.000 barang lambat | Hasil pengenalan merek disimpan |
 | Isi SKU massal lambat pada data besar | Nomor terakhir dihitung sekali |
