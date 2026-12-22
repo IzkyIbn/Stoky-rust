@@ -7,7 +7,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 22 Des 2026 18.05 WITA:** branch kerja `fix/bug-b01-b04`. PR #15 sudah digabung. Tidak ada PR terbuka; issue terbuka hanya #1.
+**Posisi per 22 Des 2026, setelah PR #17:** branch kerja `fix/bug-b01-b04`. Tidak ada PR terbuka; issue terbuka hanya #1. Penyambungan Tahap 8 selesai.
 
 Sebelum mulai:
 1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
@@ -23,25 +23,21 @@ Aturan:
 - Jika mengubah berkas di `app/www/js` yang ada salinannya di `parity/legacy-js`, salin juga ke sana (CI memeriksanya).
 - Jangan tulis token atau kunci di repo, issue, atau PR.
 
-Tugas yang **belum diambil** (masih JavaScript di APK):
-- Ringkasan Kesehatan Data, gabung satu kelompok, CSV bersih (`core-rs/src/health.rs`)
-- Pencarian/filter dan dasbor (`core-rs/src/catalog.rs`)
-- Verifikasi tipe HP dan koreksi merek OCR (`core-rs/src/verify.rs`)
-- Penajaman foto (`core-rs/src/enhance.rs`)
+## Yang masih menghalangi FINAL
 
-Menunggu pemilik repo: issue #1 (samakan `APP_TOKEN` di Cloudflare) dan uji APK di HP.
+| No | Hal | Siapa |
+|---|---|---|
+| 1 | Uji APK di HP sungguhan (data asli lewat Backup/Restore, OCR, kasir, geser tab) | Pemilik |
+| 2 | Issue #1: samakan `APP_TOKEN` di Cloudflare dengan secret `AI_APP_TOKEN` | Pemilik |
+| 3 | Isi secret kunci rilis di repo ini: `STOKY_KEYSTORE_BASE64`, `STOKY_KEYSTORE_PASSWORD`, `STOKY_KEY_ALIAS`, `STOKY_KEY_PASSWORD`. Harus kunci yang SAMA dengan Stoky lama agar bisa memperbarui tanpa hapus data | Pemilik |
+| 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli | Pemilik |
+| 5 | Workflow rilis di akar repo dan uji build release (minify R8 aktif, belum pernah diuji dengan jembatan Rust) | Pekerja |
 
-## Sedang dikerjakan: Tahap 8 (sambungkan UI asli ke Rust)
+Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. Temuan rendah yang terbuka: T7-04, T7-05.
 
-| Bagian | Keadaan |
-|---|---|
-| Transaksi, simpan/hapus barang, kasir | Memakai Rust di APK |
-| Impor CSV, restore, ekspor, olah nota OCR/AI, saran sparepart | Memakai Rust di APK |
-| Perbaikan Kesehatan Data (gabung semua, rapikan SKU, SKU kembar) | Memakai Rust di APK (PR #15, issue #14 ditutup; CI lulus) |
-| Ringkasan Kesehatan Data, gabung satu kelompok, CSV bersih | Masih JavaScript |
-| Pencarian/filter, dasbor, verifikasi tipe HP, koreksi merek OCR, penajaman foto | Masih JavaScript |
+## Tahap 8: penyambungan UI ke Rust (SELESAI)
 
-JavaScript tetap menjadi cadangan di semua bagian. Satu-satunya issue lama yang terbuka: #1 (token Worker, perlu akses Cloudflare).
+Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan Data (#14, #16), filter (sampai 3.000 barang), pilihan merek, rencana top-up dasbor, verifikasi tipe HP, dan koreksi merek OCR memakai Rust, dengan JavaScript sebagai cadangan. Grafik kategori dasbor masih dihitung JavaScript.
 
 ## Tahapan inti (UI menunggu inti selesai)
 
@@ -55,7 +51,7 @@ JavaScript tetap menjadi cadangan di semua bagian. Satu-satunya issue lama yang 
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
 | 7 | Audit paritas seluruh inti | Selesai dengan catatan (T7-04 terbuka): transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js` di `uji/tahap-7`; modul lain diuji sebelumnya | `parity/` |
-| 8 | Sambungkan UI asli ke Rust, uji, rilis | Sebagian: transaksi, simpan/hapus barang, impor, restore, ekspor, olah nota OCR/AI, dan saran sparepart memakai Rust di APK (JavaScript sebagai cadangan); sisanya lihat Kemajuan terbaru; belum rilis | `app/www/js/` |
+| 8 | Sambungkan UI asli ke Rust, uji, rilis | Penyambungan selesai; uji HP dan rilis belum | `app/www/js/` |
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
@@ -99,6 +95,4 @@ JavaScript tetap menjadi cadangan di semua bagian. Satu-satunya issue lama yang 
 
 ## Langkah berikutnya
 
-1. Uji APK di HP: OCR dengan nota asli, baca nota AI, geser tab.
-2. Selesaikan sisa tahap 8.
-3. Masuk `main` dan rilis hanya setelah lulus final.
+Lihat "Yang masih menghalangi FINAL". `main` dan rilis hanya setelah lulus final.
