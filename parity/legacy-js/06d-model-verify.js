@@ -84,7 +84,10 @@ const extractModelUnits = name => scanNameParts(name).units.filter(u => !u.skip)
 const brandLabel = w => BRAND_CANON[w] || (w ? w.charAt(0) + w.slice(1).toLowerCase() : '');
 // Satu nama memuat beberapa merek dan tidak setiap tipe diberi penanda mereknya, jadi konteks merek per-tipe menyesatkan.
 // Yang dikirim ke AI: tipe + SEMUA merek yang tampil di nama itu (digabung bila tipe yang sama muncul di beberapa nama).
+const nativeVerify = request => (typeof rustTx === 'function' ? rustTx(request) : null);
 const buildVerifyUnits = (names, maxUnits) => {
+  const native = nativeVerify({ action: 'verify-units', names: (Array.isArray(names) ? names : []).map(n => String(n || '')), max: maxUnits || 0 });
+  if (native) return { list: native, byKey: new Map(native.map(e => [e.key, e])) };
   const byKey = new Map(), list = [], cap = maxUnits || 300;
   (Array.isArray(names) ? names : []).forEach(nm => {
     const sc = scanNameParts(nm), labels = sc.brands.map(brandLabel);
@@ -111,6 +114,8 @@ const acceptableFix = (orig, fix) => {
 // Terapkan hasil verifikasi. verdictByKey: { [kunci]: { verdict: 'ok'|'no'|'unsure', fix } }. Mengembalikan { items, stats }.
 // Setiap item mendapat model_check { checked, ok, fixed:[{from,to}], unknown:[{text,fix}], unsure } dan, bila ada masalah, flag kuning.
 const applyModelVerdicts = (items, verdictByKey) => {
+  const native = nativeVerify({ action: 'verify-apply', items: Array.isArray(items) ? items : [], verdicts: verdictByKey || {} });
+  if (native) return native;
   const stats = { checked: 0, ok: 0, fixed: 0, unknown: 0, unsure: 0, noAnswer: 0, brandFixed: 0 };
   const out = (Array.isArray(items) ? items : []).map(it => {
     const b0 = fixBrandTypos(it.name), scan = scanNameParts(b0.name), parts = scan.parts.slice();
@@ -153,6 +158,8 @@ const describeVerifyStats = (s, grounded) => {
 const OCR_BRANDS = ['OPPO', 'VIVO', 'REALME', 'XIAOMI', 'REDMI', 'POCO', 'SAMSUNG', 'INFINIX', 'TECNO', 'ITEL', 'HUAWEI', 'HONOR', 'NOKIA', 'ASUS', 'LENOVO', 'IPHONE'];
 const ocrSkeleton = w => w.toUpperCase().replace(/RN/g, 'M').replace(/[0Q]/g, 'O').replace(/[1L|!]/g, 'I').replace(/5/g, 'S').replace(/6/g, 'G').replace(/8/g, 'B');
 const fixOcrBrands = name => {
+  const native = nativeVerify({ action: 'ocr-brands', name: String(name || '') });
+  if (native) return native;
   const fixes = [];
   const text = String(name || '').replace(/[^\s\/+()]+/g, word => {
     const up = word.toUpperCase();

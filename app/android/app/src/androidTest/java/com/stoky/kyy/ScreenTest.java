@@ -42,6 +42,31 @@ public class ScreenTest {
     }
 
     @Test
+    public void rustRemainingModulesMatchJs() throws Exception {
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
+            Thread.sleep(8000);
+            String code = "(function(){"
+                + "var d=[{id:'a',name:'LCD Oppo A57',category:'LCD',sku:'SKU-005',brand:'Oppo',qty:2,buy_price:100,sell_price:300,min_qty:1,safe_qty:3},"
+                + "{id:'b',name:'lcd oppo a57',category:'LCD',sku:'SKU-005',brand:'Oppo',qty:0,buy_price:200,sell_price:300,min_qty:2,safe_qty:4},"
+                + "{id:'c',name:'Baterai Vivo Y17',category:'Baterai',sku:'',brand:'',qty:9,buy_price:50,sell_price:90,min_qty:1,safe_qty:3}];"
+                + "function canon(v){if(Array.isArray(v))return v.map(canon);if(v&&typeof v==='object'){var o={};Object.keys(v).sort().forEach(function(k){o[k]=canon(v[k]);});return o;}return v;}"
+                + "var saved=items;items=d;"
+                + "function filter(q,c,b,s){$('qInput').value=q;$('fCat').value=c;$('fBrand').value=b;$('fStatus').value=s;return getFiltered().map(function(x){return x.id;});}"
+                + "var cases={health:function(){return skuHealthSummary(d);},merge:function(){return mergeStockRows(d.slice(0,2));},csv:function(){return buildCleanStockCsv(d);},"
+                + "filter:function(){return [filter('oppo','ALL','ALL','ALL'),filter('','LCD','Oppo','CRITICAL'),filter('y17','ALL','ALL','OK')];},brands:function(){return brandOptions();},"
+                + "dash:function(){renderAnalytics();return [$('smartRestockPcs').textContent,$('smartRestockCost').textContent,$('lowList').innerHTML,$('smartNarrative').textContent];},"
+                + "ocr:function(){return fixOcrBrands('LCD 0PPO A57 / V1V0 Y17');},units:function(){return buildVerifyUnits(['LCD OPPO A57/VIVO Y17'],10).list;},"
+                + "verdict:function(){return applyModelVerdicts([{name:'LCD OPPQ A57/VIVO Y17',flag:''}],{'A57':{verdict:'ok'},'Y17':{verdict:'no',fix:'Y71'}});}};"
+                + "var real=window.StokyRust,calls=0,bad=[];"
+                + "Object.keys(cases).forEach(function(k){"
+                + "window.StokyRust={transact:function(r){var out=real.transact(r);if(JSON.parse(out).ok)calls++;return out;}};var before=calls;var a=JSON.stringify(canon(cases[k]()));"
+                + "if(calls===before)bad.push(k+':rust tidak dipakai');window.StokyRust=null;var b=JSON.stringify(canon(cases[k]()));if(a!==b)bad.push(k+':beda');});"
+                + "window.StokyRust=real;items=saved;renderAll();return bad.join(',')||'ok';})()";
+            assertEquals("\"ok\"", js(app, code));
+        }
+    }
+
+    @Test
     public void originalUiUsesRustAndLooksRight() throws Exception {
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
             Thread.sleep(8000);

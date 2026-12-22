@@ -43,6 +43,10 @@
         // Merek dibandingkan tanpa peduli huruf besar/kecil: barang bermerek "Itel" tetap muncul saat
         // filter "itel" dipilih, jadi chip merek tidak pernah tampak kosong.
         const brKey = brandKey(br);
+        // Daftar sangat besar tetap disaring JavaScript: mengirim semuanya tiap ketikan terlalu berat.
+        const native = typeof rustTx === 'function' && items.length <= 3000
+          ? rustTx({ action: 'filter', items, query: $('qInput').value, category: cat, brand: br, status: st, low: stockSettings.low, safe: stockSettings.safe }) : null;
+        if (native) return native.map(i => items[i]);
         return items.filter(it => (cat === 'ALL' || it.category === cat) && (br === 'ALL' || getItemBrands(it).some(b => brandKey(b) === brKey)) && (st === 'ALL' || (st === 'CRITICAL' ? statusOf(it) !== 'OK' : statusOf(it) === st)) &&
           (!q || it.name.toLowerCase().includes(q) || (it.sku || '').toLowerCase().includes(q) || (it.brand || '').toLowerCase().includes(q) || (it.part_brand || '').toLowerCase().includes(q) || (it.notes || '').toLowerCase().includes(q) || getItemBrands(it).some(b => b.toLowerCase().includes(q)) || getPartBrands(it).some(b => b.toLowerCase().includes(q))));
       };
@@ -60,6 +64,8 @@
       // Daftar merek untuk filter: daftar resmi ditambah merek yang benar-benar tersimpan di data pengguna,
       // supaya merek apa pun yang sudah ada tidak pernah hilang dari pilihan filter.
       const brandOptions = () => {
+        const native = typeof rustTx === 'function' ? rustTx({ action: 'brand-options', items }) : null;
+        if (native) return native;
         const seen = new Map(BRANDS.map(b => [brandKey(b), b]));
         items.forEach(it => getItemBrands(it).forEach(b => { const k = brandKey(b); if (b && !seen.has(k)) seen.set(k, b); }));
         return [...seen.values()];
@@ -199,7 +205,8 @@
         }).join('');
 
         const critical = items.filter(it => statusOf(it) !== 'OK');
-        const plan = critical.map(it => {
+        const native = typeof rustTx === 'function' ? rustTx({ action: 'dashboard', items, low: stockSettings.low, safe: stockSettings.safe }) : null;
+        const plan = native ? native.plan.map(p => ({ it: items[p.index], target: p.target, need: p.need, spend: p.spend, out: p.out })) : critical.map(it => {
           const target = thresholdSafe(it);
           const need = Math.max(0, target - Number(it.qty || 0));
           return { it, target, need, spend: need * Number(it.buy_price || 0), out: Number(it.qty || 0) <= 0 };
