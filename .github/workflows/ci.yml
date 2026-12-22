@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir shots
-          find app/android/app/build/outputs -name '[1-9]-*.png' -exec cp {} shots/ \;
+          find app/android/app/build/outputs \( -name '[1-9]-*.png' -o -name 'hasil-*.txt' \) -exec cp {} shots/ \;
           ls shots/*.png || exit 0
           cd shots && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "potret ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-screenshots
