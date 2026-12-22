@@ -281,10 +281,19 @@ jobs:
       - uses: google-github-actions/auth@v2
         with: { credentials_json: "${{ secrets.FIREBASE_SA }}" }
       - uses: google-github-actions/setup-gcloud@v2
+      - name: Siapkan bucket hasil Test Lab dengan akses terbatas
+        run: |
+          project_id="$(echo "$FIREBASE_SA" | python3 -c 'import json,sys;print(json.load(sys.stdin)["project_id"])')"
+          bucket="stoky-testlab-results-$project_id"
+          if ! gcloud storage buckets describe "gs://$bucket" --project="$project_id" >/dev/null 2>&1; then
+            gcloud storage buckets create "gs://$bucket" --project="$project_id" --location=ASIA --uniform-bucket-level-access
+          fi
+          echo "TEST_LAB_RESULTS_BUCKET=gs://$bucket" >> "$GITHUB_ENV"
       - name: Jalankan di Pixel fisik
         working-directory: app/android/app/build/outputs/apk
         run: |
           gcloud firebase test android run --type instrumentation \
             --app debug/app-debug.apk --test androidTest/debug/app-debug-androidTest.apk \
             --device model=oriole,version=33 --timeout 15m \
+            --results-bucket "$TEST_LAB_RESULTS_BUCKET" \
             --project "$(echo "$FIREBASE_SA" | python3 -c 'import json,sys;print(json.load(sys.stdin)["project_id"])')"
