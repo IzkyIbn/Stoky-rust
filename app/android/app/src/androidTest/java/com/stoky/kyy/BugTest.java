@@ -190,6 +190,17 @@ public class BugTest {
     }
 
     @Test
+    public void b08OverwriteKeepsMissingColumns() throws Exception {
+        start("void 0");
+        js(STOCK + "; items[0].brand=items[0].phone_brand='Oppo'; items[0].buy_price=100; items[0].sell_price=200; renderAll();"
+            + " const t=new DataTransfer(); t.items.add(new File(['Nama,Stok,Merek HP\\nLCD A,7,Realme\\n'],'a.csv',{type:'text/csv'})); $('csvInput').files=t.files; $('csvInput').dispatchEvent(new Event('change',{bubbles:true}))");
+        waitFor("prevItems.length === 1", 15);
+        js("$('conflictMode').value='OVERWRITE'; $('commitImportBtn').click()");
+        assertEquals("\"7,100,200,Realme,Realme,LCD\"", js("(i => [i.qty,i.buy_price,i.sell_price,i.brand,i.phone_brand,i.category].join())(items[0])"));
+        app.close();
+    }
+
+    @Test
     public void b02CsvWithoutSkuColumn() throws Exception {
         start("void 0");
         js("items=[]; renderAll(); const t=new DataTransfer(); t.items.add(new File(['Nama,Stok\\nLCD Oppo A57,3\\nBaterai BN59,2\\n'],'a.csv',{type:'text/csv'})); $('csvInput').files=t.files; $('csvInput').dispatchEvent(new Event('change',{bubbles:true}))");

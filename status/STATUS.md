@@ -11,9 +11,10 @@ Status keseluruhan: **BELUM LULUS FINAL**
 - CI dan emulator Android 34 lulus, termasuk `rustExportMatchesJs` dan `exportFallsBackForBrokenText`.
 - Tombol simpan sampai berkas tertulis belum diuji otomatis.
 
-## Sedang dikerjakan (branch `fix/bug-b05-b07`, di atas `fitur/ekspor-rust` / PR #4)
+## Kemajuan terbaru
 
-- Perbaikan B-05..B-07 dan tes emulator tombol simpan. Status akhir lihat CI branch ini.
+- PR #4 (ekspor lewat Rust) dan #6 (B-05..B-07) sudah digabung ke `fix/bug-b01-b04`. `main` belum diubah.
+- Berikutnya: B-08, B-09 (`fix/bug-b08-b09`), lalu lanjut cari bug di restore dan sisa tahap 8 (issue #2).
 - Baca nota AI dilewati dulu (issue #1).
 
 ## Tahapan inti (UI menunggu inti selesai)
