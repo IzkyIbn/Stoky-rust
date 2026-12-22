@@ -221,7 +221,7 @@
         r.onerror = () => { toast('File backup tidak dapat dibaca.'); reset(); };
         r.onload = () => {
           let parsed;
-          try { parsed = parseBackupText(String(r.result), stockSettings); }
+          try { const text = String(r.result); parsed = rustCall('parseBackup', text, stockSettings.low, stockSettings.safe) || parseBackupText(text, stockSettings); }
           catch (err) { toast(err.message || 'JSON tidak valid'); reset(); return; }
           reset();
           const extra = (parsed.skipped ? ` ${parsed.skipped} baris tanpa nama dilewati.` : '') + (parsed.newerSchema ? ' File dibuat oleh versi aplikasi yang lebih baru.' : '');

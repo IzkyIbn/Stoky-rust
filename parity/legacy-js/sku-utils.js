@@ -51,6 +51,12 @@
         if (typeof window === 'undefined' || !window.StokyRust || !window.StokyRust.transact) return null;
         try { return JSON.parse(window.StokyRust.transact(JSON.stringify(request))).ok || null; } catch (_) { return null; }
       };
+      // Panggilan baca berkas ke inti Rust. null (termasuk saat Rust menolak) berarti pakai JavaScript,
+      // yang juga menyusun pesan kesalahan untuk pengguna.
+      const rustCall = (method, ...args) => {
+        if (typeof window === 'undefined' || !window.StokyRust || !window.StokyRust[method]) return null;
+        try { return JSON.parse(window.StokyRust[method](...args)).ok || null; } catch (_) { return null; }
+      };
       // Di APK nomor dihitung inti Rust (paritasnya diuji); di browser/tes memakai JavaScript.
       const nextSkuFrom = list => {
         if (typeof window !== 'undefined' && window.StokyRust) {
