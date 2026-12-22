@@ -54,7 +54,7 @@ pub fn save_item(mut items: Vec<Value>, form: &Value, new_id: &str) -> Result<Va
     let amount = |k: &str| {
         let value = number(&json!(s(form, k)));
         // Math.max(0, NaN) tetap NaN; JSON.stringify kemudian menghasilkan null.
-        json_num(if value.is_nan() { value } else { value.max(0.0) })
+        json_num(if value.is_nan() { 0.0 } else { value.max(0.0) })
     };
     let record = json!({
         "id": if id.is_empty() { new_id.to_string() } else { id.clone() },
