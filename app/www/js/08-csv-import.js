@@ -29,12 +29,14 @@
             prevItems = []; renderPreview(); toast(err.message || 'CSV tidak valid'); e.target.value = ''; return;
           }
           first = records[0].map(x => x.toLowerCase().replace(/[^a-z0-9]/g, ''));
-          const knownHeaders = ['sku','kode','kodebarang','nama','name','namabarang','kategori','category','merekhp','brandhp','merekpart','brandpart','merek','brand','merk','stok','stock','qty','jumlah','modal','hargabeli','buyprice','jual','hargajual','sellprice','menipis','batasmenipis','ambangmenipis','aman','batasaman','ambangaman','minqty','safeqty'];
+          const knownHeaders = ['nosku','kodesku','kodeproduk','sku','kode','kodebarang','nama','name','namabarang','kategori','category','merekhp','brandhp','merekpart','brandpart','merek','brand','merk','stok','stock','qty','jumlah','modal','hargabeli','buyprice','jual','hargajual','sellprice','menipis','batasmenipis','ambangmenipis','aman','batasaman','ambangaman','minqty','safeqty'];
           const hasHeader = first.some(x => knownHeaders.includes(x));
           const dataRows = hasHeader ? records.slice(1) : records;
-          const headerIndex = (aliases, fallback) => { const i = first.findIndex(x => aliases.includes(x)); return i >= 0 ? i : fallback; };
+          // Kolom yang judulnya sudah dikenali tidak boleh dipakai ulang sebagai tebakan posisi (B-02).
+          const claimed = [...knownHeaders, 'nosku', 'kodesku', 'kodeproduk', 'jenis', 'namaproduk', 'model', 'namalcd', 'merekponsel', 'brandponsel', 'merekitem', 'branditem', 'minstock', 'safestock'];
+          const headerIndex = (aliases, fallback) => { const i = first.findIndex(x => aliases.includes(x)); if (i >= 0) return i; return claimed.includes(first[fallback]) ? -1 : fallback; };
           const ix = hasHeader ? {
-            sku: headerIndex(['sku','kode','kodebarang'], 0), name: headerIndex(['nama','name','namabarang','namaproduk','model','namalcd'], 1),
+            sku: headerIndex(['sku','kode','kodebarang','nosku','kodesku','kodeproduk'], -1), name: headerIndex(['nama','name','namabarang','namaproduk','model','namalcd'], claimed.includes(first[1]) ? 0 : 1),
             category: headerIndex(['kategori','category','jenis'], 2), brand: headerIndex(['merekhp','brandhp','merekponsel','brandponsel','merek','brand','merk'], 3), part_brand: headerIndex(['merekpart','brandpart','merekitem','branditem'], -1),
             qty: headerIndex(['stok','stock','qty','jumlah'], 4), low: headerIndex(['menipis','batasmenipis','ambangmenipis','minqty','minstock'], -1), safe: headerIndex(['aman','batasaman','ambangaman','safeqty','safestock'], -1), buy: headerIndex(['modal','hargabeli','buyprice'], 5), sell: headerIndex(['jual','hargajual','sellprice'], 6)
           } : { sku:0, name:1, category:2, brand:3, part_brand:-1, qty:4, low:-1, safe:-1, buy:5, sell:6 };

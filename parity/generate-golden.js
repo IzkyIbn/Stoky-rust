@@ -73,7 +73,8 @@ const csvFiles = [
   'SKU,Nama,Kategori,Merek HP,Merek Part,Stok,Menipis ≤,Aman ≥,Modal,Jual\r\nSKU-001,LCD Oppo A57,,,,3,2,5,Rp 135.000,220000\r\n,Baterai Redmi Note 10 ORI Super,,Xiaomi/POCO,,-4,,,75000,\r\n',
   'nama;stok;modal\nTempered Glass Moto G5;10;7500\n;3;1\nKode Saja;abc;1-2',
   'A1,Fleksibel Vivo Y17,x,,2,1000,2000\nA2,Case Itel\n',
-  'Kode\tNama Barang\tJumlah\tMinQty\nZ\tPapan Cas Infinix\t4\t9', 'a,"b', ''
+  'Kode\tNama Barang\tJumlah\tMinQty\nZ\tPapan Cas Infinix\t4\t9', 'a,"b', '',
+  'Nama,Stok,Modal,Jual\nLCD Oppo A57,3,100,200', 'Nama,SKU,Stok\nBaterai,B-1,2', 'Nama Produk,No SKU,Stok\nFlex,N-9,4', 'Stok,Jual,Kategori\n1,2,LCD'
 ];
 g.csv_import = csvFiles.map(text => ({ text, ...attempt(() => { ctx.prevItems = []; let msg = ''; vm.runInContext('parseCsvRows', ctx); const raw = text.replace(/^\uFEFF/, ''); const rec = X.parseCsvRows(raw, X.detectCsvDelimiter(raw)); if (!rec.length) throw new Error('CSV kosong.'); ctx.$('csvInput').onchange({ target: { files: [text || ' '] } }); return ctx.prevItems; }) }));
 const stok = [{ id: 'a', sku: 'SKU-001', name: 'LCD Oppo A57', category: 'LCD', brand: 'Oppo', qty: 2, min_qty: 3, safe_qty: 6, buy_price: 100, sell_price: 200 }, { id: 'b', sku: 'SKU-007', name: 'Dobel', qty: 1 }, { id: 'c', sku: 'SKU-008', name: 'dobel', qty: 1 }];
@@ -223,9 +224,10 @@ g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
   run(slice('04-cart.js', 'const addToCart', '/* Search'));
   run(slice('04-cart.js', 'const scanCart', "addToCart(f.id);") + 'picked = f.id; };');
   run(slice('05-export-settings.js', "$('crudForm').onsubmit", "$('clearAllBtn')") + slice('05-export-settings.js', "$('tbody').onclick", "$('shortcutBtn')")
-    + slice('05-export-settings.js', "$('cartList').onclick", "$('clearCartBtn')") + slice('05-export-settings.js', "$('checkoutBtn').onclick", "$('logFilter')"));
+    + slice('05-export-settings.js', "$('cartList').onclick", "$('clearCartBtn')") + slice('05-export-settings.js', 'const doCheckout', "$('logFilter')"));
   run(slice('03-inventory.js', 'const getFilteredLogs', 'const renderLogs'));
-  const initSrc = L('09-init.js'), a = initSrc.indexOf('const raw'), b = initSrc.indexOf('} catch (_) { items = SEED.map');
+  const initSrc = L('09-init.js'), a = initSrc.indexOf('const raw', initSrc.indexOf('const isStockRow')), b = initSrc.indexOf('} catch (_) { rescueStored');
+  run('const isStockRow = x => !!x && typeof x === "object" && !Array.isArray(x); const rescueStored = () => { throw new Error("rusak"); };');
   run(`this.load = () => { try { ${initSrc.slice(a, b)} return { items, settings: stockSettings, changed: migratedCategory || migratedThresholds || migratedNumbers }; } catch (_) { return null; } };`);
 
   const base = [{ id: 'a', sku: 'SKU-001', name: 'LCD A', category: 'LCD', qty: 2, min_qty: 3, safe_qty: 6 }, { id: 'b', sku: 'SKU-007', name: 'Baterai B', qty: 0, extra: 'x' },
@@ -234,7 +236,7 @@ g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
   const state = () => ({ items: J(t.items), cart: J(t.cart), log: t.logs.length ? { text: t.logs[0].text, kind: t.logs[0].kind } : null });
   const form = { id: '', sku: '', name: ' Baru ', category: 'LCD', phone_brand: ' Oppo ', part_brand: '', qty: '4', min_qty: '2', safe_qty: '5', buy_price: '1000', sell_price: '-5', notes: ' n ' };
   g.tx_save = [{}, { sku: 'sku-001' }, { sku: 'AI-003' }, { sku: 'KODE' }, { id: 'a', sku: 'SKU-001', name: 'Ganti' }, { id: 'a', sku: 'sku-007' }, { id: 'c', sku: 'DUP' }, { id: 'b', sku: '' },
-    { min_qty: '', safe_qty: '1' }, { min_qty: '5', safe_qty: '5' }, { min_qty: '1.5' }, { qty: 'abc', buy_price: '2.5', safe_qty: ' 9 ' }, { id: 'hilang' }].map(patch => {
+    { min_qty: '', safe_qty: '1' }, { min_qty: '5', safe_qty: '5' }, { min_qty: '1.5' }, { qty: 'abc', buy_price: '2.5', safe_qty: ' 9 ' }, { id: 'hilang' }, { name: '   ' }, { id: 'a', name: '' }].map(patch => {
     reset(); const f = { ...form, ...patch };
     for (const [k, id] of Object.entries({ id: 'cId', sku: 'cSku', name: 'cName', category: 'cCat', phone_brand: 'cPhoneBrand', part_brand: 'cBrand', qty: 'cQty', min_qty: 'cMinQty', safe_qty: 'cSafeQty', buy_price: 'cBuy', sell_price: 'cSell', notes: 'cNotes' })) t.$(id).value = f[k];
     t.$('crudForm').onsubmit({ preventDefault() {} });

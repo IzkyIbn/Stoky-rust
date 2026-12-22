@@ -112,6 +112,7 @@
         // nextSkuFrom sudah mengembalikan nomor bebas (mis. "SKU-014"), jadi tidak boleh dibungkus formatSku lagi:
         // dulu hasilnya selalu "SKU-001" sehingga nomor yang disarankan justru nomor terpakai (buntu).
         // Barang lama yang kodenya sudah kembar tetap bisa diedit selama kodenya sendiri tidak diubah.
+        if (!$('cName').value.trim()) { toast('Nama barang tidak boleh kosong.'); $('cName').focus(); return; }
         const others = items.filter(x => x.id !== id);
         const typedSku = $('cSku').value.trim();
         const currentSku = id ? String((items.find(x => x.id === id) || {}).sku || '').trim() : '';
@@ -137,7 +138,13 @@
       $('cartPick').onchange = (e) => { if (e.target.value) { addToCart(e.target.value); e.target.value = ''; } };
       $('cartList').onclick = (e) => { const b = e.target.closest('button[data-ca]'); if (!b) return; const i = cart.findIndex(c => c.id === b.dataset.id); if (i === -1) return; if (b.dataset.ca === 'inc') cart[i].qty++; else if (b.dataset.ca === 'dec') { cart[i].qty--; if (cart[i].qty <= 0) cart.splice(i, 1); } else cart.splice(i, 1); renderCart(); };
       $('clearCartBtn').onclick = () => { cart = []; renderCart(); };
-      $('checkoutBtn').onclick = () => { const note = $('cartNote').value.trim(); let pcs = 0; cart.forEach(c => { const it = items.find(x => x.id === c.id); if (!it) return; it.qty = cartMode === 'OUT' ? Math.max(0, it.qty - c.qty) : it.qty + c.qty; pcs += c.qty; }); cart = []; $('cartNote').value = ''; renderAll(); addLog(`${cartMode === 'OUT' ? 'Jual' : 'Restock'} ${pcs} pcs${note ? ' (' + note + ')' : ''}`, cartMode === 'OUT' ? 'SALE' : 'RESTOCK'); toast('Transaksi selesai'); };
+      const doCheckout = () => { const note = $('cartNote').value.trim(); let pcs = 0; cart.forEach(c => { const it = items.find(x => x.id === c.id); if (!it) return; it.qty = cartMode === 'OUT' ? Math.max(0, it.qty - c.qty) : it.qty + c.qty; pcs += c.qty; }); cart = []; $('cartNote').value = ''; renderAll(); addLog(`${cartMode === 'OUT' ? 'Jual' : 'Restock'} ${pcs} pcs${note ? ' (' + note + ')' : ''}`, cartMode === 'OUT' ? 'SALE' : 'RESTOCK'); toast('Transaksi selesai'); };
+      // B-04: jual melebihi stok harus dikonfirmasi dulu.
+      $('checkoutBtn').onclick = () => {
+        const short = cartMode === 'OUT' ? cart.map(c => ({ c, it: items.find(x => x.id === c.id) })).filter(x => x.it && x.c.qty > x.it.qty) : [];
+        if (!short.length) return doCheckout();
+        openConfirm('Stok Tidak Cukup', `${short.map(x => `${x.it.name}: dijual ${x.c.qty}, stok ${x.it.qty}`).join('; ')}. Lanjutkan? Stok akan menjadi 0.`, doCheckout);
+      };
       $('logFilter').onchange = $('logSearch').oninput = renderLogs;
       $('exportLogsBtn').onclick = () => {
         const rows = getFilteredLogs(); if (!rows.length) return toast('Log kosong');

@@ -9980,7 +9980,7 @@
    "text": "nama;stok;modal\nTempered Glass Moto G5;10;7500\n;3;1\nKode Saja;abc;1-2",
    "ok": [
     {
-     "sku": "Tempered Glass Moto G5",
+     "sku": "",
      "name": "Tempered Glass Moto G5",
      "category": "Aksesoris",
      "brand": "Motorola",
@@ -9993,7 +9993,7 @@
      "sell_price": 0
     },
     {
-     "sku": "Kode Saja",
+     "sku": "",
      "name": "Kode Saja",
      "category": "Lainnya",
      "brand": "",
@@ -10045,8 +10045,8 @@
      "sku": "Z",
      "name": "Papan Cas Infinix",
      "category": "Papan Cas",
-     "brand": "9 / Infinix",
-     "phone_brand": "9 / Infinix",
+     "brand": "Infinix",
+     "phone_brand": "Infinix",
      "part_brand": "",
      "qty": 4,
      "min_qty": 9,
@@ -10077,6 +10077,64 @@
   {
    "text": "",
    "err": "CSV kosong."
+  },
+  {
+   "text": "Nama,Stok,Modal,Jual\nLCD Oppo A57,3,100,200",
+   "ok": [
+    {
+     "sku": "",
+     "name": "LCD Oppo A57",
+     "category": "LCD",
+     "brand": "Oppo",
+     "phone_brand": "Oppo",
+     "part_brand": "",
+     "qty": 3,
+     "min_qty": 3,
+     "safe_qty": 6,
+     "buy_price": 100,
+     "sell_price": 200
+    }
+   ]
+  },
+  {
+   "text": "Nama,SKU,Stok\nBaterai,B-1,2",
+   "ok": [
+    {
+     "sku": "B-1",
+     "name": "Baterai",
+     "category": "Baterai",
+     "brand": "",
+     "phone_brand": "",
+     "part_brand": "",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6,
+     "buy_price": 0,
+     "sell_price": 0
+    }
+   ]
+  },
+  {
+   "text": "Nama Produk,No SKU,Stok\nFlex,N-9,4",
+   "ok": [
+    {
+     "sku": "N-9",
+     "name": "Flex",
+     "category": "Fleksibel",
+     "brand": "",
+     "phone_brand": "",
+     "part_brand": "",
+     "qty": 4,
+     "min_qty": 3,
+     "safe_qty": 6,
+     "buy_price": 0,
+     "sell_price": 0
+    }
+   ]
+  },
+  {
+   "text": "Stok,Jual,Kategori\n1,2,LCD",
+   "ok": []
   }
  ],
  "merge": [
@@ -25439,6 +25497,100 @@
      "kind": "EDIT"
     }
    }
+  },
+  {
+   "form": {
+    "id": "",
+    "sku": "",
+    "name": "   ",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "err": true
+  },
+  {
+   "form": {
+    "id": "a",
+    "sku": "",
+    "name": "",
+    "category": "LCD",
+    "phone_brand": " Oppo ",
+    "part_brand": "",
+    "qty": "4",
+    "min_qty": "2",
+    "safe_qty": "5",
+    "buy_price": "1000",
+    "sell_price": "-5",
+    "notes": " n "
+   },
+   "items": [
+    {
+     "id": "a",
+     "sku": "SKU-001",
+     "name": "LCD A",
+     "category": "LCD",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6
+    },
+    {
+     "id": "b",
+     "sku": "SKU-007",
+     "name": "Baterai B",
+     "qty": 0,
+     "extra": "x"
+    },
+    {
+     "id": "c",
+     "sku": "DUP",
+     "name": "Flex C",
+     "qty": 5
+    },
+    {
+     "id": "d",
+     "sku": "dup",
+     "name": "Case D",
+     "qty": 1
+    }
+   ],
+   "err": true
   }
  ],
  "tx_row": [

@@ -2,16 +2,16 @@
 
 Diperbarui: 22 Desember 2026
 
-## Terbuka: ada di Stoky yang dipakai sekarang
+## Diperbaiki di branch `fix/bug-b01-b04`, belum dirilis (Stoky yang dipakai sekarang masih terdampak)
 
-| ID | Tingkat | Masalah | Dasar temuan |
+| ID | Tingkat | Perbaikan | Diuji |
 |---|---|---|---|
-| B-01 | High | Data tersimpan yang tidak bisa dibaca diganti data contoh lalu disimpan, sehingga stok asli hilang (`www/js/09-init.js`). Cegah dengan Backup JSON rutin. | Pembacaan kode, belum direproduksi di HP |
-| B-02 | Medium | CSV berjudul kolom tetapi tanpa kolom SKU memakai kolom pertama (nama) sebagai SKU (`08-csv-import.js`). Sementara: sertakan kolom SKU atau pakai template. | Terbukti lewat tes |
-| B-03 | Low | Nama barang berisi spasi saja bisa tersimpan sebagai nama kosong. | Pembacaan kode |
-| B-04 | Low | Kasir boleh menjual melebihi stok tanpa peringatan; stok menjadi 0. | Pembacaan kode |
+| B-01 | High | Data tak terbaca disalin ke kunci terpisah dan diberi peringatan; tidak diganti data contoh. | Tes JS, browser desktop |
+| B-02 | Medium | CSV tanpa kolom SKU mendapat SKU otomatis; kolom berjudul tidak lagi dipakai sebagai tebakan posisi. | Paritas JS dan Rust |
+| B-03 | Low | Nama kosong/spasi ditolak. | Paritas JS dan Rust, browser desktop |
+| B-04 | Low | Jual melebihi stok minta konfirmasi (di UI; inti Rust tetap membatasi ke 0). | Browser desktop |
 
-Rust sengaja meniru B-02, B-03, dan B-04. B-01 tidak ditiru: Rust mengembalikan galat.
+Belum ada yang diuji di HP sungguhan.
 
 ## Dilaporkan pengguna, menunggu uji di HP
 

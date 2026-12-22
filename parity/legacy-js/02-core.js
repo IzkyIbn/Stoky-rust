@@ -41,10 +41,12 @@
       // tidak mengubah data sama sekali. Penulisan localStorage bersifat sinkron dan mahal di WebView HP,
       // jadi tiap kunci hanya ditulis ulang bila isinya memang berubah.
       const savedCache = { items: null, store: null, settings: null };
+      // Terkunci = data stok lama tidak terbaca DAN gagal disalin: jangan ditimpa.
+      let storageLocked = false;
       const save = () => {
         try {
           const payload = JSON.stringify(items);
-          if (payload !== savedCache.items) { localStorage.setItem(K_ITEMS, payload); savedCache.items = payload; }
+          if (!storageLocked && payload !== savedCache.items) { localStorage.setItem(K_ITEMS, payload); savedCache.items = payload; }
           if (storeName !== savedCache.store) { localStorage.setItem(K_STORE, storeName); savedCache.store = storeName; }
           const settings = JSON.stringify(stockSettings);
           if (settings !== savedCache.settings) { localStorage.setItem(K_STOCK_SETTINGS, settings); savedCache.settings = settings; }

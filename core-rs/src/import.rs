@@ -5,7 +5,9 @@ use crate::stock::StockSettings;
 use crate::{category, csvutil, receipt, sku};
 use serde_json::{json, Value};
 
-const HEADERS: &str = "sku kode kodebarang nama name namabarang kategori category merekhp brandhp merekpart brandpart merek brand merk stok stock qty jumlah modal hargabeli buyprice jual hargajual sellprice menipis batasmenipis ambangmenipis aman batasaman ambangaman minqty safeqty";
+const HEADERS: &str = "nosku kodesku kodeproduk sku kode kodebarang nama name namabarang kategori category merekhp brandhp merekpart brandpart merek brand merk stok stock qty jumlah modal hargabeli buyprice jual hargajual sellprice menipis batasmenipis ambangmenipis aman batasaman ambangaman minqty safeqty";
+
+const EXTRA_HEADERS: &str = "jenis namaproduk model namalcd merekponsel brandponsel merekitem branditem minstock safestock";
 
 /// Sel angka: semua selain digit dan minus dibuang ("Rp 1.000" -> 1000).
 fn number_cell(v: Option<&String>) -> f64 {
@@ -35,14 +37,18 @@ pub fn parse_csv(text: &str, settings: StockSettings) -> Result<Vec<Value>, Stri
         .map(|x| x.to_lowercase().chars().filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit()).collect())
         .collect();
     let has_header = first.iter().any(|x| HEADERS.split(' ').any(|h| h == x));
+    // Kolom yang judulnya sudah dikenali tidak boleh dipakai ulang sebagai tebakan posisi.
+    let claimed = |i: usize| {
+        first.get(i).map_or(false, |x| HEADERS.split(' ').chain(EXTRA_HEADERS.split(' ')).any(|h| h == x))
+    };
     let find = |aliases: &str, fallback: Option<usize>| {
         if !has_header {
             return fallback;
         }
-        first.iter().position(|x| aliases.split(' ').any(|a| a == x)).or(fallback)
+        first.iter().position(|x| aliases.split(' ').any(|a| a == x)).or(fallback.filter(|i| !claimed(*i)))
     };
-    let i_sku = find("sku kode kodebarang", Some(0));
-    let i_name = find("nama name namabarang namaproduk model namalcd", Some(1));
+    let i_sku = find("sku kode kodebarang nosku kodesku kodeproduk", if has_header { None } else { Some(0) });
+    let i_name = find("nama name namabarang namaproduk model namalcd", Some(if has_header && claimed(1) { 0 } else { 1 }));
     let i_cat = find("kategori category jenis", Some(2));
     let i_brand = find("merekhp brandhp merekponsel brandponsel merek brand merk", Some(3));
     let i_part = find("merekpart brandpart merekitem branditem", None);

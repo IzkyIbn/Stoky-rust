@@ -37,6 +37,9 @@ pub fn save_item(mut items: Vec<Value>, form: &Value, new_id: &str) -> Result<Va
     if !is_integer(low) || low < 0.0 || !is_integer(safe) || safe <= low {
         return Err("Batas aman harus bilangan bulat dan lebih tinggi dari batas menipis.".into());
     }
+    if s(form, "name").trim().is_empty() {
+        return Err("Nama barang tidak boleh kosong.".into());
+    }
     let existing = if id.is_empty() { None } else { position(&items, &id) };
     let others: Vec<String> = items.iter().filter(|i| i.get("id").and_then(Value::as_str) != Some(&id)).map(|i| s(i, "sku")).collect();
     let typed = s(form, "sku").trim().to_string();
