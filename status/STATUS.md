@@ -5,17 +5,17 @@ Branch kerja: `fix/bug-b01-b04` (turunan `migrasi/sinkron-v1.6.20.1`) (`main` be
 Sumber acuan: Stoky v1.6.20.1
 Status keseluruhan: **BELUM LULUS FINAL**
 
-## Tahap 8 bagian 3 (branch `fitur/ekspor-rust`, commit `d731693`, belum digabung)
+## Sedang dikerjakan: Tahap 8 (sambungkan UI asli ke Rust)
 
-- Isi CSV stok dan backup JSON di APK disusun inti Rust, dengan JavaScript sebagai cadangan.
-- CI dan emulator Android 34 lulus, termasuk `rustExportMatchesJs` dan `exportFallsBackForBrokenText`.
-- Tombol simpan sampai berkas tertulis belum diuji otomatis.
+| Bagian | Keadaan |
+|---|---|
+| Transaksi, simpan/hapus barang, kasir | Memakai Rust di APK |
+| Impor CSV, restore, ekspor, olah nota OCR/AI, saran sparepart | Memakai Rust di APK |
+| Perbaikan Kesehatan Data (gabung semua, rapikan SKU, SKU kembar) | Issue #14, branch `fitur/kesehatan-data-rust` |
+| Ringkasan Kesehatan Data, gabung satu kelompok, CSV bersih | Masih JavaScript |
+| Pencarian/filter, dasbor, verifikasi tipe HP, koreksi merek OCR, penajaman foto | Masih JavaScript |
 
-## Kemajuan terbaru
-
-- PR #11 (saran sparepart), #12 (M-03, banyak kunci Gemini di `backend-py`), dan #13 (olah hasil nota AI) sudah digabung ke `fix/bug-b01-b04`. CI tiap PR lulus. `main` belum diubah.
-- Issue #2 dan #3 selesai. Issue #1 (token Worker) masih terbuka: perlu akses Cloudflare.
-- Masih JavaScript di APK: verifikasi tipe HP, koreksi merek OCR, penajaman foto, pencarian/filter, dasbor, Kesehatan Data (modulnya sudah ada di Rust, belum disambungkan).
+JavaScript tetap menjadi cadangan di semua bagian. Satu-satunya issue lama yang terbuka: #1 (token Worker, perlu akses Cloudflare).
 
 ## Tahapan inti (UI menunggu inti selesai)
 
@@ -61,13 +61,9 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## Hal yang perlu diketahui
 
-- "Selesai" berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji.
-  Aplikasi **belum memakainya**: di APK uji yang dihitung Rust baru penomoran SKU, tombol +/-, dan checkout kasir.
-- Modul tahap 4–6 belum disambungkan ke JNI/UI. Isi backup dari Rust sama, urutan kunci JSON-nya abjad.
-- Skala gambar, JPEG, ML Kit, dan panggilan Worker tetap di sisi aplikasi.
-- `fixOcrBrands` sudah diport ke Rust (belum disambungkan ke JNI/UI).
+- "Selesai" pada tabel tahapan berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji.
 - APK uji (folder `app/`) memakai UI asli Stoky, ID `com.stoky.kyy.uji`. Unduh dari artefak `stoky-uji-apk` di GitHub Actions.
-- `android-kotlin/` (UI Compose) tidak lagi dibangun. `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
+- `android-kotlin/` tidak lagi dibangun. `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
@@ -78,5 +74,5 @@ Status keseluruhan: **BELUM LULUS FINAL**
 ## Langkah berikutnya
 
 1. Uji APK di HP: OCR dengan nota asli, baca nota AI, geser tab.
-2. Tahap 7, lalu tahap 8.
+2. Selesaikan sisa tahap 8.
 3. Masuk `main` dan rilis hanya setelah lulus final.

@@ -161,6 +161,8 @@
       // Menggabungkan seluruh baris kembar pada satu daftar; baris pertama tiap grup menjadi wakilnya.
       const consolidateStockRows = list => {
         const rows = Array.isArray(list) ? list : [];
+        const native = rustTx({ action: 'health', kind: 'merge-all', items: rows });
+        if (native) return native;
         const candidates = findMergeCandidates(rows);
         if (!candidates.length) return { items: rows.slice(), merged: [], removedIds: [] };
         const indexInGroup = new Map();
@@ -181,6 +183,8 @@
       // Rapikan menyeluruh: urut naik, unik, mulai SKU-001 (dipakai tombol "Rapikan SKU" dan skrip CLI).
       const repairSkuSequence = list => {
         const rows = Array.isArray(list) ? list : [];
+        const native = rustTx({ action: 'health', kind: 'fix-sku', items: rows });
+        if (native) return native;
         const ordered = rows.map((item, index) => ({ item, index })).sort((a, b) =>
           ((skuNumber(a.item && a.item.sku) ?? Number.MAX_SAFE_INTEGER) - (skuNumber(b.item && b.item.sku) ?? Number.MAX_SAFE_INTEGER)) || (a.index - b.index));
         const mapping = new Map();
@@ -192,6 +196,8 @@
       // Perbaikan minimal: hanya SKU kembar/kosong yang dipindah ke nomor bebas, nomor lain tidak disentuh.
       const repairDuplicateSkus = list => {
         const rows = Array.isArray(list) ? list : [];
+        const native = rustTx({ action: 'health', kind: 'fix-duplicates', items: rows });
+        if (native) return native;
         const allocator = makeSkuAllocator(rows);
         const seen = new Set(); let changed = 0;
         const items = rows.map(item => {

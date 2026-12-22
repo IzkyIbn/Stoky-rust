@@ -191,6 +191,7 @@ pub fn transact(request: &str) -> String {
         "scan" => ok(&tx::scan(&rows("items"), text("typed"))),
         "checkout" => ok(&tx::checkout(rows("items"), &rows("cart"), text("mode"), text("note"))),
         "log" => ok(&tx::add_log(rows("logs"), text("ts"), text("text"), text("kind"))),
+        "health" => health_fix(&Value::Array(rows("items")).to_string(), text("kind")),
         "filter-logs" => ok(&tx::filter_logs(&rows("logs"), text("kind"), text("query"))),
         "load" => outcome(tx::load_items(text("items"), text("settings"))),
         _ => err("Aksi tidak dikenal."),
