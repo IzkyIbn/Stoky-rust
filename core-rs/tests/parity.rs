@@ -302,3 +302,24 @@ fn transactions_match_js() {
         }
     }
 }
+
+#[test]
+fn export_and_backup_match_js() {
+    let g = golden();
+    let items = g["catalog"]["items"].to_string();
+    for c in g["export_csv"].as_array().unwrap() {
+        let opts = json!({ "scope": c["scope"], "preset": c["preset"], "store": c["store"], "query": c["query"], "status": c["status"], "low": 3, "safe": 6 });
+        let got = run(&api::export_csv(&items, &opts.to_string()));
+        let at = format!("export {} {}", c["scope"], c["preset"]);
+        for key in ["headers", "csv", "filename"] {
+            eq(&got["ok"][key], &c[key], &at);
+        }
+    }
+    for c in g["backup_make"].as_array().unwrap() {
+        let opts = json!({ "store": c["store"], "low": c["settings"]["low"], "safe": c["settings"]["safe"], "date": c["date"], "now": c["now"] });
+        let got = run(&api::make_backup(&c["items"].to_string(), &opts.to_string()));
+        eq(&got["ok"]["filename"], &c["filename"], "nama backup");
+        eq(&run(got["ok"]["content"].as_str().unwrap()), &c["ok"], "isi backup");
+    }
+    eq(&run(&api::export_logs(&g["export_logs"]["logs"].to_string()))["ok"], &g["export_logs"]["ok"], "csv log");
+}

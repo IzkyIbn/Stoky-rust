@@ -106,6 +106,26 @@ g.catalog = { items: catalog,
     ...['LCD', 'Aneh'].map(c => run('', c, 'ALL', 'ALL')), ...['Oppo', 'ITEL', 'Merek Lain', 'iPhone'].map(b => run('', 'ALL', b, 'ALL')),
     ...['OUT', 'LOW', 'WATCH', 'OK', 'CRITICAL'].map(s => run('', 'ALL', 'ALL', s)), run('a', 'Baterai', 'Vivo', 'CRITICAL')],
   dashboard: J(ctx.dash()) };
+// Ekspor CSV dan backup: kode asli atas katalog acak yang sama.
+vm.runInContext(slice('02-core.js', 'const slugify', '\n') + '\n' + slice('03-inventory.js', 'const statusLabel', 'const statusBadgeClass')
+  + slice('05-export-settings.js', 'const getExportData', 'let expFilenameTouched').replace('const getExportData', 'var getExportData') + "\nvar expScope='ALL', storeName='';", ctx);
+ctx.items = catalog;
+g.export_csv = ['ALL', 'FILTERED', 'LOW_OUT'].flatMap(scope => ['KASIR', 'REIMPORT', 'FULL'].map(preset => {
+  ctx.expScope = scope; ctx.storeName = 'Toko "Jaya"; 1'; ctx.$('expPreset').value = preset;
+  ctx.$('qInput').value = 'o'; ctx.$('fCat').value = 'ALL'; ctx.$('fBrand').value = 'ALL'; ctx.$('fStatus').value = 'CRITICAL';
+  const { headers, rows } = vm.runInContext('getExportData()', ctx);
+  return { scope, preset, store: ctx.storeName, query: 'o', status: 'CRITICAL', headers: J(headers),
+    csv: '\uFEFF' + X.serializeCsv([headers, ...rows], ';'), filename: `stok-${vm.runInContext('slugify(storeName)', ctx)}-${scope.toLowerCase()}.csv` };
+}));
+const now = new Date(Date.UTC(2026, 11, 22, 12, 0, 0));
+g.backup_make = [['Toko Saya!', { low: 2, safe: 5 }], ['', { low: 5, safe: 5 }]].map(([store, settings]) => {
+  ctx.a = { store, items: catalog.slice(0, 8), settings, now };
+  return { store, items: catalog.slice(0, 8), settings, now: now.toISOString(), date: '2026-12-22',
+    ok: J(vm.runInContext('buildBackupPayload(a.store, a.items, a.settings, a.now)', ctx)),
+    filename: vm.runInContext('backupFilename(a.store, a.now)', ctx) };
+});
+const logRows = [{ ts: '22/12/2026 10.00', kind: 'SALE', text: 'Jual "LCD"; 2' }, { ts: 'T', kind: 'EDIT' }];
+g.export_logs = { logs: logRows, ok: '\uFEFF' + X.serializeCsv([['Waktu', 'Jenis', 'Pesan'], ...logRows.map(l => [l.ts, l.kind, l.text])], ';') };
 // Kesehatan Data atas daftar acak yang sengaja berisi nama dan SKU kembar.
 vm.runInContext('this.healthApi = { skuHealthSummary, consolidateStockRows, repairSkuSequence, repairDuplicateSkus, buildCleanStockCsv, findMergeCandidates, mergeStockRows, makeSkuAllocator, itemsWithoutSku };', ctx);
 const names = ['LCD Oppo A57', 'lcd  oppo-a57', 'Baterai BN59', 'baterai bn59', 'Flex Vivo Y17', 'Case', 'Zé', '', '- Case', 'case 2'];

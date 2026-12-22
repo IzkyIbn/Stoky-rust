@@ -1,7 +1,7 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
-use crate::{backup, catalog, category, csvutil, health, import, receipt, sku, stock, tx};
+use crate::{backup, catalog, category, csvutil, export, health, import, receipt, sku, stock, tx};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -194,4 +194,38 @@ pub fn transact(request: &str) -> String {
         "load" => outcome(tx::load_items(text("items"), text("settings"))),
         _ => err("Aksi tidak dikenal."),
     }
+}
+
+/// options = {"scope","preset","delimiter","bom","store","low","safe","query","category","brand","status"}
+pub fn export_csv(items: &str, opts: &str) -> String {
+    let o = parse(opts);
+    let get = |k: &str, d: &'static str| o.get(k).and_then(Value::as_str).unwrap_or(d).to_string();
+    let (scope, preset, store) = (get("scope", "ALL"), get("preset", "FULL"), get("store", ""));
+    let (query, category, brand, status) = (get("query", ""), get("category", "ALL"), get("brand", "ALL"), get("status", "ALL"));
+    let filter = catalog::Filter { query: &query, category: &category, brand: &brand, status: &status };
+    let (header, rows) = export::table(&list(items), &scope, &preset, &store, &filter, options(opts).0);
+    let bom = o.get("bom").and_then(Value::as_bool).unwrap_or(true);
+    ok(&json!({
+        "headers": header.clone(), "rows": rows.clone(), "filename": export::csv_filename(&store, &scope),
+        "csv": export::csv(header, rows, &get("delimiter", ";"), bom),
+    }))
+}
+
+/// options = {"store","low","safe","date","now"}
+pub fn make_backup(items: &str, opts: &str) -> String {
+    let o = parse(opts);
+    let get = |k: &str| o.get(k).and_then(Value::as_str).unwrap_or("");
+    let rows = list(items);
+    if rows.is_empty() {
+        return err("Belum ada barang untuk dibackup");
+    }
+    let payload = export::backup_payload(get("store"), &rows, options(opts).0, get("now"));
+    ok(&json!({
+        "filename": export::backup_filename(get("store"), get("date")),
+        "content": serde_json::to_string_pretty(&payload).unwrap_or_default(),
+    }))
+}
+
+pub fn export_logs(logs: &str) -> String {
+    ok(&export::log_csv(&list(logs)))
 }
