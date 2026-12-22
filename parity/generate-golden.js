@@ -106,6 +106,25 @@ g.catalog = { items: catalog,
     ...['LCD', 'Aneh'].map(c => run('', c, 'ALL', 'ALL')), ...['Oppo', 'ITEL', 'Merek Lain', 'iPhone'].map(b => run('', 'ALL', b, 'ALL')),
     ...['OUT', 'LOW', 'WATCH', 'OK', 'CRITICAL'].map(s => run('', 'ALL', 'ALL', s)), run('a', 'Baterai', 'Vivo', 'CRITICAL')],
   dashboard: J(ctx.dash()) };
+// Kesehatan Data atas daftar acak yang sengaja berisi nama dan SKU kembar.
+vm.runInContext('this.healthApi = { skuHealthSummary, consolidateStockRows, repairSkuSequence, repairDuplicateSkus, buildCleanStockCsv, findMergeCandidates, mergeStockRows, makeSkuAllocator, itemsWithoutSku };', ctx);
+const names = ['LCD Oppo A57', 'lcd  oppo-a57', 'Baterai BN59', 'baterai bn59', 'Flex Vivo Y17', 'Case', 'Zé', '', '- Case', 'case 2'];
+g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
+  const rows = Array.from({ length: n === 0 ? 0 : 6 + rnd(14) }, (_, i) => ({ id: 'r' + i, name: pick(names), category: pick(['LCD', 'lcd', 'Baterai']),
+    sku: pick(['', 'SKU-001', 'sku-001', 'SKU-' + rnd(30), 'X-7', 'ABC', ' SKU-009 ']), brand: pick(['', 'Oppo', 'Vivo', 'Oppo/Vivo']), phone_brand: pick(['', '', 'oppo']),
+    part_brand: pick(['', '', 'Meetoo', 'ORI Super']), qty: pick([0, 1, 3, 10, '4']), min_qty: rnd(5), safe_qty: rnd(9), buy_price: pick([0, 1000, 1500, 2333]),
+    sell_price: pick([0, 3000, 4111]), notes: pick(['', 'a', 'b ']) }));
+  const copy = () => JSON.parse(JSON.stringify(rows));
+  const fill = copy(), alloc = ctx.healthApi.makeSkuAllocator(fill), miss = ctx.healthApi.itemsWithoutSku(fill); miss.forEach(it => { it.sku = alloc.next(); });
+  const groups = ctx.healthApi.findMergeCandidates(rows);
+  let one = null;
+  if (groups.length) { const list = copy(), group = ctx.healthApi.findMergeCandidates(list)[0], merged = ctx.healthApi.mergeStockRows(group.rows), removed = new Set(group.rows.slice(1));
+    one = { key: group.key, items: J(list.map(it => removed.has(it) ? null : it === group.rows[0] ? merged : it).filter(Boolean)) }; }
+  const csv = ctx.healthApi.buildCleanStockCsv(copy());
+  return { items: rows, summary: J(ctx.healthApi.skuHealthSummary(copy())), mergeAll: J(ctx.healthApi.consolidateStockRows(copy())),
+    fixSku: J(ctx.healthApi.repairSkuSequence(copy())), fixDup: J(ctx.healthApi.repairDuplicateSkus(copy())), fill: { items: J(fill), changed: miss.length }, one,
+    csv: J({ csv: csv.csv, rows: csv.rows, items: csv.items }) };
+});
 g.known = known;
 fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
 console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));

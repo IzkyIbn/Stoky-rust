@@ -1,7 +1,7 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
-use crate::{backup, catalog, category, csvutil, import, receipt, sku, stock};
+use crate::{backup, catalog, category, csvutil, health, import, receipt, sku, stock};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -144,4 +144,27 @@ pub fn brand_options(items: &str) -> String {
 
 pub fn dashboard(items: &str, opts: &str) -> String {
     ok(&catalog::dashboard(&list(items), options(opts).0))
+}
+
+pub fn health_summary(items: &str) -> String {
+    ok(&health::summary(&list(items)))
+}
+
+/// action: "merge-all" | "merge:<kunci>" | "fix-sku" | "fix-duplicates" | "fill-sku"
+pub fn health_fix(items: &str, action: &str) -> String {
+    let rows = list(items);
+    ok(&match action {
+        "merge-all" => health::consolidate(&rows, None),
+        "fix-sku" => health::repair_sequence(&rows),
+        "fix-duplicates" => health::renumber(&rows, true),
+        "fill-sku" => health::renumber(&rows, false),
+        other => match other.strip_prefix("merge:") {
+            Some(key) => health::consolidate(&rows, Some(key)),
+            None => return err("Aksi tidak dikenal."),
+        },
+    })
+}
+
+pub fn clean_csv(items: &str, opts: &str) -> String {
+    ok(&health::clean_csv(&list(items), options(opts).0))
 }

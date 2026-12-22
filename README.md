@@ -25,7 +25,7 @@ UI asli Stoky v1.6.20.1 (Capacitor) dengan inti Rust dipasang di `window.StokyRu
 ## Migrasi inti (UI menunggu inti selesai)
 
 - [x] Tahap 1: merek, pencarian/filter, dasbor (`core-rs/src/catalog.rs`)
-- [ ] Tahap 2: SKU lanjutan dan Kesehatan Data
+- [x] Tahap 2: SKU lanjutan dan Kesehatan Data (`core-rs/src/health.rs`)
 - [ ] Tahap 3: transaksi, riwayat, data lama
 - [ ] Tahap 4: backup dan ekspor CSV
 - [ ] Tahap 5: sisa logika nota dan penajaman foto

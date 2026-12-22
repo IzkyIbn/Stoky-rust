@@ -224,3 +224,21 @@ fn catalog_matches_js() {
     }
     eq(&run(&api::dashboard(&items, "{}"))["ok"], &c["dashboard"], "dasbor");
 }
+
+#[test]
+fn health_matches_js() {
+    for (n, c) in golden()["health"].as_array().unwrap().iter().enumerate() {
+        let items = c["items"].to_string();
+        let fix = |action: &str| run(&api::health_fix(&items, action))["ok"].clone();
+        eq(&run(&api::health_summary(&items))["ok"], &c["summary"], &format!("{n} ringkasan"));
+        eq(&fix("merge-all"), &c["mergeAll"], &format!("{n} gabung"));
+        eq(&fix("fix-sku"), &c["fixSku"], &format!("{n} urut"));
+        eq(&fix("fix-duplicates"), &c["fixDup"], &format!("{n} kembar"));
+        eq(&fix("fill-sku"), &c["fill"], &format!("{n} isi"));
+        if !c["one"].is_null() {
+            let key = c["one"]["key"].as_str().unwrap();
+            eq(&fix(&format!("merge:{key}"))["items"], &c["one"]["items"], &format!("{n} gabung satu"));
+        }
+        eq(&run(&api::clean_csv(&items, "{}"))["ok"], &c["csv"], &format!("{n} csv"));
+    }
+}

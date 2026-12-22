@@ -6,6 +6,7 @@ pub mod catalog;
 pub mod category;
 pub mod config;
 pub mod csvutil;
+pub mod health;
 pub mod import;
 pub mod jsnum;
 pub mod receipt;
