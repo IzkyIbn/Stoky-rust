@@ -8,11 +8,26 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.junit.Test
 
 /** Menjalankan aplikasi sungguhan beserta pustaka Rust: tambah barang, SKU otomatis, checkout. */
 class SmokeTest {
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+    private val rule get() = compose
+
+    /** Data dikosongkan sebelum activity dibuka agar tiap tes mulai dari nol. */
+    @get:Rule val chain: RuleChain = RuleChain.outerRule(SeedData(null)).around(compose)
+
+    @Test fun duplicateSkuErrorIsShownInsideForm() {
+        repeat(2) { n ->
+            rule.onNodeWithTag("tambah").performClick()
+            rule.onNodeWithTag("Nama").performTextInput("Barang $n")
+            rule.onNodeWithTag("SKU (kosong = otomatis)").performTextInput("A-1")
+            rule.onNodeWithTag("simpan").performClick()
+        }
+        rule.onNodeWithTag("galat").assertIsDisplayed().assertTextContains("sudah dipakai", substring = true)
+    }
 
     @Test fun addItemThenSellIt() {
         rule.onNodeWithTag("tambah").performClick()

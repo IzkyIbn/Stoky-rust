@@ -2,6 +2,12 @@ package com.stoky.kyy.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -10,6 +16,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stoky.kyy.StokViewModel
+
+private val ICONS = listOf(Icons.Default.Home, Icons.Default.List, Icons.Default.ShoppingCart, Icons.Default.DateRange, Icons.Default.Settings)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +33,7 @@ fun StokyApp(vm: StokViewModel = viewModel()) {
                 NavigationBar {
                     val pcs = vm.cart.values.sum()
                     listOf("Dasbor", "Stok", if (pcs > 0) "Kasir ($pcs)" else "Kasir", "Riwayat", "Atur").forEachIndexed { i, label ->
-                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = {}, label = { Text(label, maxLines = 1) }, modifier = Modifier.testTag("tab$i"))
+                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(ICONS[i], contentDescription = null) }, label = { Text(label, maxLines = 1) }, modifier = Modifier.testTag("tab$i"))
                     }
                 }
             },

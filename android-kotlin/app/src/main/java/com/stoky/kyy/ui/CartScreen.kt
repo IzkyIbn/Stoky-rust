@@ -26,6 +26,9 @@ fun CartScreen(vm: StokViewModel) {
                     Column(Modifier.weight(1f)) {
                         Text(item.name)
                         Text("${item.sku} · stok ${item.qty} pcs", style = MaterialTheme.typography.bodySmall)
+                        if (vm.cartOut && vm.cart.getValue(item.id) > item.qty) {
+                            Text("Melebihi stok, stok akan menjadi 0", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                     TextButton({ vm.addToCart(item.id, -1) }) { Text("−") }
                     Text("${vm.cart[item.id]}")

@@ -66,7 +66,7 @@ fun StockScreen(vm: StokViewModel) {
             }
         }
     }
-    editing?.let { item -> ItemDialog(item, { editing = null }) { if (vm.saveItem(it)) editing = null } }
+    editing?.let { item -> ItemDialog(item, { editing = null }) { draft -> vm.saveItem(draft).also { if (it == null) editing = null } } }
     deleting?.let { item ->
         AlertDialog(
             onDismissRequest = { deleting = null }, title = { Text("Hapus Barang?") }, text = { Text(item.name) },
@@ -77,7 +77,7 @@ fun StockScreen(vm: StokViewModel) {
 }
 
 @Composable
-private fun ItemDialog(item: Item, onClose: () -> Unit, onSave: (Item) -> Unit) {
+private fun ItemDialog(item: Item, onClose: () -> Unit, onSave: (Item) -> String?) {
     var name by remember { mutableStateOf(item.name) }
     var sku by remember { mutableStateOf(item.sku) }
     var category by remember { mutableStateOf(item.category) }
@@ -102,8 +102,10 @@ private fun ItemDialog(item: Item, onClose: () -> Unit, onSave: (Item) -> Unit) 
         onDismissRequest = onClose,
         title = { Text(if (item.id.isEmpty()) "Tambah Barang" else "Edit Barang") },
         text = {
+            Column {
+            // Di luar area gulir agar pesan selalu terlihat.
+            if (error.isNotEmpty()) Text(error, Modifier.testTag("galat"), color = MaterialTheme.colorScheme.error)
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
                 field("Nama", name) { name = it }
                 field("SKU (kosong = otomatis)", sku) { sku = it }
                 Chips(CATS.map { it to it }, category) { category = it ?: category }
@@ -116,6 +118,7 @@ private fun ItemDialog(item: Item, onClose: () -> Unit, onSave: (Item) -> Unit) 
                 field("Harga jual", sell, true) { sell = it }
                 field("Catatan", notes) { notes = it }
             }
+            }
         },
         confirmButton = {
             TextButton({
@@ -123,9 +126,8 @@ private fun ItemDialog(item: Item, onClose: () -> Unit, onSave: (Item) -> Unit) 
                 val n = listOf(qty, min, safe, buy, sell).map { it.trim().toLongOrNull()?.takeIf { v -> v >= 0 } }
                 if (n.any { it == null }) error = "Angka harus bilangan bulat 0 atau lebih."
                 else {
-                    error = ""
-                    onSave(item.copy(name = name, sku = sku, category = category, phoneBrand = phone.trim(), partBrand = part.trim(),
-                        qty = n[0]!!, minQty = n[1]!!, safeQty = n[2]!!, buyPrice = n[3]!!, sellPrice = n[4]!!, notes = notes.trim()))
+                    error = onSave(item.copy(name = name, sku = sku, category = category, phoneBrand = phone.trim(), partBrand = part.trim(),
+                        qty = n[0]!!, minQty = n[1]!!, safeQty = n[2]!!, buyPrice = n[3]!!, sellPrice = n[4]!!, notes = notes.trim())).orEmpty()
                 }
             }, Modifier.testTag("simpan")) { Text("Simpan") }
         },

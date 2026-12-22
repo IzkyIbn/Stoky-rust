@@ -95,7 +95,8 @@ fun SettingsScreen(vm: StokViewModel) {
                         items(list) { element ->
                             val row = element.jsonObject
                             fun v(key: String) = row[key]?.jsonPrimitive?.content.orEmpty()
-                            Text("${v("name")} · ${v("qty")} pcs · modal ${v("buy_price")} · jual ${v("sell_price")}", Modifier.padding(vertical = 4.dp))
+                            fun price(key: String) = rp(v(key).toDoubleOrNull()?.toLong() ?: 0)
+                            Text("${v("name")} · ${v("qty")} pcs · modal ${price("buy_price")} · jual ${price("sell_price")}", Modifier.padding(vertical = 4.dp))
                         }
                     }
                 }

@@ -52,8 +52,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         Json { encodeDefaults = true }.encodeToJsonElement(Item.serializer(), item).jsonObject, data.low, data.safe,
     )
 
-    /** Mengembalikan true bila tersimpan; SKU kembar ditolak oleh inti Rust. */
-    fun saveItem(draft: Item): Boolean = try {
+    /** null = tersimpan; selain itu pesan penolakan untuk ditampilkan di form. */
+    fun saveItem(draft: Item): String? = try {
         require(draft.name.isNotBlank()) { "Nama barang wajib diisi." }
         require(draft.safeQty > draft.minQty) { "Batas aman harus lebih tinggi dari batas menipis." }
         val others = data.items.filter { it.id != draft.id }.map { it.sku }
@@ -65,7 +65,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         )
         val items = if (draft.id.isEmpty()) listOf(item) + data.items else data.items.map { if (it.id == item.id) item else it }
         commit(data.copy(items = items).log("${if (draft.id.isEmpty()) "Tambah" else "Edit"} ${item.name}", if (draft.id.isEmpty()) "RESTOCK" else "EDIT"))
-    } catch (e: Exception) { message = e.message; false }
+            .let { saved -> if (saved) null else message ?: "Gagal menyimpan." }
+    } catch (e: Exception) { e.message ?: "Gagal menyimpan." }
 
     fun delete(id: String) {
         val name = data.items.firstOrNull { it.id == id }?.name ?: return
