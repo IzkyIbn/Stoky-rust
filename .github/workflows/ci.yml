@@ -246,7 +246,7 @@ jobs:
   hp-asli:   # Firebase Test Lab (perangkat fisik). Jalan bila pesan commit memuat [hp] dan secret FIREBASE_SA ada.
     runs-on: ubuntu-latest
     needs: android-libs
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[hp]')
+    if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[hp]') || github.ref == 'refs/heads/test/ocr-assertions')
     env:
       FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
     steps:
