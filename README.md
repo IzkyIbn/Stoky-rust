@@ -18,10 +18,6 @@ Uji: `cd core-py && python -m unittest discover -s tests -v` · `cd core-rs && c
 
 Gabung baris kembar dan panel Kesehatan Data, filter merek, pembaruan Worker (multi API key), perbaikan gambar nota, verifikasi model HP, saran barang, smart stock, serta UI OCR/AI.
 
-## APK uji
+## APK uji (folder `app/`)
 
-Unduh artefak `stoky-uji-apk` dari GitHub Actions. ID aplikasinya `com.stoky.kyy.uji`, jadi terpisah dari Stoky lama. Butuh Android 8.0+. Kunci debug berbeda tiap build: sebelum memasang build baru, backup JSON lalu copot yang lama.
-
-## Perilaku lama yang ikut terbawa
-
-Impor CSV dengan header tetapi tanpa kolom SKU memakai kolom pertama sebagai SKU (sama dengan aplikasi JavaScript). Sementara ini, sertakan kolom SKU (boleh dikosongkan) atau pakai template CSV.
+UI asli Stoky v1.6.20.1 (Capacitor) dengan inti Rust dipasang di `window.StokyRust`. Saat ini baru penomoran SKU yang dihitung Rust; modul lain dipindah bertahap. Folder `android-kotlin/` (UI Compose) tidak lagi dibangun. APK: artefak `stoky-uji-apk`, ID `com.stoky.kyy.uji`.

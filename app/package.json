@@ -1,0 +1,15 @@
+{
+  "name": "stokhp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StokHP - stok sparepart HP",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "scripts": {
+    "test": "node tests/run-tests.js && node tests/sku-utils.test.js && node tests/release-hardening.test.js && node tests/permissions.test.js && node tests/worker-multi-key.test.js && node tests/swipe-tabs.test.js",
+    "rapikan-csv": "node scripts/rapikan-stok-csv.mjs"
+  }
+}

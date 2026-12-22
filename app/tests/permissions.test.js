@@ -1,0 +1,22 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const manifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/build-apk.yml'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'www/index.html'), 'utf8');
+const nativeExport = fs.readFileSync(path.join(root, 'android-native/CsvExportPlugin.java'), 'utf8');
+const js = fs.readdirSync(path.join(root, 'www/js')).filter(n => n.endsWith('.js'))
+  .map(n => fs.readFileSync(path.join(root, 'www/js', n), 'utf8')).join('\n');
+assert.match(manifest, /android\.permission\.INTERNET/);
+assert.doesNotMatch(manifest, /android\.permission\.(CAMERA|READ_MEDIA_IMAGES|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|RECORD_AUDIO|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)/);
+assert.match(html, /id="photoCameraInput"[^>]*capture="environment"/);
+assert.match(html, /id="photoFileInput"[^>]*type="file"/);
+assert.doesNotMatch(js, /navigator\.mediaDevices\.getUserMedia|navigator\.getUserMedia/);
+assert.match(nativeExport, /Intent\.ACTION_CREATE_DOCUMENT/);
+assert.match(workflow, /Atur izin Android seperlunya/);
+assert.match(workflow, /sed -i .*android\.permission\.CAMERA/);
+assert.match(workflow, /android\.permission\.INTERNET/);
+assert.doesNotMatch(workflow, /uses-permission android:name="android\.permission\.CAMERA"/);
+console.log('Uji izin Android lulus: manifest aplikasi hanya meminta INTERNET; tidak meminta izin kamera/media/storage luas; kamera/dokumen melalui pemilih sistem.');

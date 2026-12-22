@@ -1,0 +1,23 @@
+package com.stoky.kyy;
+
+import android.webkit.JavascriptInterface;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.stoky.kyy.core.StokyCore;
+
+/** Memasang window.StokyRust (sinkron) sebelum halaman dimuat. */
+@CapacitorPlugin(name = "StokyRustCore")
+public class RustPlugin extends Plugin {
+    @Override
+    public void load() {
+        getBridge().getWebView().addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public String version() { return StokyCore.nativeVersion(""); }
+
+            @JavascriptInterface
+            public String resolveSku(String others, String typed, String current) {
+                return StokyCore.nativeResolveSku(others, typed, current);
+            }
+        }, "StokyRust");
+    }
+}

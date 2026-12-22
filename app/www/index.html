@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta id="themeColorMeta" name="theme-color" content="#f2f6fb" />
+  <title>Stoky — Manajemen Stok HP</title>
+  <link rel="icon" type="image/svg+xml" href="assets/stokhp-logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div id="brandMark" class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="3"/><path d="M9 8h6M9 11.5h6M9 15h3.5" stroke="#74E3EA" stroke-width="1.7"/><path d="M10.5 18.3h3" stroke-width="1.4"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="brand-title-row">
+            <span id="storeNameDisplay" class="brand-name">Toko Sparepart</span>
+            <span class="v-badge">LOCAL-FIRST</span>
+          </div>
+          <div class="brand-sub">
+            <span class="offline-chip"><i></i>LOKAL &bull; AI ONLINE</span>
+            <span class="hidden sm:inline">Sparepart &amp; Aksesoris HP</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Desktop Sidebar Rail -->
+    <aside class="rail" aria-label="Navigasi Samping">
+      <button class="rail-btn active" type="button" data-view="viewDashboard"><span class="rail-btn-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Dashboard</span></span></button>
+      <button class="rail-btn" type="button" data-view="viewSearch"><span class="rail-btn-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Pencarian</span></span></button>
+      <button class="rail-btn" type="button" data-view="viewStock"><span class="rail-btn-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span>Stok</span></span></button>
+      <button class="rail-btn" type="button" data-view="viewSuggestions"><span class="rail-btn-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="4"/></svg><span>Saran Sparepart</span></span></button>
+      <button class="rail-btn" type="button" data-view="viewCart"><span class="rail-btn-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Kasir / Restock</span></span><span id="railBadge" class="pill pill-accent hidden">0</span></button>
+      <button class="rail-btn" type="button" data-view="viewLogs"><span class="rail-btn-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Log Aktivitas</span></span></button>
+      <button class="rail-btn settings-gear-btn" type="button" data-view="viewSettings" aria-label="Pengaturan" title="Pengaturan" ><svg class="settings-gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.7 2.8h4.6l.55 2.25a7.6 7.6 0 0 1 1.55.9l2.2-.8 2.3 4-1.65 1.65a7.4 7.4 0 0 1 0 1.8l1.65 1.65-2.3 4-2.2-.8a7.6 7.6 0 0 1-1.55.9l-.55 2.25H9.7l-.55-2.25a7.6 7.6 0 0 1-1.55-.9l-2.2.8-2.3-4 1.65-1.65a7.4 7.4 0 0 1 0-1.8L3.1 9.15l2.3-4 2.2.8a7.6 7.6 0 0 1 1.55-.9L9.7 2.8Z"/><circle cx="12" cy="11.7" r="3.05"/></svg><span class="sr-only">Pengaturan</span></button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-col">
+      <section id="viewDashboard" class="view active" aria-label="Dashboard dan analisis stok">
+      <section class="card dash-strip" aria-label="Dashboard Ringkasan">
+        <div class="dash-head">
+          <div class="dash-title">
+            <span>Dashboard Cerdas</span>
+            <span class="v-badge">ANALISIS STOK</span>
+          </div>
+          <div class="dash-actions">
+            <button id="dashCriticalBtn" class="btn btn-sm btn-soft" type="button">Stok Kritis</button>
+            <button id="openImportBtn" class="btn btn-sm btn-primary" type="button">Impor Barang</button>
+            <button id="dashKasirBtn" class="btn btn-sm btn-primary" type="button">Kasir / Restock</button>
+            <button id="openSuggestionsDash" class="btn btn-sm btn-soft" type="button" data-view="viewSuggestions" aria-label="Buka Saran Sparepart">Saran Sparepart</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <button class="kpi-tile active-filter" type="button" data-kpi="ALL">
+            <div class="kpi-lbl">Total SKU</div>
+            <div id="kpiSku" class="kpi-val num">0</div>
+            <div id="kpiUnitsSub" class="kpi-sub num">0 pcs total</div>
+          </button>
+          <button class="kpi-tile" type="button" data-kpi="OK">
+            <div class="kpi-lbl">Stok Aman</div>
+            <div id="kpiOk" class="kpi-val num" style="color:var(--ok)">0</div>
+            <div class="kpi-sub">Di atas batas aman</div>
+          </button>
+          <button class="kpi-tile" type="button" data-kpi="CRITICAL">
+            <div class="kpi-lbl">Belum aman / Menipis</div>
+            <div id="kpiLow" class="kpi-val num" style="color:var(--warn)">0</div>
+            <div id="kpiOutSub" class="kpi-sub">0 habis</div>
+          </button>
+          <button class="kpi-tile" type="button" data-kpi="ALL">
+            <div class="kpi-lbl">Nilai Aset</div>
+            <div id="kpiAsset" class="kpi-val num" style="color:var(--accent)">Rp 0</div>
+            <div id="kpiMarginSub" class="kpi-sub num">Margin: Rp 0</div>
+          </button>
+        </div>
+
+        <div class="health-bar-card">
+          <div class="health-meta">
+            <strong style="font-size:12px">Distribusi Kesehatan Stok</strong>
+            <span id="healthText" class="mono" style="color:var(--muted)">0% aman</span>
+          </div>
+          <div class="seg-track">
+            <div id="segOk" class="seg-ok" style="width:0%"></div>
+            <div id="segLow" class="seg-low" style="width:0%"></div>
+            <div id="segOut" class="seg-out" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="smart-snapshot" aria-live="polite">
+          <div class="smart-signal"><span class="smart-signal-icon" aria-hidden="true">✦</span><div class="smart-copy"><span id="smartSignalBadge" class="eyebrow">ANALISIS BERDASARKAN STOK SAAT INI</span><h2 id="smartHeadline">Menganalisis kondisi stok…</h2><p id="smartNarrative">Ringkasan dihitung dari stok, batas minimum, dan harga modal yang tersimpan.</p></div><button id="smartGoStock" class="btn btn-sm btn-soft" type="button">Tinjau Stok</button></div>
+          <div class="smart-metrics">
+            <div class="smart-metric"><span>Perlu ditambah</span><strong id="smartRestockPcs" class="num">0 pcs</strong></div>
+            <div class="smart-metric"><span>Estimasi modal restock</span><strong id="smartRestockCost" class="num">Rp 0</strong></div>
+            <div class="smart-metric"><span>SKU kritis</span><strong id="smartCriticalCount" class="num">0 item</strong></div>
+          </div>
+          <p class="smart-footnote">Estimasi top-up agar stok melewati batas minimum, bukan prediksi penjualan atau rekomendasi pembelian otomatis.</p>
+        </div>
+
+        <div id="smartStockHealth" class="smart-health hidden" aria-live="polite"></div>
+      </section>
+        <div class="an-grid">
+          <div class="card pad">
+            <h2 style="font-size:15px;font-weight:700;margin-bottom:12px">Modal &amp; Margin Tertanam per Kategori</h2>
+            <div id="catBars"></div>
+          </div>
+          <div class="card pad">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+              <h2 style="font-size:15px;font-weight:700">Rencana Restock Prioritas</h2>
+              <button id="goLowBtn" class="btn btn-sm btn-soft" type="button">Kelola Stok</button>
+            </div>
+            <div id="lowList"></div>
+          </div>
+        </div>
+
+      </section>
+      <section id="viewSuggestions" class="view" aria-label="Saran Sparepart">
+        <div class="section-intro">
+          <div><span class="eyebrow">RISET KATALOG &amp; KONTEKS STOK TOKO</span><h1>Saran Sparepart</h1><p>Identitas HP, seri, kode model, dan kode baterai ditampilkan terpisah agar mudah dicocokkan sebelum restock.</p></div>
+          <button class="btn btn-soft" type="button" data-view="viewDashboard">Dashboard</button>
+        </div>
+        <div class="suggest-disclaimer card pad" role="note">
+          <div class="suggest-disclaimer-icon" aria-hidden="true">i</div>
+          <div><strong>Urutan saran memakai bukti katalog dan stok toko, bukan tebakan penjualan.</strong><p>SKU lokal yang cocok dan berada di bawah/tepat ambang ditampilkan lebih dulu; berikutnya diprioritaskan kode part/model yang disilang pada sumber spesifik. Sinyal stok tidak membaca atau menebak penjualan. Cocokkan nomor model unit serta label fisik part sebelum memesan.</p></div>
+        </div>
+        <section class="suggest-group" aria-labelledby="suggestLcdTitle">
+          <div class="suggest-group-head"><div><span class="eyebrow">DISPLAY TERPISAH</span><h2 id="suggestLcdTitle">LCD / Display</h2><p>Panel dan rakitan layar adalah komponen model-spesifik. Istilah “universal” tidak berarti semua varian bisa dipertukarkan.</p></div><span class="suggest-count">3 kandidat</span></div>
+          <div id="suggestionCardsLCD" class="suggestion-grid"></div>
+        </section>
+        <section class="suggest-group" aria-labelledby="suggestBatteryTitle">
+          <div class="suggest-group-head"><div><span class="eyebrow">KODE PART BATERAI</span><h2 id="suggestBatteryTitle">Baterai per Model HP</h2><p>Nama HP, seri, kode perangkat, dan model baterai dipisahkan. Kode pada part lama tetap jadi pemeriksaan akhir.</p></div><span class="suggest-count" data-suggestion-count="battery">4 kandidat</span></div>
+          <div id="suggestionCardsBattery" class="suggestion-grid"></div>
+        </section>
+        <section class="suggest-group" aria-labelledby="suggestOtherTitle">
+          <div class="suggest-group-head"><div><span class="eyebrow">KOMPONEN LAIN</span><h2 id="suggestOtherTitle">Flexi &amp; Papan Cas</h2><p>Komponen tanpa kode baterai dipisahkan. Bila model belum tervalidasi, kartu menyatakannya secara terbuka.</p></div><span class="suggest-count" data-suggestion-count="other">2 kandidat</span></div>
+          <div id="suggestionCardsOther" class="suggestion-grid"></div>
+        </section>
+        <section class="suggest-group" aria-labelledby="suggestSavedTitle">
+          <div class="suggest-group-head"><div><span class="eyebrow">TIDAK MENGUBAH QTY STOK</span><h2 id="suggestSavedTitle">Daftar Kandidat Restock</h2><p>Item yang disimpan hanya menjadi pengingat. Tambah barang atau stok tetap dilakukan dari menu Stok/Kasir.</p></div><span id="suggestSavedCount" class="suggest-count">0 item</span></div>
+          <div id="suggestionSavedList" class="suggestion-saved-list"></div>
+        </section>
+        <details class="suggest-method card pad">
+          <summary>Sumber &amp; cara penilaian</summary>
+          <p>Riset publik diperiksa 21 Desember 2026. Urutan memakai sinyal stok lokal (hanya bila model dan kategori cocok) lalu banyaknya sumber langsung untuk kode/model; tidak memperkirakan penjualan. Keyakinan menilai kejelasan rujukan, bukan peluang laku atau jaminan kompatibilitas. Setiap rekomendasi mencantumkan nama HP, seri, model unit, komponen/kode baterai, sumber dan catatan kecocokan. Katalog pihak ketiga dapat berubah; cocokkan label part dan konfirmasi pemasok.</p>
+          <div id="suggestionSources" class="suggest-source-list"></div>
+        </details>
+      </section>
+      <section id="viewSearch" class="view" aria-label="Pencarian barang">
+        <div class="section-intro">
+          <div><span class="eyebrow">PENCARIAN TERARAH</span><h1>Cari sparepart</h1><p>Temukan barang dari nama, SKU, merek, kompatibilitas, atau catatan.</p></div>
+          <button class="btn btn-soft" type="button" data-view="viewStock">Buka Stok</button>
+        </div>
+        <div class="card-open pad">
+          <div class="search-wrap" id="invSearchWrap">
+            <div class="search-pill">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="qInput" type="search" autocomplete="off" placeholder="Cari nama LCD, kompatibilitas, SKU, merek, atau catatan..." />
+              <span class="kbd-tag">/</span>
+              <button id="qClearBtn" class="clear-btn hidden" type="button" aria-label="Hapus pencarian">&times;</button>
+            </div>
+            <div id="invPopover" class="popover" role="listbox"></div>
+          </div>
+
+          <div id="chipsRow" class="chips-row" aria-label="Riwayat pencarian"></div>
+
+          <div class="filter-grid tap-filter-grid">
+            <section class="tap-filter-group" aria-label="Filter kategori">
+              <div class="filter-heading">Kategori</div>
+              <div id="categoryButtons" class="filter-buttons"></div>
+            </section>
+            <section class="tap-filter-group" aria-label="Filter merek">
+              <div class="filter-heading">Merek</div>
+              <div id="brandButtons" class="filter-buttons"></div>
+            </section>
+            <section class="tap-filter-group" aria-label="Filter status stok">
+              <label class="filter-heading" for="fStatus">Status Stok</label>
+              <select id="fStatus" class="select">
+                <option value="ALL">Semua Status</option>
+                <option value="OK">Aman</option>
+                <option value="LOW">Menipis</option>
+                <option value="WATCH">Belum aman</option>
+                <option value="OUT">Habis</option>
+                <option value="CRITICAL">Semua perlu perhatian</option>
+              </select>
+            </section>
+          </div>
+          <input id="fCat" type="hidden" value="ALL" />
+          <input id="fBrand" type="hidden" value="ALL" />
+
+
+        </div>
+
+        <div class="card search-results-card">
+          <div class="search-results-head"><div><h2>Hasil Pencarian</h2><p id="searchCount" class="search-results-sub">Masukkan kata kunci atau pilih filter.</p></div><span class="search-live-badge">LIVE</span></div>
+          <div id="searchResults" class="search-results-grid"></div>
+          <div id="searchEmpty" class="empty search-empty">Mulai dengan mengetik nama barang, SKU, atau merek.</div>
+        </div>
+      </section>
+      <section id="viewStock" class="view" aria-label="Manajemen stok barang">
+        <div class="section-intro">
+          <div><span class="eyebrow">PENGELOLAAN INVENTARIS</span><h1>Stok Barang</h1><p>Atur jumlah, perbarui data, dan pantau status setiap sparepart.</p></div>
+          <button id="openAddBtn" class="btn btn-primary" type="button" title="Tambah barang ke inventaris">+ Tambah Barang</button>
+        </div>
+        <div class="card stock-toolbar">
+          <div><strong>Filter cepat</strong><span id="stockThresholdHint" class="stock-toolbar-hint">Atur batas aman dan menipis sesuai kebutuhan.</span></div>
+          <div class="stock-quick-filters" role="group" aria-label="Filter cepat stok">
+            <button type="button" class="stock-filter threshold-open" id="stockThresholdBtn">Atur ambang</button>
+            <button type="button" class="stock-filter active" data-stock-filter="ALL">Semua</button>
+            <button type="button" class="stock-filter" data-stock-filter="CRITICAL">Kritis</button>
+            <button type="button" class="stock-filter" data-stock-filter="LOW">Menipis</button>
+            <button type="button" class="stock-filter" data-stock-filter="WATCH">Belum aman</button>
+            <button type="button" class="stock-filter" data-stock-filter="OUT">Habis</button>
+          </div>
+        </div>
+        <div class="card-open pad stock-meta-card">
+          <div class="meta-bar">
+            <span id="metaCount" class="num">Menampilkan 0 item</span>
+            <div class="meta-links">
+              <button id="openExportBtn" class="link-btn" type="button">Export CSV</button>
+              <button id="backupJsonBtn" class="link-btn" type="button">Backup JSON</button>
+              <label class="link-btn restore-json-action" role="button" tabindex="0" title="Pilih file backup JSON untuk dipulihkan"><span>Restore JSON</span><input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" /></label>
+              <button id="printBtn" class="link-btn" type="button">Label / Barcode</button>
+              <button id="resetFilterBtn" class="link-btn" type="button">Reset</button>
+              <button id="clearAllBtn" class="link-btn danger" type="button">Kosongkan</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barang / SKU</th>
+                  <th>Kategori &amp; Merek</th>
+                  <th class="text-right">Modal</th>
+                  <th class="text-right">Jual</th>
+                  <th class="text-center">Stok</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="empty hidden">Belum ada barang yang cocok.</div>
+        </div>
+      </section>
+      <section id="viewCart" class="view">
+        <div class="cart-grid">
+          <div class="card-open pad" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mode-switch">
+              <button id="modeOutBtn" class="mode-btn active out" type="button">Keluar / Jual</button>
+              <button id="modeInBtn" class="mode-btn in" type="button">Masuk / Restock</button>
+            </div>
+            <div class="search-wrap" id="cartSearchWrap">
+              <div class="search-pill">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="scanInput" class="mono" type="text" autocomplete="off" placeholder="Cari SKU / nama lalu Enter..." />
+                <button id="scanClearBtn" class="clear-btn hidden" type="button" aria-label="Hapus pencarian kasir">&times;</button>
+                <button id="scanAddBtn" class="btn btn-sm btn-primary" type="button" style="border-radius:999px">Tambah</button>
+              </div>
+              <div id="cartPopover" class="popover" role="listbox"></div>
+            </div>
+            <select id="cartPick" class="select"><option value="">+ Pilih barang dari daftar...</option></select>
+            <div id="cartList"></div>
+            <div id="cartEmpty" class="empty" style="padding:20px 8px">Antrean transaksi kosong.</div>
+          </div>
+
+          <div class="card pad" style="display:flex;flex-direction:column;gap:6px">
+            <h2 style="font-size:15px;font-weight:700;margin-bottom:4px">Ringkasan Antrean</h2>
+            <div class="sum-line"><span>Mode</span><strong id="sumMode">Keluar / Jual</strong></div>
+            <div class="sum-line"><span>Item</span><span id="sumQty" class="num">0 item (0 pcs)</span></div>
+            <div class="sum-line"><span>Total Modal</span><span id="sumCost" class="num">Rp 0</span></div>
+            <div class="sum-line"><span>Estimasi Margin</span><span id="sumMargin" class="num" style="color:var(--ok);font-weight:700">Rp 0</span></div>
+            <div class="sum-line total"><span>Total Nilai</span><span id="sumTotal" class="num">Rp 0</span></div>
+            <div class="field" style="margin-top:6px">
+              <label for="cartNote">Catatan Transaksi</label>
+              <input id="cartNote" class="input" placeholder="Opsional: nama pembeli / teknisi / supplier" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button id="clearCartBtn" class="btn" type="button" style="flex:1">Kosongkan</button>
+              <button id="checkoutBtn" class="btn btn-primary" type="button" style="flex:2" disabled>Proses</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard analysis: category assets, restock priorities, recent movements -->
+      <section id="viewLogs" class="view">
+        <div class="card pad" style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+            <h2 style="font-size:15px;font-weight:700">Audit Log Aktivitas</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input id="logSearch" class="input" type="search" placeholder="Cari log..." style="width:170px;height:34px;font-size:12px" />
+              <select id="logFilter" class="select" style="width:auto;height:34px;font-size:12px">
+                <option value="ALL">Semua</option>
+                <option value="SALE">Penjualan</option>
+                <option value="RESTOCK">Restock</option>
+                <option value="EDIT">CRUD</option>
+                <option value="IMPORT">Impor</option>
+                <option value="BACKUP">Backup/Restore</option>
+              </select>
+              <button id="exportLogsBtn" class="btn btn-sm" type="button">Export Log</button>
+              <button id="clearLogsBtn" class="btn btn-sm btn-ghost-danger" type="button">Bersihkan</button>
+            </div>
+          </div>
+          <div id="logList"></div>
+          <div id="logEmpty" class="empty" style="padding:20px 8px">Belum ada aktivitas.</div>
+        </div>
+      </section>
+      <section id="viewSettings" class="view" aria-label="Pengaturan toko dan profil">
+        <div class="section-intro">
+          <div><span class="eyebrow">PREFERENSI APLIKASI</span><h1>Pengaturan</h1><p>Kelola profil toko, tampilan, dan akses aktivitas.</p></div>
+        </div>
+        <div class="settings-grid">
+          <section class="card settings-card profile-settings" aria-labelledby="profileSettingsTitle">
+            <div class="settings-card-head"><div><span class="eyebrow">IDENTITAS</span><h2 id="profileSettingsTitle">Profil Toko</h2><p>Nama dan logo yang tampil di aplikasi, label, dan ekspor.</p></div><span class="settings-profile-icon" aria-hidden="true">●</span></div>
+            <div class="profile-settings-row">
+              <div id="settingsProfileLogo" class="settings-avatar" aria-hidden="true"></div>
+              <div class="profile-settings-name"><strong id="settingsProfileName">Toko Sparepart</strong><span>Profil disimpan hanya di perangkat ini</span></div>
+            </div>
+            <div class="settings-action-row">
+              <button id="settingsEditStoreBtn" class="btn btn-primary" type="button">Ubah nama toko</button>
+              <button id="settingsEditLogoBtn" class="btn btn-soft" type="button">Ubah logo</button>
+            </div>
+          </section>
+          <section class="card settings-card" aria-labelledby="appearanceSettingsTitle">
+            <div class="settings-card-head"><div><span class="eyebrow">TAMPILAN</span><h2 id="appearanceSettingsTitle">Tema aplikasi</h2><p>Pilih tema otomatis mengikuti perangkat, terang, atau gelap.</p></div></div>
+            <div class="theme-options" role="radiogroup" aria-label="Tema aplikasi">
+              <button id="themeSystemBtn" class="theme-option" type="button" role="radio" aria-checked="true"><span class="theme-option-icon" aria-hidden="true">◐</span><span class="theme-option-copy"><strong>Otomatis</strong><small>Ikuti tema perangkat</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+              <button id="themeLightBtn" class="theme-option" type="button" role="radio" aria-checked="false"><span class="theme-option-icon" aria-hidden="true">☀</span><span class="theme-option-copy"><strong>Terang</strong><small>Selalu gunakan tema terang</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+              <button id="themeDarkBtn" class="theme-option" type="button" role="radio" aria-checked="false"><span class="theme-option-icon" aria-hidden="true">☾</span><span class="theme-option-copy"><strong>Gelap</strong><small>Selalu gunakan tema gelap</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+            </div>
+          </section>
+          <section class="card settings-card settings-activity">
+            <div class="settings-card-head"><div><span class="eyebrow">AKSES CEPAT</span><h2>Aktivitas &amp; pintasan</h2><p>Buka log atau minta launcher Android menambahkan Stoky ke layar utama. Launcher akan meminta konfirmasi.</p></div></div>
+            <div class="settings-action-row"><button id="settingsActivityBtn" class="btn btn-soft" type="button" data-view="viewLogs">Buka log aktivitas <span aria-hidden="true">→</span></button><button id="shortcutBtn" class="btn btn-soft" type="button">Tambah ke layar utama</button></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <span id="footerStoreName" style="font-weight:700">Toko Sparepart</span> &bull; Penyimpanan lokal &bull; AI nota membutuhkan internet
+  </footer>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav" aria-label="Navigasi Bawah">
+    <button class="m-tab" type="button" data-view="viewSearch" aria-label="Cari barang"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Cari</span></button>
+    <button class="m-tab" type="button" data-view="viewStock" aria-label="Daftar stok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span>Stok</span></button>
+    <button class="m-tab active home-tab" type="button" data-view="viewDashboard" aria-label="Home" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Home</span></button>
+    <button class="m-tab" type="button" data-view="viewCart" aria-label="Kasir"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span>Kasir</span><span id="mobBadge" class="m-badge hidden">0</span></button>
+    <button class="m-tab settings-tab" type="button" data-view="viewSettings" aria-label="Pengaturan" title="Pengaturan"><svg class="settings-gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.7 2.8h4.6l.55 2.25a7.6 7.6 0 0 1 1.55.9l2.2-.8 2.3 4-1.65 1.65a7.4 7.4 0 0 1 0 1.8l1.65 1.65-2.3 4-2.2-.8a7.6 7.6 0 0 1-1.55.9l-.55 2.25H9.7l-.55-2.25a7.6 7.6 0 0 1-1.55-.9l-2.2.8-2.3-4 1.65-1.65a7.4 7.4 0 0 1 0-1.8L3.1 9.15l2.3-4 2.2.8a7.6 7.6 0 0 1 1.55-.9L9.7 2.8Z"/><circle cx="12" cy="11.7" r="3.05"/></svg><span class="sr-only">Pengaturan</span></button>
+  </nav>
+
+  <!-- MODAL: AMBANG STOK -->
+  <div id="thresholdModal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="thresholdTitle">
+    <div class="modal sm">
+      <div class="modal-head"><h2 id="thresholdTitle">Pengaturan Ambang Stok</h2><button class="ico-btn" type="button" onclick="closeModal('thresholdModal')" aria-label="Tutup">&times;</button></div>
+      <form id="thresholdForm">
+        <div class="modal-body">
+          <p class="threshold-help">Tetapkan nilai default untuk barang baru. Setiap barang tetap dapat memiliki batas sendiri lewat Edit Barang.</p>
+          <div class="form-grid">
+            <div class="field"><label for="defaultLowInput">Menipis jika stok ≤ (pcs)</label><input id="defaultLowInput" class="input num" type="number" min="0" step="1" required /></div>
+            <div class="field"><label for="defaultSafeInput">Aman mulai dari (pcs)</label><input id="defaultSafeInput" class="input num" type="number" min="1" step="1" required /></div>
+          </div>
+          <label class="threshold-apply"><input id="applyThresholdsAll" type="checkbox" /><span><strong>Terapkan juga ke semua barang yang sudah ada</strong><small>Tanpa centang, perubahan hanya menjadi default untuk barang baru.</small></span></label>
+          <p class="threshold-help">Status: Habis = 0, Menipis = sampai batas menipis, Belum aman = di antaranya, Aman = mencapai batas aman. Batas aman wajib lebih tinggi.</p>
+        </div>
+        <div class="modal-foot"><button class="btn" type="button" onclick="closeModal('thresholdModal')">Batal</button><button class="btn btn-primary" type="submit">Simpan Ambang</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NAMA TOKO -->
+  <div id="storeModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal sm">
+      <div class="modal-head"><h2>Nama Toko</h2><button class="ico-btn" type="button" onclick="closeModal('storeModal')">&times;</button></div>
+      <form id="storeForm">
+        <div class="modal-body">
+          <div class="field"><label for="storeInput">Nama Toko</label><input id="storeInput" class="input" required maxlength="80" /></div>
+          <p style="font-size:12px;color:var(--muted)">Otomatis sinkron ke judul tab, header, label cetak, CSV, dan backup JSON.</p>
+        </div>
+        <div class="modal-foot"><button class="btn" type="button" onclick="closeModal('storeModal')">Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT CSV -->
+  <div id="exportModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal lg">
+      <div class="modal-head"><h2>Export CSV</h2><button class="ico-btn" type="button" onclick="closeModal('exportModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Cakupan Data</label>
+          <div id="scopeGroup" class="scope-grid">
+            <button class="scope-btn active" type="button" data-scope="ALL">Semua</button>
+            <button class="scope-btn" type="button" data-scope="FILTERED">Terfilter</button>
+            <button class="scope-btn" type="button" data-scope="LOW_OUT">Kritis</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="expPreset">Preset Kolom</label>
+            <select id="expPreset" class="select">
+              <option value="FULL">Lengkap + Margin</option>
+              <option value="KASIR">Kasir</option>
+              <option value="REIMPORT">Import Ulang</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expDelim">Pemisah</label>
+            <select id="expDelim" class="select">
+              <option value=";">Titik Koma (;)</option>
+              <option value=",">Koma (,)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="expFilename">Nama File</label>
+          <input id="expFilename" class="input" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="contoh: stok-toko-semua.csv" />
+          <span id="expFilenameHint" class="filename-hint" aria-live="polite">Nama file akan diakhiri .csv.</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
+            <input id="expBom" type="checkbox" checked />
+            <span>UTF-8 BOM (Excel)</span>
+          </label>
+          <span id="expCount" class="mono" style="font-size:12px;color:var(--muted)">0 baris</span>
+        </div>
+        <div class="preview-scroll">
+          <table class="preview-table" style="min-width:540px">
+            <thead id="expHead"></thead>
+            <tbody id="expBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn" type="button" onclick="closeModal('exportModal')">Batal</button><button id="downloadCsvBtn" class="btn btn-primary" type="button">Download CSV</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRUD -->
+  <div id="crudModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h2 id="crudTitle">Tambah Barang</h2><button class="ico-btn" type="button" onclick="closeModal('crudModal')">&times;</button></div>
+      <form id="crudForm">
+        <div class="modal-body">
+          <input type="hidden" id="cId" />
+          <div class="field"><label for="cName">Nama Barang *</label><input id="cName" class="input" required /></div>
+          <div class="form-grid">
+            <div class="field"><label for="cSku">SKU</label><input id="cSku" class="input mono" /></div>
+            <div class="field"><label for="cQty">Stok *</label><input id="cQty" class="input num" type="number" min="0" required value="1" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="cCat">Kategori</label><select id="cCat" class="select"><option>LCD</option><option>Baterai</option><option>Fleksibel</option><option>Papan Cas</option><option>Tombol Luar</option><option>Aksesoris</option><option>Lainnya</option></select></div>
+            <div class="field"><label for="cPhoneBrand">Merek HP</label><input id="cPhoneBrand" class="input" placeholder="Contoh: Oppo / Realme" /></div><div class="field"><label for="cBrand">Merek Part</label><input id="cBrand" class="input" placeholder="Contoh: Black Meetoo / ORI Super" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="cMinQty">Menipis jika stok ≤ (pcs)</label><input id="cMinQty" class="input num" type="number" min="0" step="1" required /></div>
+            <div class="field"><label for="cSafeQty">Aman mulai dari (pcs)</label><input id="cSafeQty" class="input num" type="number" min="1" step="1" required /></div>
+          </div>
+          <p class="threshold-help">Atur ambang khusus barang ini. Batas aman harus lebih tinggi daripada batas menipis.</p>
+          <div class="form-grid">
+            <div class="field"><label for="cBuy">Modal (Rp)</label><input id="cBuy" class="input num" type="number" min="0" step="500" value="0" /></div>
+            <div class="field"><label for="cSell">Jual (Rp)</label><input id="cSell" class="input num" type="number" min="0" step="500" value="0" /></div>
+          </div>
+          <div class="field"><label for="cNotes">Catatan</label><textarea id="cNotes" class="textarea" rows="2"></textarea></div>
+        </div>
+        <div class="modal-foot"><button class="btn" type="button" onclick="closeModal('crudModal')">Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI -->
+  <div id="confirmModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal sm">
+      <div class="modal-head"><h2 id="cfTitle">Konfirmasi</h2></div>
+      <div class="modal-body"><p id="cfMsg" class="item-name-wrap" style="font-size:13.5px;color:var(--text-2)"></p></div>
+      <div class="modal-foot"><button class="btn" type="button" onclick="closeModal('confirmModal')">Batal</button><button id="cfOk" class="btn btn-danger" type="button">Ya, Lanjutkan</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPOR FOTO / CSV -->
+  <div id="importModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal lg">
+      <div class="modal-head"><h2>Impor Foto / CSV</h2><button class="ico-btn" type="button" onclick="closeModal('importModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="seg-tabs">
+          <button class="seg-tab active" type="button" data-pane="pPhoto">Foto / Catatan</button>
+          <button class="seg-tab" type="button" data-pane="pCsv">CSV / TXT</button>
+        </div>
+        <div id="pPhoto" class="tab-pane active">
+          <div class="receipt-pick">
+            <div class="receipt-pick-title">Pilih sumber nota</div>
+            <div class="receipt-pick-actions">
+              <button id="chooseReceiptPhotosBtn" class="btn btn-primary receipt-pick-btn" type="button"><span aria-hidden="true">▣</span> Buka Galeri / Pilih Foto</button>
+              <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
+              <label class="btn receipt-pick-btn" for="photoCameraInput"><span aria-hidden="true">◎</span> Ambil Foto</label>
+              <input id="photoCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </div>
+            <div id="photoLabel" class="receipt-file-label">Belum ada foto nota dipilih</div>
+            <div class="receipt-pick-hint">Bisa memilih gambar dari penyimpanan atau membuka kamera untuk memotret nota langsung.</div>
+          </div>
+          <div id="ocrStatus" class="ocr-status" role="status">Siap membaca nota secara lokal. Pilih foto, lalu tekan “Baca Nota (OCR)”.</div>
+          <textarea id="photoText" class="textarea" rows="5" placeholder="Teks hasil pembacaan nota akan muncul di sini. Kamu juga bisa mengoreksinya sebelum diproses."></textarea>
+          <div class="ocr-actions"><button id="runOcrBtn" class="btn btn-primary" type="button">✦ Baca Nota (OCR)</button><button id="runAiBtn" class="btn" type="button">✧ Baca Nota dengan AI</button><button id="processPhotoBtn" class="btn" type="button">Buat Pratinjau</button></div>
+          <div class="receipt-pick-hint" style="margin-top:7px">OCR lokal mencoba gambar kontras normal dan hitam-putih, lalu memilih hasil yang paling cocok dengan pola barang, jumlah, harga, dan Total nota. Periksa serta edit baris kuning di pratinjau sebelum menyimpan. Foto diproses di perangkat; OCR browser memuat mesin Tesseract dari CDN bila diperlukan. Tombol AI adalah fitur terpisah yang mengirim foto ke Worker/Gemini dan membutuhkan internet.</div>
+        </div>
+        <div id="pCsv" class="tab-pane">
+          <label class="dropzone" for="csvInput"><input id="csvInput" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" /><strong>Pilih File CSV / TXT</strong><span style="font-size:11.5px;color:var(--muted)">Pemisah koma (,) atau titik koma (;)</span></label>
+          <p class="csv-template-note">Template memakai header yang langsung cocok dengan impor StokHP. Isi kolom dan simpan sebagai CSV UTF-8, baris kosong otomatis diabaikan.</p>
+          <div style="display:flex;justify-content:flex-end"><button id="tplBtn" class="btn btn-sm" type="button">Unduh Template CSV</button></div>
+        </div>
+        <div id="previewBox" class="preview-box">
+          <div id="previewSkuWarning" class="pv-sku-warning hidden"></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+            <span style="font-size:12px;font-weight:700">Konflik Nama Sama:</span>
+            <select id="conflictMode" class="select" style="width:auto;height:32px;font-size:12px">
+              <option value="MERGE">Gabung (+Stok)</option>
+              <option value="OVERWRITE">Timpa Data</option>
+              <option value="SKIP">Lewati</option>
+            </select>
+          </div>
+          <div class="preview-scroll"><table class="preview-table"><thead><tr><th>Nama</th><th>Kategori</th><th>Merek HP</th><th>Merek Part</th><th>Stok</th><th>Menipis ≤</th><th>Aman ≥</th><th>Modal</th><th>Jual</th><th></th></tr></thead><tbody id="prevBody"></tbody></table></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="btn" type="button" onclick="closeModal('importModal')">Tutup</button><button id="commitImportBtn" class="btn btn-primary" type="button" disabled>Masukkan ke Stok</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LABEL & BARCODE -->
+  <div id="labelModal" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal lg">
+      <div class="modal-head"><h2>Cetak Label &amp; Barcode</h2><button class="ico-btn" type="button" onclick="closeModal('labelModal')">&times;</button></div>
+      <div class="modal-body"><div id="labelGrid" class="label-grid"></div></div>
+      <div class="modal-foot"><button class="btn" type="button" onclick="closeModal('labelModal')">Tutup</button><button class="btn btn-primary" type="button" onclick="window.print()">Print</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGO TOKO -->
+  <div id="storeLogoModal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="storeLogoTitle">
+    <div class="modal sm logo-modal">
+      <div class="modal-head"><h2 id="storeLogoTitle">Logo Toko</h2><button class="ico-btn" type="button" onclick="closeModal('storeLogoModal')" aria-label="Tutup">&times;</button></div>
+      <div class="modal-body logo-editor">
+        <div class="logo-preview-frame"><svg id="storeLogoDefaultPreview" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="3"/><path d="M9 8h6M9 11.5h6M9 15h3.5" stroke="#74E3EA" stroke-width="1.7"/><path d="M10.5 18.3h3" stroke-width="1.4"/></svg><img id="storeLogoPreview" class="hidden" alt="Pratinjau logo toko" /></div>
+        <p class="logo-editor-hint">Pilih gambar logo. Gambar dipotong persegi dari tengah lalu ditampilkan bulat seperti foto profil di header. Format PNG, JPG, atau WebP, maksimal 5 MB. Logo disimpan hanya di perangkat ini.</p>
+        <input id="storeLogoFile" class="hidden" type="file" accept="image/png,image/jpeg,image/webp" />
+        <div class="logo-editor-actions"><button id="chooseStoreLogoBtn" class="btn btn-primary" type="button">Pilih gambar</button><button id="resetStoreLogoBtn" class="btn" type="button">Kembalikan logo bawaan</button></div>
+        <div id="storeLogoStatus" class="logo-editor-status" role="status" aria-live="polite">Logo bawaan sedang digunakan.</div>
+      </div>
+      <div class="modal-foot"><button id="cancelStoreLogoBtn" class="btn" type="button">Batal</button><button id="saveStoreLogoBtn" class="btn btn-primary" type="button">Simpan logo</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/00-errors.js"></script>
+  <script src="js/01-config.js"></script>
+  <script src="js/02-core.js"></script>
+  <script src="js/sku-utils.js"></script>
+  <script src="js/03-inventory.js"></script>
+  <script src="js/04-cart.js"></script>
+  <script src="js/csv-utils.js"></script>
+  <script src="js/backup-utils.js"></script>
+  <script src="js/05-export-settings.js"></script>
+  <script src="js/06a-receipt-parser.js"></script>
+  <script src="js/06b-ai-receipt.js"></script>
+  <script src="js/06c-image-enhance.js"></script>
+  <script src="js/06d-model-verify.js"></script>
+  <script src="js/06-receipt-ocr.js"></script>
+  <script src="js/07-ai.js"></script>
+  <script src="js/08-csv-import.js"></script>
+  <script src="js/09-init.js"></script>
+  <script src="js/10-suggestions-data.js"></script>
+  <script src="js/11-suggestions.js"></script>
+  <script src="js/12-smart-stock.js"></script>
+  <script src="js/13-swipe-tabs.js"></script>
+</body>
+</html>
