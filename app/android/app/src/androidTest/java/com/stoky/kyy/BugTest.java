@@ -90,6 +90,33 @@ public class BugTest {
         app.close();
     }
 
+    /** Isi berkas dari Rust harus sama dengan hasil JavaScript untuk semua pilihan ekspor. */
+    @Test
+    public void rustExportMatchesJs() throws Exception {
+        start("void 0");
+        js(STOCK + "; items.push({id:'b',sku:'SKU-002',name:'=Baterai; \"BN59\"',category:'Baterai',qty:0,buy_price:10.5,sell_price:7,notes:'a\\nb'}); renderAll()");
+        assertEquals("true", js("!!(window.StokyRust && StokyRust.exportCsv && StokyRust.makeBackup)"));
+        assertEquals("\"\"", js("(function(){ const beda=[]; for (const p of ['FULL','KASIR','REIMPORT']) for (const s of ['ALL','LOW_OUT']) for (const d of [';', ',']) {"
+            + " $('expPreset').value=p; expScope=s; const e=getExportData();"
+            + " const r=JSON.parse(StokyRust.exportCsv(JSON.stringify(s==='ALL'?items:items.filter(i=>statusOf(i)!=='OK')), JSON.stringify({scope:'ALL',preset:$('expPreset').value,store:storeName,delimiter:d,bom:true,low:stockSettings.low,safe:stockSettings.safe}))).ok;"
+            + " const js='\\uFEFF'+serializeCsv([e.headers,...e.rows],d);"
+            + " if (!r || r.csv!==js || buildCsvContent(d,true)!==js) beda.push(p+'/'+s+'/'+d); } return beda.join(); })()"));
+        assertEquals("true", js("(function(){ const urut=v=>Array.isArray(v)?v.map(urut):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,urut(v[k])])):v;"
+            + " const a=JSON.parse(buildBackupContent()), b=JSON.parse(JSON.stringify(buildBackupPayload(storeName,items,stockSettings,new Date(a.meta.exportedAt))));"
+            + " return JSON.stringify(urut(a))===JSON.stringify(urut(b)); })()"));
+        app.close();
+    }
+
+    /** Karakter rusak tidak terbaca Rust: berkas harus tetap lengkap lewat cadangan JavaScript. */
+    @Test
+    public void exportFallsBackForBrokenText() throws Exception {
+        start("void 0");
+        js(STOCK + "; items[0].name='LCD \\ud800'; $('expPreset').value='KASIR'; expScope='ALL'");
+        assertEquals("true", js("buildCsvContent(';',false).includes('SKU-001')"));
+        assertEquals("1", js("JSON.parse(buildBackupContent()).items.length"));
+        app.close();
+    }
+
     @Test
     public void b02CsvWithoutSkuColumn() throws Exception {
         start("void 0");
