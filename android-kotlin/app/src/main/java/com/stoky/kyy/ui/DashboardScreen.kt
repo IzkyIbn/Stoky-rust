@@ -37,8 +37,13 @@ fun DashboardScreen(vm: StokViewModel) {
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StockStatus.entries.forEach { Stat(it.label, "${counts[it] ?: 0}", Modifier.weight(1f)) }
+            // Dua kolom agar label status tidak terpotong di layar sempit.
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                StockStatus.entries.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { Stat(it.label, "${counts[it] ?: 0}", Modifier.weight(1f)) }
+                    }
+                }
             }
         }
         item { Stat("Modal tertanam", rp(asset), Modifier.fillMaxWidth()) }

@@ -41,7 +41,10 @@ fun StockScreen(vm: StokViewModel) {
     val shown = vm.data.items.filter {
         it.matches(query) && (category == null || it.category == category) && (status == null || statuses[it.id]?.name == status)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Pencarian dan filter ikut tergulir agar daftar mendapat seluruh layar.
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      item {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Cari nama, SKU, merek") }, singleLine = true)
         Chips(listOf<Pair<String, String?>>("Semua" to null) + CATS.map { it to it }, category) { category = it }
         Chips(listOf<Pair<String, String?>>("Semua status" to null) + StockStatus.entries.map { it.label to it.name }, status) { status = it }
@@ -49,7 +52,8 @@ fun StockScreen(vm: StokViewModel) {
             Text("${shown.size} dari ${vm.data.items.size} barang")
             Button({ editing = Item(id = "", sku = "", name = "", category = "LCD", qty = 1, minQty = vm.data.low.toLong(), safeQty = vm.data.safe.toLong()) }, Modifier.testTag("tambah")) { Text("Tambah") }
         }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        }
+      }
             items(shown, key = { it.id }) { item ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
@@ -64,7 +68,6 @@ fun StockScreen(vm: StokViewModel) {
                     }
                 }
             }
-        }
     }
     editing?.let { item -> ItemDialog(item, { editing = null }) { draft -> vm.saveItem(draft).also { if (it == null) editing = null } } }
     deleting?.let { item ->
