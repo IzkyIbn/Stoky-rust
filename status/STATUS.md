@@ -79,6 +79,10 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 - Ikon antarmuka memakai Lucide 0.468.0 (ISC); logo header dan ikon launcher baru.
 - Uji di HP asli: isi secret `FIREBASE_SA` (JSON service account proyek Firebase; aktifkan Cloud Testing API dan Cloud Tool Results API), lalu push commit berpesan `[hp]`. Belum pernah dijalankan.
 
+## Baca nota AI di emulator (PR #25)
+
+- Berhasil lewat model cadangan Workers AI (llama 3.2 vision): 3 baris, total cocok. Gemini menolak dengan HTTP 429 (kuota gratis habis), sehingga pemeriksaan merek/tipe gagal.
+
 ## Hasil pemeriksaan terakhir
 
 - Tes paritas Rust: 19/19 (komputer dan emulator Android).
