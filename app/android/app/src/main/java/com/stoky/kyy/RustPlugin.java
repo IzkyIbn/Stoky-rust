@@ -29,6 +29,12 @@ public class RustPlugin extends Plugin {
             public String analyzeReceipt(String raw, String known) { return StokyCore.nativeAnalyzeReceipt(raw, known); }
 
             @JavascriptInterface
+            public String suggestions(String candidates, String sources, String stock, int low) { return StokyCore.nativeSuggestions(candidates, sources, stock, low); }
+
+            @JavascriptInterface
+            public String restockEntry(String candidate, String now) { return StokyCore.nativeRestockEntry(candidate, now); }
+
+            @JavascriptInterface
             public String importCsv(String text, String opts) { return StokyCore.nativeImportCsv(text, opts); }
 
             @JavascriptInterface

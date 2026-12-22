@@ -13,6 +13,8 @@ const suggestionSourceLinks = keys => (keys || []).map(key => {
   return `<a class="suggest-source-link" href="${suggestionEscape(source.url)}" target="_blank" rel="noopener noreferrer">${suggestionEscape(source.label)} ↗</a>`;
 }).join('');
 const suggestionConfidenceClass = item => /rendah/i.test(item.confidence || '') ? 'low' : /tinggi/i.test(item.confidence || '') ? 'high' : 'mid';
+// Di APK sinyal stok dan prioritas dihitung inti Rust selama satu kali render; null = pakai JavaScript.
+let suggestionNative = null;
 const suggestionCategoryMatch = (inventory, item) => {
   const category = String(inventory?.category || '').toLowerCase();
   const name = String(inventory?.name || '').toLowerCase();
@@ -38,6 +40,8 @@ const suggestionThreshold = stock => {
   return Number.isFinite(raw) && raw >= 0 ? raw : fallback;
 };
 const suggestionInventorySignal = item => {
+  const fromRust = suggestionNative && suggestionNative.get(item.id);
+  if (fromRust) return { ...fromRust.signal, matches: fromRust.signal.matches.map(row => ({ ...row, stock: items[row.index] })) };
   const matches = suggestionInventoryMatches(item);
   if (!matches.length) return { matches: [], rank: 0, label: 'Belum ada SKU kategori/model yang cocok terdeteksi di stok' };
   const rows = matches.map(stock => {
@@ -53,6 +57,8 @@ const suggestionInventorySignal = item => {
 };
 const suggestionEvidenceCount = item => (item.partEvidenceSources || []).filter(key => !!SUGGESTION_SOURCES[key]).length;
 const suggestionPriority = item => {
+  const fromRust = suggestionNative && suggestionNative.get(item.id);
+  if (fromRust) return fromRust.priority;
   const stock = suggestionInventorySignal(item);
   const confidence = /rendah/i.test(item.confidence || '') ? 0 : /tinggi/i.test(item.confidence || '') ? 2 : 1;
   return stock.rank * 10000 + suggestionEvidenceCount(item) * 100 + confidence;
@@ -98,7 +104,14 @@ const suggestionRenderSaved = () => {
     button.setAttribute('aria-label', already ? 'Kandidat sudah tersimpan' : `Simpan ${button.closest('.suggest-card')?.querySelector('.suggest-identity-field strong')?.textContent || 'kandidat'} ke daftar restock`);
   });
 };
+const suggestionRankNative = () => {
+  const low = Number(stockSettings.low);
+  if (typeof rustCall !== 'function' || !Number.isInteger(low) || low < 0 || !Array.isArray(items)) return null;
+  const ranked = rustCall('suggestions', JSON.stringify(SUGGESTION_ITEMS), JSON.stringify(SUGGESTION_SOURCES), JSON.stringify(items), low);
+  return ranked ? new Map(ranked.map(row => [row.id, row])) : null;
+};
 const suggestionRender = () => {
+  suggestionNative = suggestionRankNative();
   const groups = { lcd: $('suggestionCardsLCD'), battery: $('suggestionCardsBattery'), other: $('suggestionCardsOther') };
   Object.entries(groups).forEach(([category, container]) => {
     if (!container) return;
@@ -107,6 +120,7 @@ const suggestionRender = () => {
     const count = document.querySelector(`[data-suggestion-count="${category}"]`);
     if (count) count.textContent = `${candidates.length} kandidat`;
   });
+  suggestionNative = null;
   $('suggestionSources').innerHTML = `<p>Ditinjau ${suggestionEscape(SUGGESTION_RESEARCH_DATE)}. Jumlah sumber hanya menunjukkan referensi kode/model, bukan angka penjualan. Sumber resmi dipisahkan dari katalog/marketplace pihak ketiga.</p>${Object.values(SUGGESTION_SOURCES).map(source => `<a class="suggest-source-link" href="${suggestionEscape(source.url)}" target="_blank" rel="noopener noreferrer">${suggestionEscape(source.label)} ↗</a>`).join('')}`;
   suggestionRenderSaved();
 };
@@ -119,7 +133,7 @@ const suggestionSaveConfirmed = id => {
   openConfirm('Simpan kandidat restock?', `Simpan “${title}” ke daftar pengingat? Ini hanya menyimpan kandidat lokal, tidak menambah SKU dan tidak mengubah jumlah stok.`, () => {
     const current = suggestionLoadList();
     if (current.some(x => x.id === item.id)) return;
-    current.unshift(suggestionRestockEntry(item));
+    current.unshift((typeof rustCall === 'function' && rustCall('restockEntry', JSON.stringify(item), new Date().toISOString())) || suggestionRestockEntry(item));
     try { localStorage.setItem(K_SUGGESTION_LIST, JSON.stringify(current)); }
     catch (_) { toast('Penyimpanan penuh. Kandidat belum tersimpan.'); return; }
     suggestionRenderSaved();
