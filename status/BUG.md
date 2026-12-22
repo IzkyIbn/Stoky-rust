@@ -1,6 +1,6 @@
 # Daftar Bug
 
-Diperbarui: 22 Desember 2026
+Diperbarui: 23 Desember 2026
 
 ## Diperbaiki di branch `fix/bug-b01-b04`, belum dirilis (Stoky yang dipakai sekarang masih terdampak)
 
