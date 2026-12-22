@@ -13,6 +13,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeoutException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
@@ -28,17 +30,26 @@ public class OcrTest {
     }
 
     private String js(ActivityScenario<MainActivity> app, String code, long timeoutSeconds) throws Exception {
-        final CountDownLatch done = new CountDownLatch(1);
-        final String[] out = new String[1];
-        app.onActivity(a -> a.getBridge().getWebView().evaluateJavascript(code, v -> {
-            out[0] = v;
-            done.countDown();
-        }));
-        if (!done.await(timeoutSeconds, TimeUnit.SECONDS)) {
-            throw new AssertionError("Evaluasi JavaScript timeout: " + code);
+        FutureTask<String> task = new FutureTask<>(() -> {
+            final CountDownLatch done = new CountDownLatch(1);
+            final String[] out = new String[1];
+            app.onActivity(a -> a.getBridge().getWebView().evaluateJavascript(code, v -> {
+                out[0] = v;
+                done.countDown();
+            }));
+            if (!done.await(timeoutSeconds, TimeUnit.SECONDS)) {
+                throw new AssertionError("Evaluasi JavaScript timeout: " + code);
+            }
+            if (out[0] == null) throw new AssertionError("Evaluasi JavaScript tidak mengembalikan hasil");
+            return out[0];
+        });
+        new Thread(task, "ocr-webview-js").start();
+        try {
+            return task.get(timeoutSeconds + 2, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            task.cancel(true);
+            throw new AssertionError("Pemanggilan WebView tidak kembali dalam batas waktu: " + code, e);
         }
-        if (out[0] == null) throw new AssertionError("Evaluasi JavaScript tidak mengembalikan hasil");
-        return out[0];
     }
 
     @Test
