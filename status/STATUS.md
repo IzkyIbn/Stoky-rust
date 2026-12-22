@@ -74,6 +74,11 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 - Baca nota AI masih gagal di emulator: token Worker belum cocok (U-03/M-01).
 - Uji acak tambahan: 96 putaran tanpa beda (transaksi, SKU, nota AI belum).
 
+## Ikon modern dan uji HP asli (#24)
+
+- Ikon antarmuka memakai Lucide 0.468.0 (ISC); logo header dan ikon launcher baru.
+- Uji di HP asli: isi secret `FIREBASE_SA` (JSON service account proyek Firebase; aktifkan Cloud Testing API dan Cloud Tool Results API), lalu push commit berpesan `[hp]`. Belum pernah dijalankan.
+
 ## Hasil pemeriksaan terakhir
 
 - Tes paritas Rust: 19/19 (komputer dan emulator Android).
