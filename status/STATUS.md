@@ -11,7 +11,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 |---|---|
 | Transaksi, simpan/hapus barang, kasir | Memakai Rust di APK |
 | Impor CSV, restore, ekspor, olah nota OCR/AI, saran sparepart | Memakai Rust di APK |
-| Perbaikan Kesehatan Data (gabung semua, rapikan SKU, SKU kembar) | Issue #14, branch `fitur/kesehatan-data-rust` |
+| Perbaikan Kesehatan Data (gabung semua, rapikan SKU, SKU kembar) | Memakai Rust di APK (PR #15, issue #14 ditutup; CI lulus) |
 | Ringkasan Kesehatan Data, gabung satu kelompok, CSV bersih | Masih JavaScript |
 | Pencarian/filter, dasbor, verifikasi tipe HP, koreksi merek OCR, penajaman foto | Masih JavaScript |
 
