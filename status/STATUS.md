@@ -7,7 +7,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 sudah merged (T7-04/T7-05 resolved; tes paritas 20/20 lulus; APK debug/emulator dan release-check terverifikasi di CI). PR #33 sudah merged: draft Release kini memakai catatan otomatis + instruksi migrasi dan peringatan token AI. Issue #32 tetap terbuka sampai draft rilis nyata dibuat dan diverifikasi.
+**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 sudah merged (T7-04/T7-05 resolved; tes paritas 20/20 lulus; APK debug/emulator dan release-check terverifikasi di CI). PR #33 sudah merged: draft Release kini memakai catatan otomatis + instruksi migrasi dan peringatan token AI. Issue #32 tetap terbuka sampai draft rilis nyata dibuat dan diverifikasi. Post-merge CI #51134885854 lulus seluruhnya; cache keystore hit dan fingerprint debug stabil `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`.
 
 Sebelum mulai:
 1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
@@ -87,7 +87,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 
 - Tes paritas Rust: 20/20 (komputer dan emulator Android; termasuk U+0085 dan Infinity).
 - Tes JavaScript aplikasi: lulus.
-- CI commit `dc8a5b4`: lulus.
+- CI pascamerge #51134885854: seluruh job lulus; APK debug/emulator dan release-check sukses. Keystore cache hit; fingerprint debug `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`.
 - HP sungguhan: **belum diuji**.
 
 ## Hal yang perlu diketahui
@@ -99,7 +99,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
 - Diperbaiki di Rust: T7-01 pemangkasan spasi beda pada U+FEFF/U+0085; T7-02 keranjang menambah qty untuk barang yang sudah tidak ada; T7-03 angka `0x..`/`0b..` pada form.
-- T7-04/T7-05 resolved di PR #31; post-merge CI sedang berjalan.
+- T7-04/T7-05 resolved di PR #31; post-merge CI #51134885854 lulus.
 - U+0085 dan Infinity kini dicakup oleh regresi dan input parity fuzz di PR #31. Pengecualian tersisa: SKU bernomor sangat besar (inti membatasi 10^12), checkout keranjang kosong. Transaksi diuji dengan data yang sudah dirapikan saat dimuat.
 
 ## Langkah berikutnya
