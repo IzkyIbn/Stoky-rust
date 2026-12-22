@@ -1322,7 +1322,7 @@
       "qtyPrinted": 19
      }
     ],
-    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓"
+    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · total kuantitas sesuai; periksa tiap baris"
    }
   },
   {
@@ -1937,7 +1937,7 @@
       "qtyPrinted": 19
      }
     ],
-    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓"
+    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · total kuantitas sesuai; periksa tiap baris"
    }
   },
   {
@@ -5371,7 +5371,7 @@
        "qtyPrinted": 19
       }
      ],
-     "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓"
+     "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · total kuantitas sesuai; periksa tiap baris"
     },
     "confidence": 70
    }
@@ -8439,7 +8439,7 @@
       "duplicateKept": false
      }
     ],
-    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓",
+    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · total kuantitas sesuai; periksa tiap baris",
     "droppedRows": 0
    }
   },
@@ -9154,7 +9154,7 @@
       "duplicateKept": false
      }
     ],
-    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · kuantitas cocok ✓",
+    "summary": "15 baris barang · kuantitas 19 · jumlah harga Rp 1.404.000 · total cocok Rp 1.404.000 ✓ · total kuantitas sesuai; periksa tiap baris",
     "droppedRows": 0
    }
   }
@@ -9324,7 +9324,7 @@
       "duplicateKept": false
      }
     ],
-    "summary": "3 baris barang · kuantitas 4 · jumlah harga Rp 250.000 · total cocok Rp 250.000 ✓ · kuantitas cocok ✓ · 1 baris harganya belum terbukti (satuan × qty ≠ subtotal), cek manual · 1 baris tanpa harga · 1 baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel)",
+    "summary": "3 baris barang · kuantitas 4 · jumlah harga Rp 250.000 · total cocok Rp 250.000 ✓ · total kuantitas sesuai; periksa tiap baris · 1 baris harganya belum terbukti (satuan × qty ≠ subtotal), cek manual · 1 baris tanpa harga · 1 baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel)",
     "droppedRows": 1
    }
   },
@@ -9491,7 +9491,7 @@
       "duplicateKept": true
      }
     ],
-    "summary": "3 baris barang · kuantitas 5 · jumlah harga Rp 450.000 · total cocok Rp 450.000 ✓ · kuantitas cocok ✓ · PERIKSA: 1 baris sama dengan baris lain (nota yang sama terpilih dua kali? Jika ya, hapus salah satunya agar stok tidak dobel) · PERIKSA: baris kembar antar foto tidak dibuang karena jumlahnya sudah cocok dengan nota",
+    "summary": "3 baris barang · kuantitas 5 · jumlah harga Rp 450.000 · total cocok Rp 450.000 ✓ · total kuantitas sesuai; periksa tiap baris · PERIKSA: 1 baris sama dengan baris lain (nota yang sama terpilih dua kali? Jika ya, hapus salah satunya agar stok tidak dobel) · PERIKSA: baris kembar antar foto tidak dibuang karena jumlahnya sudah cocok dengan nota",
     "droppedRows": 0
    }
   },
