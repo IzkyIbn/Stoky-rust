@@ -240,6 +240,13 @@ jobs:
         with:
           draft: true
           generate_release_notes: true
+          body: |
+            ## Catatan migrasi
+            - Buat Backup JSON sebelum memasang versi ini.
+            - Tanda tangan APK release berbeda dari Stoky lama; bila Android menolak pembaruan langsung, ekspor Backup JSON, copot aplikasi lama, pasang APK ini, lalu pulihkan Backup JSON.
+            - Log aktivitas tidak termasuk dalam Backup JSON.
+            ## Keamanan
+            - Tinjau otorisasi AI sebelum menerbitkan Release publik: token statis yang disuntikkan ke APK dapat diekstrak.
           name: Stoky ${{ github.ref_name }}
           files: app/android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
