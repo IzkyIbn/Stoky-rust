@@ -5,7 +5,7 @@
 // Selain mem-parsing, modul ini: memperbaiki salah baca OCR yang aman, mencocokkan dengan nama yang sudah
 // ada di stok, memeriksa hitungan per nota (bukan global), dan memberi tanda pada baris yang meragukan.
 
-const RECEIPT_KEYWORDS = 'LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD|BATERAI|BATRE|BATTERY|FLEX|FLEXIBLE|PAPAN|TOMBOL|KONEKTOR|KAMERA|SPEAKER|BUZZER|MIC|HOUSING|BACKDOOR|TUTUP|ANTENA|SENSOR|KACA|CASING|FRAME|SOKET|VIBRATOR|CHARGER|KABEL';
+const RECEIPT_KEYWORDS = 'LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD|BATERAI|BATRE|BATTERY|FLEX|FLEXIBLE|FLEXI|PAPAN|TOMBOL|KONEKTOR|KAMERA|SPEAKER|BUZZER|MIC|HOUSING|BACKDOOR|TUTUP|ANTENA|SENSOR|KACA|CASING|FRAME|SOKET|VIBRATOR|CHARGER|KABEL';
 const RECEIPT_START = new RegExp('^[^A-Za-z0-9]*(?:(\\d{1,2})[^A-Za-z0-9]*)?(' + RECEIPT_KEYWORDS + ')(?![A-Za-z])', 'i');
 const RECEIPT_SKIP = /^[^A-Za-z0-9]*(tot\w*|subtotal|grand|jumlah|tunai|cash|kembali|diskon|ppn|pembayaran|terima kasih|daftar item|no\s+item|item\s|qty|harga)/i;
 const RECEIPT_TERM = /\bBLACK(?:\s+BLACK)?(?:\s+UNIVERSAL)?\s+(?:ORI(?:\s+SUPER)?|OG\s+SUPER|MEETOO)(?:\s*\/\s*\d+(?:\s*\/\s*\d+)*)?/i;
