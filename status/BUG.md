@@ -49,6 +49,16 @@ Belum ada yang diuji di HP sungguhan.
 | Pemeriksaan data uji di CI tidak bisa gagal | Perintah cadangan yang menutupi kegagalan dihapus |
 | Warning Node 20 di CI | Action dinaikkan ke versi terbaru |
 
+## Temuan uji acak (branch `uji/tahap-7`)
+
+| ID | Tingkat | Masalah | Keadaan |
+|---|---|---|---|
+| T7-01 | Low | Pemangkasan spasi Rust beda dari JavaScript (U+FEFF, U+0085): SKU, pindai, riwayat, simpan. | Diperbaiki |
+| T7-02 | Low | `add` di kasir menambah jumlah walau barangnya sudah tidak ada. | Diperbaiki |
+| T7-03 | Low | Angka `0x..`, `0b..`, `0o..`, `Infinity` dibaca beda dari `Number()`. | Diperbaiki |
+| T7-04 | Informational | Nota AI: regex `\s` menganggap U+0085 spasi, JavaScript tidak. | Terbuka |
+| T7-05 | Informational | Simpan barang dengan teks "Infinity": Rust menulis 0, JavaScript menyimpan Infinity (menjadi null). | Terbuka |
+
 ## Keamanan
 
 Tinjau visibilitas repo dan ganti nilai token AI setelah pengujian.
