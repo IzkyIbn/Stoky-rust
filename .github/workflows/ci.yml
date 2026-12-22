@@ -125,7 +125,24 @@ jobs:
           node scripts/inject-ai-token.mjs www/js/01-config.js
           npx cap sync android
           cp android-native/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/
+      # Kunci debug tetap antar build, agar APK uji baru bisa menimpa yang lama (M-04). Tidak disimpan di repo.
+      - uses: actions/cache@v5
+        with: { path: ~/.android/debug.keystore, key: stoky-debug-keystore-v1 }
+      - name: Buat kunci debug bila cache kosong
+        run: |
+          mkdir -p ~/.android
+          test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Pastikan keystore debug dapat dibaca
+        run: keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey >/dev/null
       - run: cd app/android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Cocokkan sidik jari APK dengan keystore persisten
+        run: |
+          signer="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner"
+          keystore_cert="$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | sha256sum | awk '{print $1}')"
+          apk_cert="$("$signer" verify --print-certs app/android/app/build/outputs/apk/debug/app-debug.apk | awk '/certificate SHA-256 digest:/ {print $NF; exit}')"
+          test -n "$keystore_cert" && test "$keystore_cert" = "$apk_cert" || { echo "::error::APK tidak ditandatangani dengan keystore debug persisten"; exit 1; }
+          echo "::notice::Sidik APK uji SHA-256: $apk_cert"
       - uses: actions/upload-artifact@v7.0.2
         with: { name: stoky-uji-apk, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
       - name: Aktifkan KVM
