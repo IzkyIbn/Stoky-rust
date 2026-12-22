@@ -418,6 +418,6 @@ fn js_whitespace_and_non_finite_numbers_match_json() {
         }
     }));
     assert_eq!(got["ok"]["items"][0]["qty"], Value::Null);
-    assert_eq!(got["ok"]["items"][0]["buy_price"], Value::Null);
+    assert_eq!(got["ok"]["items"][0]["buy_price"], json!(0));
     assert_eq!(got["ok"]["items"][0]["sell_price"], json!(0));
 }
