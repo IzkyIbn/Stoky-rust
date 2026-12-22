@@ -14,16 +14,17 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 2 | SKU lanjutan, Kesehatan Data | Selesai | `core-rs/src/health.rs` |
 | 3 | Transaksi, riwayat, data lama | Selesai | `core-rs/src/tx.rs` |
 | 4 | Buat backup dan ekspor CSV | Selesai | `core-rs/src/export.rs` |
-| 5 | Sisa logika nota dan penajaman foto | Belum | |
+| 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Belum | |
 | 7 | Audit paritas seluruh inti | Belum | |
 | 8 | Sambungkan UI asli ke Rust, uji, rilis | Belum | |
 
 ## Hal yang perlu diketahui
 
-- "Selesai" berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji (16/16 tes).
+- "Selesai" berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji (18/18 tes).
   Aplikasi **belum memakainya**: di APK baru penomoran SKU yang dihitung Rust.
 - APK uji (folder `app/`) memakai UI asli Stoky, ID `com.stoky.kyy.uji`. Unduh dari artefak `stoky-uji-apk` di GitHub Actions.
 - `android-kotlin/` (UI Compose) tidak lagi dibangun.
 - `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
 - Tahap 4: isi backup sama dengan JavaScript, tetapi urutan kunci JSON diurutkan abjad. Belum disambungkan ke UI/JNI.
+- Tahap 5: skala gambar, JPEG, ML Kit, dan panggilan Worker tetap di sisi aplikasi; Rust hanya mengolah piksel mentah dan teks. Belum disambungkan ke UI/JNI.

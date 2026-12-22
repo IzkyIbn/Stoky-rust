@@ -1,7 +1,7 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
-use crate::{backup, catalog, category, csvutil, export, health, import, receipt, sku, stock, tx};
+use crate::{backup, catalog, category, csvutil, export, health, ocr, verify, import, receipt, sku, stock, tx};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -228,4 +228,16 @@ pub fn make_backup(items: &str, opts: &str) -> String {
 
 pub fn export_logs(logs: &str) -> String {
     ok(&export::log_csv(&list(logs)))
+}
+
+pub fn lines_to_text(lines: &str) -> String {
+    ok(&ocr::lines_to_text(&list(lines)))
+}
+
+pub fn verify_units(names: &str, max: usize) -> String {
+    ok(&verify::build_units(&strings(names), max))
+}
+
+pub fn apply_verdicts(items: &str, verdicts: &str) -> String {
+    ok(&verify::apply_verdicts(&list(items), &parse(verdicts)))
 }

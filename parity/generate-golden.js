@@ -126,6 +126,48 @@ g.backup_make = [['Toko Saya!', { low: 2, safe: 5 }], ['', { low: 5, safe: 5 }]]
 });
 const logRows = [{ ts: '22/12/2026 10.00', kind: 'SALE', text: 'Jual "LCD"; 2' }, { ts: 'T', kind: 'EDIT' }];
 g.export_logs = { logs: logRows, ok: '\uFEFF' + X.serializeCsv([['Waktu', 'Jenis', 'Pesan'], ...logRows.map(l => [l.ts, l.kind, l.text])], ';') };
+// Foto nota: piksel buatan yang tetap, diolah oleh kode asli.
+{
+  const e = { Float32Array, Uint32Array, Uint8Array, Uint8ClampedArray, console }; vm.createContext(e);
+  vm.runInContext(L('06c-image-enhance.js') + '\nthis.E={edgeSharpness,classifyBlur,enhanceScale,enhanceRgba};', e);
+  let s = 11; const r = n => (s = (s * 48271) % 2147483647) % n;
+  const hex = a => Buffer.from(a).toString('hex');
+  const make = (w, h, kind) => { const a = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4;
+    const base = kind === 'text' ? ((x % 6 < 2 && y % 8 < 5) ? 20 : 235) : kind === 'soft' ? 70 + ((x * 9 + y * 3) % 120) : kind === 'flat' ? 128 : r(256);
+    for (let c = 0; c < 3; c++) a[i + c] = base + (kind === 'flat' ? 0 : r(7) - 3); a[i + 3] = 255; } return a; };
+  g.enhance = [['text', 36, 24, 1], ['soft', 36, 24, 3.6], ['flat', 12, 9, 1], ['noise', 33, 21, 6], ['text', 3, 3, 0], ['soft', 2, 2, 1]].map(([kind, w, h, scale]) => {
+    const input = make(w, h, kind), sharpness = e.E.edgeSharpness(input, w, h), level = e.E.classifyBlur(sharpness), out = input.slice();
+    const info = e.E.enhanceRgba(out, w, h, level, scale);
+    return { w, h, scale, input: hex(input), sharpness, level, stretched: info.stretched, amount: info.amount, output: hex(out) }; });
+  g.enhance_scale = [0, -1, 100, 500, 1499, 1500, 2200, 4000].map(n => ({ n, ok: e.E.enhanceScale(n) }));
+  g.ocr_variants = [['text', 36, 24], ['soft', 33, 21], ['flat', 9, 9], ['noise', 30, 30]].map(([kind, w, h]) => {
+    const input = make(w, h, kind), shots = [], d = { Uint32Array, Uint8ClampedArray, URL: { createObjectURL: () => '', revokeObjectURL() {} } };
+    d.Image = class { constructor() { this.naturalWidth = w / 3; this.naturalHeight = h / 3; } set src(_) { this.onload(); } };
+    d.document = { createElement: () => ({ getContext: () => ({ fillRect() {}, drawImage() {}, getImageData: () => ({ data: input.slice() }), putImageData: f => shots.push(hex(f.data)) }) }) };
+    vm.createContext(d);
+    vm.runInContext(slice('06-receipt-ocr.js', 'const prepareReceiptImageCandidates', '// Parser nota dipindah') + 'prepareReceiptImageCandidates({});', d);
+    return { input: hex(input), gray: shots[0], binary: shots[1] }; });
+  const box = (text, left, top, bottom) => ({ text, left, top, bottom });
+  const sets = [[], [box('B', 200, 10, 30), box('A', 5, 12, 32), box('  ', 0, 0, 9), box('C', 9, 40, 60)],
+    Array.from({ length: 40 }, (_, i) => { const top = r(200); return box('t' + i, r(500), top, top + r(25)); })];
+  const l = {}; vm.createContext(l); vm.runInContext(slice('06-receipt-ocr.js', 'const linesToText', "$('runOcrBtn')").replace('const linesToText', 'var linesToText'), l);
+  g.ocr_lines = sets.map(lines => ({ lines, ok: l.linesToText(lines) }));
+}
+// Verifikasi tipe HP.
+{
+  const v = { console }; vm.createContext(v);
+  vm.runInContext(L('01-config.js') + L('06a-receipt-parser.js') + L('06d-model-verify.js') + '\nthis.V={buildVerifyUnits,applyModelVerdicts,describeVerifyStats,fixBrandTypos,acceptableFix};', v);
+  const names = ['LCD+TS OPPQ A60/A38 4G/REALMF C11 BLACK MEETOO', 'Baterai BN59 Redmi Note 10', 'LCD VlVO Y17/Y12/ITEL A70/42949', 'Flexible ON/OFF SAM A10 ORI SUPER',
+    'TOMBOL LUAR Inf1nix HOT 30 / POCO X3 PRO', 'LCD UNIV A15/oppo A15s/5G', 'Papan Cas Spark Go 2023', 'Case', '', '  LCD  TS Pixel 7 / Narzo 50A ORI 120% asli'];
+  const list = J(v.V.buildVerifyUnits(names).list);
+  const verdicts = {}; list.forEach((u, i) => { if (i % 6 === 5) return; const t = u.key;
+    verdicts[t] = i % 3 === 0 ? { verdict: 'ok' } : i % 3 === 1 ? { verdict: 'no', fix: i % 2 ? t.replace(/\d$/, d => (Number(d) + 1) % 10) : 'OPPO ' + t + '9' } : i % 4 === 2 ? { verdict: 'unsure' } : { verdict: 'no', fix: '-' }; });
+  const items = names.map((name, i) => ({ name, qty: i, flag: i % 3 ? '' : 'cek harga' }));
+  const res = J(v.V.applyModelVerdicts(items, verdicts));
+  g.verify = { names, units: list, capped: J(v.V.buildVerifyUnits(names, 3).list), verdicts, items, ok: res,
+    text: [v.V.describeVerifyStats(res.stats, false), v.V.describeVerifyStats(res.stats, true)],
+    fixes: [['A60', 'A61'], ['A60', 'oppo a61'], ['Note 10', 'Note 11'], ['A60', 'A60'], ['A60', 'B71'], ['A60', '-'], ['A60', 'abc']].map(([a, b]) => ({ a, b, ok: v.V.acceptableFix(a, b) })) };
+}
 // Kesehatan Data atas daftar acak yang sengaja berisi nama dan SKU kembar.
 vm.runInContext('this.healthApi = { skuHealthSummary, consolidateStockRows, repairSkuSequence, repairDuplicateSkus, buildCleanStockCsv, findMergeCandidates, mergeStockRows, makeSkuAllocator, itemsWithoutSku };', ctx);
 const names = ['LCD Oppo A57', 'lcd  oppo-a57', 'Baterai BN59', 'baterai bn59', 'Flex Vivo Y17', 'Case', 'Zé', '', '- Case', 'case 2'];

@@ -2,7 +2,7 @@
 use serde_json::{json, Value};
 use std::fs;
 use std::path::PathBuf;
-use stoky_core::{api, receipt};
+use stoky_core::{api, enhance, receipt, verify};
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("parity")
@@ -322,4 +322,53 @@ fn export_and_backup_match_js() {
         eq(&run(got["ok"]["content"].as_str().unwrap()), &c["ok"], "isi backup");
     }
     eq(&run(&api::export_logs(&g["export_logs"]["logs"].to_string()))["ok"], &g["export_logs"]["ok"], "csv log");
+}
+
+fn unhex(v: &Value) -> Vec<u8> {
+    let s = v.as_str().unwrap();
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
+}
+
+#[test]
+fn photo_processing_matches_js() {
+    let g = golden();
+    for (i, c) in g["enhance"].as_array().unwrap().iter().enumerate() {
+        let n = |k: &str| c[k].as_f64().unwrap();
+        let (w, h) = (n("w") as usize, n("h") as usize);
+        let mut px = unhex(&c["input"]);
+        let sharp = enhance::edge_sharpness(&px, w, h);
+        assert!((sharp - n("sharpness")).abs() < 1e-12, "ketajaman {i}: {sharp}");
+        assert_eq!(enhance::classify_blur(sharp), c["level"].as_str().unwrap(), "tingkat {i}");
+        let (_, stretched, amount) = enhance::enhance_rgba(&mut px, w, h, c["level"].as_str().unwrap(), n("scale"));
+        assert_eq!((stretched, amount), (c["stretched"].as_bool().unwrap(), n("amount")), "info {i}");
+        assert!(px == unhex(&c["output"]), "piksel hasil {i} berbeda");
+    }
+    for c in g["enhance_scale"].as_array().unwrap() {
+        assert!((enhance::enhance_scale(c["n"].as_f64().unwrap()) - c["ok"].as_f64().unwrap()).abs() < 1e-12);
+    }
+    for (i, c) in g["ocr_variants"].as_array().unwrap().iter().enumerate() {
+        let (gray, binary) = enhance::ocr_variants(&unhex(&c["input"]));
+        assert!(gray == unhex(&c["gray"]), "abu-abu {i}");
+        assert!(binary == unhex(&c["binary"]), "hitam-putih {i}");
+    }
+    for c in g["ocr_lines"].as_array().unwrap() {
+        eq(&run(&api::lines_to_text(&c["lines"].to_string()))["ok"], &c["ok"], "baris OCR");
+    }
+}
+
+#[test]
+fn model_verification_matches_js() {
+    let g = golden();
+    let v = &g["verify"];
+    let names = v["names"].to_string();
+    eq(&run(&api::verify_units(&names, 0))["ok"], &v["units"], "unit");
+    eq(&run(&api::verify_units(&names, 3))["ok"], &v["capped"], "unit dibatasi");
+    let got = run(&api::apply_verdicts(&v["items"].to_string(), &v["verdicts"].to_string()));
+    eq(&got["ok"], &v["ok"], "penerapan");
+    for (i, grounded) in [false, true].into_iter().enumerate() {
+        assert_eq!(verify::describe_stats(&got["ok"]["stats"], Some(grounded)), v["text"][i].as_str().unwrap());
+    }
+    for c in v["fixes"].as_array().unwrap() {
+        assert_eq!(verify::acceptable_fix(c["a"].as_str().unwrap(), c["b"].as_str().unwrap()), c["ok"].as_str().unwrap(), "{c}");
+    }
 }

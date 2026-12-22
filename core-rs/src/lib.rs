@@ -6,14 +6,17 @@ pub mod catalog;
 pub mod category;
 pub mod config;
 pub mod csvutil;
+pub mod enhance;
 pub mod export;
 pub mod health;
 pub mod import;
 pub mod jsnum;
+pub mod ocr;
 pub mod receipt;
 pub mod sku;
 pub mod stock;
 pub mod tx;
+pub mod verify;
 
 #[cfg(feature = "android")]
 pub mod jni_bridge;
