@@ -79,3 +79,11 @@ Belum ada yang diuji di HP sungguhan.
 Tinjau visibilitas repo dan ganti nilai token AI setelah pengujian.
 
 Token GitHub yang dipakai selama pengerjaan pernah dibagikan lewat chat. Cabut (revoke) setelah pekerjaan selesai.
+
+## Temuan uji OCR di emulator (dipulihkan dari branch migrasi)
+
+| ID | Tingkat | Masalah | Keadaan |
+|---|---|---|---|
+| U-04 | Medium | Mode OCR salah baca tipe HP, mis. A5S→A55, A16S→A165, A56→AS6. | Terbuka. Cek manual atau pakai baca nota AI. |
+| U-05 | Medium | "Kuantitas cocok" bisa menipu bila barang tergabung dan barang dobel saling menutupi. | Penyebab gabung (`FLEXI`) diperbaiki; pemeriksaan belum diubah. |
+| U-06 | Low | Gambar nota yang tumpang tindih menghasilkan baris dobel. | Aplikasi memberi peringatan; hapus manual. |
