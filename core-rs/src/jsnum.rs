@@ -67,10 +67,14 @@ pub fn js_round(x: f64) -> i64 {
 }
 
 pub fn json_num(f: f64) -> Value {
-    if f.is_finite() && f.fract() == 0.0 && f.abs() < 9.0e15 {
+    // JSON.stringify serializes NaN and +/-Infinity as null.
+    if !f.is_finite() {
+        return Value::Null;
+    }
+    if f.fract() == 0.0 && f.abs() < 9.0e15 {
         Value::from(f as i64)
     } else {
-        Number::from_f64(f).map(Value::Number).unwrap_or(Value::from(0))
+        Number::from_f64(f).map(Value::Number).unwrap_or(Value::Null)
     }
 }
 
