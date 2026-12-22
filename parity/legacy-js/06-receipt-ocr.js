@@ -28,6 +28,10 @@
       $('commitImportBtn').onclick = () => {
         const mode = $('conflictMode').value; let added = 0, merged = 0, skipped = 0, renumbered = 0;
         if (prevItems.some(p => p.stock_match_ambiguous)) { toast('Pilih barang Stok yang cocok untuk setiap nama ambigu'); return; }
+        const finish = () => { renderAll(); closeModal('importModal'); addLog(`Impor +${added}, konflik ${merged} (${mode}), lewati ${skipped}${renumbered ? `, ${renumbered} SKU dilanjutkan otomatis` : ''}`, 'IMPORT'); toast(`Impor selesai · ${added} baru, ${merged} digabung${skipped ? `, ${skipped} dilewati` : ''}${renumbered ? `, ${renumbered} SKU lanjut otomatis` : ''}`); };
+        // Di APK penggabungan dihitung inti Rust; null berarti pakai JavaScript.
+        const native = rustCall('mergeImport', JSON.stringify(items), JSON.stringify(prevItems), JSON.stringify({ low: stockSettings.low, safe: stockSettings.safe, mode, idBase: Date.now() }));
+        if (native) { ({ added, merged, skipped, renumbered } = native); items = native.items; finish(); return; }
         // Kebijakan SKU: nomor selalu lanjut dari SKU terakhir di Stok, tidak pernah mulai lagi dari SKU-001.
         const skuAllocator = makeSkuAllocator(items);
         prevItems.forEach((p, idx) => {
@@ -49,7 +53,7 @@
             added++;
           }
         });
-        renderAll(); closeModal('importModal'); addLog(`Impor +${added}, konflik ${merged} (${mode}), lewati ${skipped}${renumbered ? `, ${renumbered} SKU dilanjutkan otomatis` : ''}`, 'IMPORT'); toast(`Impor selesai · ${added} baru, ${merged} digabung${skipped ? `, ${skipped} dilewati` : ''}${renumbered ? `, ${renumbered} SKU lanjut otomatis` : ''}`);
+        finish();
       };
       const setReceiptFiles = (e) => {
         const files = Array.from(e.target.files || []).filter(file => file.type.startsWith('image/'));
@@ -154,7 +158,7 @@
           const text=photoTexts.map((value,index)=>value ? `===== FOTO ${index+1}: ${files[index].name} =====\n${value}` : '').filter(Boolean).join('\n\n').trim();
           $('photoText').value=text;
           if(!text) throw new Error('Tulisan tidak terbaca dari foto yang dipilih. Coba foto lebih dekat dan terang.'+(lastErr?` (${lastErr})`:''));
-          const analysis=analyzeReceiptText(text,getKnownReceiptNames()); prevItems=analysis.items.map(item=>{ const r=fixOcrBrands(item.name); return r.fixes.length?{...item,name:r.name,flag:[item.flag,`merek dibetulkan: ${r.fixes.map(f=>`${f.from}→${f.to}`).join(', ')}`].filter(Boolean).join('; ')}:item; }).map((item,index)=>({...item,min_qty:stockSettings.low,safe_qty:stockSettings.safe,sku:`OCR-${String(index+1).padStart(3,'0')}`})); renderPreview();
+          const analysis=rustCall('analyzeReceipt',text,JSON.stringify(getKnownReceiptNames()))||analyzeReceiptText(text,getKnownReceiptNames()); prevItems=analysis.items.map(item=>{ const r=fixOcrBrands(item.name); return r.fixes.length?{...item,name:r.name,flag:[item.flag,`merek dibetulkan: ${r.fixes.map(f=>`${f.from}→${f.to}`).join(', ')}`].filter(Boolean).join('; ')}:item; }).map((item,index)=>({...item,min_qty:stockSettings.low,safe_qty:stockSettings.safe,sku:`OCR-${String(index+1).padStart(3,'0')}`})); renderPreview();
           $('ocrStatus').textContent=(prevItems.length?`OCR pintar selesai ${photoTexts.filter(Boolean).length}/${files.length} foto. ${analysis.summary}. Sistem memilih varian gambar berdasarkan kecocokan struktur dan total nota; hasil tetap perlu diperiksa. Baris kuning perlu dicek.`:`Teks terbaca dari ${photoTexts.filter(Boolean).length}/${files.length} foto, tetapi pola barang belum dikenali. Periksa atau koreksi teks OCR lalu tekan Buat Pratinjau.`)+(failedPhotos.length?` Gagal membaca: ${failedPhotos.join(', ')}.`:'');
           if(prevItems.length) toast(`${prevItems.length} barang terdeteksi`);
         }catch(err){$('ocrStatus').textContent=err.message||'OCR gagal.';toast(err.message||'Gagal membaca nota');}

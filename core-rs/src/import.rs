@@ -1,7 +1,7 @@
 //! Impor CSV (port dari 08-csv-import.js) dan penggabungannya ke stok (tombol commit di 06-receipt-ocr.js).
 use crate::jsnum::JsTrim;
 use crate::config::{part_brands_in, phone_brands_in, CATS};
-use crate::jsnum::{field_number, json_num, number};
+use crate::jsnum::{js_str, field_number, json_num, number};
 use crate::stock::StockSettings;
 use crate::{category, csvutil, receipt, sku};
 use serde_json::{json, Value};
@@ -127,12 +127,19 @@ pub fn merge(mut items: Vec<Value>, rows: &[Value], mode: &str, settings: StockS
             continue;
         }
         let wanted = receipt::stock_name_key(name);
-        let same: Vec<usize> = items
+        // Barang yang dipilih pengguna (atau dicocokkan dari nota) didahulukan di atas kecocokan nama.
+        let by_id = p.get("stock_match_id").filter(|v| !v.is_null()).map(js_str).and_then(|id| {
+            items.iter().position(|x| x.get("id").map(js_str).unwrap_or_default() == id)
+        });
+        let mut same: Vec<usize> = items
             .iter()
             .enumerate()
             .filter(|(_, x)| receipt::stock_name_key(str_of(x, "name")) == wanted)
             .map(|(i, _)| i)
             .collect();
+        if let Some(i) = by_id {
+            same = vec![i];
+        }
         if same.len() > 1 {
             skipped += 1;
             continue;

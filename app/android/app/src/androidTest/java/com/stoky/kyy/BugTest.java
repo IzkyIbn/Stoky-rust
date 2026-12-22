@@ -236,6 +236,29 @@ public class BugTest {
     }
 
     @Test
+    public void rustMergeImportMatchesJs() throws Exception {
+        start("void 0");
+        js(SORT + "window.__run = mode => { items=[{id:'a',sku:'SKU-001',name:'LCD A',category:'LCD',brand:'Oppo',qty:2,min_qty:1,safe_qty:3,buy_price:5,sell_price:9},{id:'b',sku:'SKU-007',name:'Dobel',qty:1},{id:'c',sku:'SKU-008',name:'dobel',qty:1}];"
+            + " prevItems=[{name:'LCD A',category:'Lainnya',qty:3,sell_price:10},{name:'Nama Nota',stock_match_id:'c',qty:4,category:'LCD'},{name:'Dobel',qty:1},{sku:'SKU-001',name:'Baru',category:'Baterai',qty:'2',buy_price:7}];"
+            + " $('conflictMode').value=mode; $('commitImportBtn').onclick(); return JSON.stringify(__urut(items.map(i => /^\\d+$/.test(i.id) ? {...i,id:'baru'} : i))) + $('toast').textContent; };");
+        assertEquals("true", js("!!StokyRust.mergeImport"));
+        js("window.__rust = ['MERGE','OVERWRITE','SKIP'].map(__run).join('#'); window.__asli = StokyRust; window.StokyRust = {}");
+        assertEquals("true", js("!window.StokyRust.mergeImport"));
+        assertEquals(js("['MERGE','OVERWRITE','SKIP'].map(__run).join('#')"), js("window.__rust"));
+        app.close();
+    }
+
+    @Test
+    public void rustReceiptMatchesJs() throws Exception {
+        start("void 0");
+        js(SORT + "window.__n = ['NOTA\\n1 LCD+TS OPPO A57 BLACK MEETOO 1 Rp 108.000 Rp 108.000\\n2 LCD+TS VIVO Y02 BLACK MEETOO 2 Rp 105.000 Rp 210.000\\nTOTAL Rp 318.000',"
+            + " '===== FOTO 1\\nBATERAI BN59 1 75.000 75.000\\n===== FOTO 2\\nBATERAI BN59 1 75.000 75.000\\nTOTAL 150.000', 'tidak ada barang']");
+        assertEquals("true", js("!!StokyRust.analyzeReceipt"));
+        assertEquals("\"\"", js("__n.map((t, i) => { const k=getKnownReceiptNames(); const r=JSON.parse(StokyRust.analyzeReceipt(t, JSON.stringify(k))).ok, j=JSON.parse(JSON.stringify(analyzeReceiptText(t, k))); return JSON.stringify(__urut(r)) === JSON.stringify(__urut(j)) ? '' : i; }).join('')"));
+        app.close();
+    }
+
+    @Test
     public void b02CsvWithoutSkuColumn() throws Exception {
         start("void 0");
         js("items=[]; renderAll(); const t=new DataTransfer(); t.items.add(new File(['Nama,Stok\\nLCD Oppo A57,3\\nBaterai BN59,2\\n'],'a.csv',{type:'text/csv'})); $('csvInput').files=t.files; $('csvInput').dispatchEvent(new Event('change',{bubbles:true}))");

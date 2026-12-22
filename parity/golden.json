@@ -10242,6 +10242,20 @@
      "buy_price": 50,
      "category": "Lainnya",
      "brand": ""
+    },
+    {
+     "name": "Nama Nota Lain",
+     "stock_match_id": "a",
+     "qty": 2,
+     "category": "Lainnya",
+     "brand": ""
+    },
+    {
+     "name": "Dobel",
+     "stock_match_id": "c",
+     "qty": 3,
+     "category": "Lainnya",
+     "brand": ""
     }
    ],
    "ok": [
@@ -10283,7 +10297,7 @@
      "brand": "Oppo",
      "phone_brand": "Oppo",
      "part_brand": "Lama",
-     "qty": 5,
+     "qty": 7,
      "min_qty": 3,
      "safe_qty": 6,
      "buy_price": 100,
@@ -10299,7 +10313,7 @@
      "id": "c",
      "sku": "SKU-008",
      "name": "dobel",
-     "qty": 1
+     "qty": 4
     }
    ]
   },
@@ -10376,6 +10390,20 @@
      "buy_price": 50,
      "category": "Lainnya",
      "brand": ""
+    },
+    {
+     "name": "Nama Nota Lain",
+     "stock_match_id": "a",
+     "qty": 2,
+     "category": "Lainnya",
+     "brand": ""
+    },
+    {
+     "name": "Dobel",
+     "stock_match_id": "c",
+     "qty": 3,
+     "category": "Lainnya",
+     "brand": ""
     }
    ],
    "ok": [
@@ -10417,9 +10445,9 @@
      "brand": "Realme",
      "phone_brand": "Realme",
      "part_brand": "Lama",
-     "qty": 3,
-     "min_qty": 1,
-     "safe_qty": 4,
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6,
      "buy_price": 100,
      "sell_price": 250
     },
@@ -10433,7 +10461,9 @@
      "id": "c",
      "sku": "SKU-008",
      "name": "dobel",
-     "qty": 1
+     "qty": 3,
+     "min_qty": 3,
+     "safe_qty": 6
     }
    ]
   },
@@ -10508,6 +10538,20 @@
      "name": "Baru Satu",
      "qty": 4,
      "buy_price": 50,
+     "category": "Lainnya",
+     "brand": ""
+    },
+    {
+     "name": "Nama Nota Lain",
+     "stock_match_id": "a",
+     "qty": 2,
+     "category": "Lainnya",
+     "brand": ""
+    },
+    {
+     "name": "Dobel",
+     "stock_match_id": "c",
+     "qty": 3,
      "category": "Lainnya",
      "brand": ""
     }
