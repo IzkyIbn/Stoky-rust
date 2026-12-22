@@ -17,6 +17,11 @@ pub fn str_number(s: &str) -> f64 {
     if t.is_empty() {
         return 0.0;
     }
+    match t {
+        "Infinity" | "+Infinity" => return f64::INFINITY,
+        "-Infinity" => return f64::NEG_INFINITY,
+        _ => {}
+    }
     // Number() juga menerima heksa/biner/oktal (tanpa tanda).
     for (prefix, radix) in [("0x", 16u32), ("0b", 2), ("0o", 8)] {
         if t.get(..2).is_some_and(|p| p.eq_ignore_ascii_case(prefix)) {
@@ -67,13 +72,16 @@ pub fn js_round(x: f64) -> i64 {
 }
 
 pub fn json_num(f: f64) -> Value {
-    if f.is_finite() && f.fract() == 0.0 && f.abs() < 9.0e15 {
+    // JSON.stringify serializes NaN and +/-Infinity as null.
+    if !f.is_finite() {
+        return Value::Null;
+    }
+    if f.fract() == 0.0 && f.abs() < 9.0e15 {
         Value::from(f as i64)
     } else {
-        Number::from_f64(f).map(Value::Number).unwrap_or(Value::from(0))
+        Number::from_f64(f).map(Value::Number).unwrap_or(Value::Null)
     }
 }
-
 /// String(v) untuk string/angka JSON; selain itu "".
 pub fn js_str(v: &Value) -> String {
     match v {

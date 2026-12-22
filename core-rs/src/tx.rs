@@ -51,7 +51,11 @@ pub fn save_item(mut items: Vec<Value>, form: &Value, new_id: &str) -> Result<Va
     }
     let code = if typed.is_empty() || sku::is_preview(&typed) { sku::next(&others) } else { typed };
     let text = |k: &str| s(form, k).js_trim().to_string();
-    let amount = |k: &str| json_num(number(&json!(s(form, k))).max(0.0));
+    let amount = |k: &str| {
+        let value = number(&json!(s(form, k)));
+        // Math.max(0, NaN) tetap NaN; JSON.stringify kemudian menghasilkan null.
+        json_num(if value.is_nan() { 0.0 } else { value.max(0.0) })
+    };
     let record = json!({
         "id": if id.is_empty() { new_id.to_string() } else { id.clone() },
         "sku": code, "name": text("name"), "category": s(form, "category"), "phone_brand": text("phone_brand"),

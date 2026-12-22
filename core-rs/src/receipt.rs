@@ -40,12 +40,12 @@ re!(ORI_NOISE, r"(?i)\b(ORI|OG)(?:\s+(?:[:;!|,=.]+|[A-Za-z]{1,2}\d{0,3}\.?|\d{1,
 re!(NOISE1, r"\s+[:;!|,=]+(?=\s|$)");
 re!(NOISE2, r"\s\d{1,3}\.(?=\s|$)");
 re!(LCDTS, r"(?i)^(?:LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD)[^A-Za-z]*[T7]S\b");
-re!(EDGE, r"^[\s|,:;.\-=]+|[\s|,:;.\-=]+$");
+re!(EDGE, r"^[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+|[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+$");
 re!(BLACK, r"(?i)\bBLACK\b");
 re!(QUAL, r"(?i)MEETOO|ORI\s+SUPER|OG\s+SUPER|ORI\s+120\s*%");
 re!(CODES, r"/(\d{4,6})");
 re!(KEY_LCDTS, r"\bLCD\s*\+?\s*TS\b");
-re!(KEY_SPLIT, r"\b([A-Z]{1,3})[\s-]+([A-Z0-9]*\d[A-Z0-9]*)\b");
+re!(KEY_SPLIT, r"\b([A-Z]{1,3})[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}-]+([A-Z0-9]*\d[A-Z0-9]*)\b");
 re!(KEY_NON, r"[^A-Z0-9]+");
 re!(X_ONE, r"^[xX×](\d{1,2})$");
 re!(X_ALONE, r"^[xX×]$");
@@ -60,8 +60,8 @@ re!(AI_NUM, r"^\d{1,3}\s*[.)]\s+(?=\S)");
 re!(AI_X, r"(?i)\s+x\s?\d{1,2}$");
 re!(AI_RP, r"(?i)\s+Rp\.?\s*[\d.,]+$");
 re!(AI_LCDTS, r"(?i)^LCD\s*\+?\s*TS\b");
-re!(AI_TAIL, r"[\s|,:;.\-=]+$");
-re!(AI_HEAD, r"^[\s|,:;.\-=]+");
+re!(AI_TAIL, r"[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+$");
+re!(AI_HEAD, r"^[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+");
 re!(AI_QEND, r"(?i)(?:MEETOO|ORI\s+SUPER|OG\s+SUPER|ORI\s+120\s*%[^/]*)(?:\s*/\s*\d+)*\s*$");
 re!(AI_LCDTS_START, r"(?i)^LCD\+TS\b");
 

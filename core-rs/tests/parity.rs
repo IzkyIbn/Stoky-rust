@@ -390,3 +390,35 @@ fn suggestions_match_js() {
         eq(&run(&api::restock_entry(&c.to_string(), s["now"].as_str().unwrap()))["ok"], &s["entries"][i], "entri restock");
     }
 }
+
+
+#[test]
+fn js_whitespace_and_non_finite_numbers_match_json() {
+    let receipt_odd_space = "ORI\u{0085}SUPER";
+    assert_eq!(receipt::clean_receipt_name(receipt_odd_space), receipt_odd_space);
+    let ai_odd_space = "LCD OPPO A15\u{0085}x2";
+    assert_eq!(receipt::clean_ai_name(Some(ai_odd_space)), ai_odd_space);
+
+    use stoky_core::jsnum::{json_num, str_number};
+    assert_eq!(str_number("Infinity"), f64::INFINITY);
+    assert_eq!(str_number("+Infinity"), f64::INFINITY);
+    assert_eq!(str_number("-Infinity"), f64::NEG_INFINITY);
+    assert_eq!(json_num(f64::INFINITY), Value::Null);
+    assert_eq!(json_num(f64::NEG_INFINITY), Value::Null);
+    assert_eq!(json_num(f64::NAN), Value::Null);
+
+    let got = transact(json!({
+        "action": "save",
+        "items": [],
+        "newId": "1000",
+        "form": {
+            "id": "", "sku": "", "name": "LCD OPPO A15", "category": "LCD",
+            "phone_brand": "", "part_brand": "", "qty": "Infinity",
+            "min_qty": "1", "safe_qty": "5", "buy_price": "NaN",
+            "sell_price": "-Infinity", "notes": ""
+        }
+    }));
+    assert_eq!(got["ok"]["items"][0]["qty"], Value::Null);
+    assert_eq!(got["ok"]["items"][0]["buy_price"], json!(0));
+    assert_eq!(got["ok"]["items"][0]["sell_price"], json!(0));
+}
