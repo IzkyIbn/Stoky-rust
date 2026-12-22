@@ -55,7 +55,11 @@
         // Bila ada lebih dari satu barang dengan kode yang sama, barang tidak ditambahkan dan kasir diminta memilih.
         const exact = items.filter(x => skuKey(x.sku) === skuKey(typed));
         if (exact.length > 1) { renderPopover('cartPopover', typed, -1, 'CART'); toast(`${exact.length} barang memakai kode ${typed}. Pilih barang yang benar dulu di daftar.`); return; }
-        const f = exact[0] || items.find(x => x.name.toLowerCase().includes(v));
+        // B-06: nama yang cocok dengan beberapa barang juga tidak boleh ditebak. Nama yang persis sama didahulukan.
+        const named = items.filter(x => x.name.toLowerCase() === v);
+        const hits = exact.length ? exact : named.length ? named : items.filter(x => x.name.toLowerCase().includes(v));
+        if (hits.length > 1) { renderPopover('cartPopover', typed, -1, 'CART'); toast(`${hits.length} barang cocok dengan “${typed}”. Pilih barang yang benar dulu di daftar.`); return; }
+        const f = hits[0];
         if (!f) return toast('Tidak ditemukan');
         addToCart(f.id); pushRecent(f.name); $('scanInput').value = ''; $('scanClearBtn').classList.add('hidden'); closePopovers();
       };

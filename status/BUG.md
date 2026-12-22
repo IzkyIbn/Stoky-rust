@@ -15,6 +15,14 @@ Uji emulator Android 34 (commit `e8b9dea`): B-01 (termasuk pemilih simpan berkas
 Baca nota AI GAGAL: Worker menolak token (U-03/M-01 masih terbuka). Samakan `APP_TOKEN` di Worker dengan secret `AI_APP_TOKEN`.
 Belum ada yang diuji di HP sungguhan.
 
+## Diperbaiki di branch `fix/bug-b05-b07`, belum dirilis
+
+| ID | Tingkat | Masalah |
+|---|---|---|
+| B-05 | High | Impor CSV: harga berdesimal (`10.500,00`) jadi 100x, `10.500,-` jadi 0. |
+| B-06 | Medium | Kasir: nama yang cocok dengan beberapa barang langsung memasukkan yang pertama. |
+| B-07 | Medium | Gagal menyimpan data tanpa peringatan. |
+
 ## Dilaporkan pengguna, menunggu uji di HP
 
 | ID | Tingkat | Masalah | Perbaikan (commit `b0a0494`) |

@@ -43,6 +43,17 @@
       const savedCache = { items: null, store: null, settings: null };
       // Terkunci = data stok lama tidak terbaca DAN gagal disalin: jangan ditimpa.
       let storageLocked = false;
+      // B-07: kegagalan menyimpan harus terlihat; peringatan hilang setelah penyimpanan berhasil lagi.
+      let saveWarningBox = null;
+      const showSaveWarning = failed => {
+        if (!failed) { if (saveWarningBox) saveWarningBox.remove(); saveWarningBox = null; return; }
+        if (saveWarningBox) return;
+        const box = saveWarningBox = document.createElement('div');
+        box.id = 'saveWarning'; box.setAttribute('role', 'alert');
+        box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:96px;z-index:99997;background:#7f1d1d;color:#fff;padding:12px;border-radius:10px;font:13px/1.4 system-ui,sans-serif';
+        box.textContent = 'Perubahan BELUM tersimpan: penyimpanan gagal atau penuh. Buat Backup JSON sekarang.';
+        document.body.appendChild(box);
+      };
       const save = () => {
         try {
           const payload = JSON.stringify(items);
@@ -50,7 +61,8 @@
           if (storeName !== savedCache.store) { localStorage.setItem(K_STORE, storeName); savedCache.store = storeName; }
           const settings = JSON.stringify(stockSettings);
           if (settings !== savedCache.settings) { localStorage.setItem(K_STOCK_SETTINGS, settings); savedCache.settings = settings; }
-        } catch (_) {}
+          showSaveWarning(false);
+        } catch (_) { showSaveWarning(true); }
       };
       // Bila data di localStorage dihapus dari luar aplikasi (mis. tab lain), cache dianggap basi
       // supaya penulisan berikutnya benar-benar menulis ulang.

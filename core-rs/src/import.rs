@@ -12,6 +12,16 @@ const EXTRA_HEADERS: &str = "jenis namaproduk model namalcd merekponsel brandpon
 
 /// Sel angka: semua selain digit dan minus dibuang ("Rp 1.000" -> 1000).
 fn number_cell(v: Option<&String>) -> f64 {
+    let v = v.map(|s| {
+        let t = s.js_trim();
+        match t.rfind(['.', ',']) {
+            Some(i) => {
+                let tail = &t[i + 1..];
+                if tail == "-" || ((1..=2).contains(&tail.len()) && tail.bytes().all(|b| b.is_ascii_digit())) { &t[..i] } else { t }
+            }
+            None => t,
+        }
+    });
     let s: String = v.map(|s| s.chars().filter(|c| c.is_ascii_digit() || *c == '-').collect()).unwrap_or_default();
     s.parse::<f64>().ok().filter(|f| f.is_finite()).unwrap_or(0.0)
 }

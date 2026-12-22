@@ -127,7 +127,17 @@ pub fn scan(items: &[Value], typed: &str) -> Value {
         return json!({ "ambiguous": exact.len() });
     }
     let needle = typed.to_lowercase();
-    match exact.first().copied().or_else(|| items.iter().find(|i| s(i, "name").to_lowercase().contains(&needle))) {
+    let mut hits = exact;
+    if hits.is_empty() {
+        hits = items.iter().filter(|i| s(i, "name").to_lowercase() == needle).collect();
+    }
+    if hits.is_empty() {
+        hits = items.iter().filter(|i| s(i, "name").to_lowercase().contains(&needle)).collect();
+    }
+    if hits.len() > 1 {
+        return json!({ "ambiguous": hits.len() });
+    }
+    match hits.first() {
         Some(item) => json!({ "id": item["id"] }),
         None => json!({ "notFound": true }),
     }

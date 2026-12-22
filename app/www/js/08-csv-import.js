@@ -40,7 +40,8 @@
             category: headerIndex(['kategori','category','jenis'], 2), brand: headerIndex(['merekhp','brandhp','merekponsel','brandponsel','merek','brand','merk'], 3), part_brand: headerIndex(['merekpart','brandpart','merekitem','branditem'], -1),
             qty: headerIndex(['stok','stock','qty','jumlah'], 4), low: headerIndex(['menipis','batasmenipis','ambangmenipis','minqty','minstock'], -1), safe: headerIndex(['aman','batasaman','ambangaman','safeqty','safestock'], -1), buy: headerIndex(['modal','hargabeli','buyprice'], 5), sell: headerIndex(['jual','hargajual','sellprice'], 6)
           } : { sku:0, name:1, category:2, brand:3, part_brand:-1, qty:4, low:-1, safe:-1, buy:5, sell:6 };
-          const numberCell = v => Number(String(v || '').replace(/[^0-9-]/g, '')) || 0;
+          // B-05: ekor desimal (",00") dan ",-" dibuang dulu; titik/koma ribuan diikuti tiga angka jadi aman.
+          const numberCell = v => Number(String(v || '').trim().replace(/[.,](\d{1,2}|-)$/, '').replace(/[^0-9-]/g, '')) || 0;
           // Stok dan harga tidak boleh negatif: nilai minus di berkas/nota diperlakukan sebagai 0,
           // sama seperti form barang dan restore backup yang sudah membatasi di 0.
           const countCell = v => Math.max(0, numberCell(v));
