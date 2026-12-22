@@ -25,6 +25,23 @@ public class ScreenTest {
     }
 
     @Test
+    public void rustHealthFixesMatchJs() throws Exception {
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
+            Thread.sleep(8000);
+            String code = "(function(){"
+                + "var d=[{id:'a',name:'LCD A',category:'LCD',sku:'SKU-005',qty:2,buy_price:100,min_qty:1,safe_qty:3},"
+                + "{id:'b',name:'lcd a',category:'LCD',sku:'SKU-005',qty:4,buy_price:200,min_qty:2,safe_qty:4},"
+                + "{id:'c',name:'Case',category:'Lainnya',sku:'',qty:1}];"
+                + "function canon(v){if(Array.isArray(v))return v.map(canon);if(v&&typeof v==='object'){var o={};Object.keys(v).sort().forEach(function(k){o[k]=canon(v[k]);});return o;}return v;}"
+                + "function all(){return JSON.stringify(canon([consolidateStockRows(d),repairSkuSequence(d),repairDuplicateSkus(d)]));}"
+                + "var answered=['merge-all','fix-sku','fix-duplicates'].every(function(k){return !!JSON.parse(window.StokyRust.transact(JSON.stringify({action:'health',kind:k,items:d}))).ok;});"
+                + "var native_=all();var keep=window.StokyRust;window.StokyRust=null;var plain=all();window.StokyRust=keep;"
+                + "return answered && native_===plain;})()";
+            assertEquals("true", js(app, code));
+        }
+    }
+
+    @Test
     public void originalUiUsesRustAndLooksRight() throws Exception {
         try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
             Thread.sleep(8000);
