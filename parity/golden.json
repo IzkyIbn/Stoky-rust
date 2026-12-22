@@ -14424,6 +14424,180 @@
     "brandFixed": 4
    }
   },
+  "ocr_brands": [
+   {
+    "name": "LCD 0PP0 A57",
+    "ok": {
+     "name": "LCD OPPO A57",
+     "fixes": [
+      {
+       "from": "0PP0",
+       "to": "OPPO"
+      }
+     ]
+    }
+   },
+   {
+    "name": "OPPQ/REALMF C11",
+    "ok": {
+     "name": "OPPO/REALME C11",
+     "fixes": [
+      {
+       "from": "OPPQ",
+       "to": "OPPO"
+      },
+      {
+       "from": "REALMF",
+       "to": "REALME"
+      }
+     ]
+    }
+   },
+   {
+    "name": "V1V0 Y17+VlVO",
+    "ok": {
+     "name": "VIVO Y17+VIVO",
+     "fixes": [
+      {
+       "from": "V1V0",
+       "to": "VIVO"
+      },
+      {
+       "from": "VlVO",
+       "to": "VIVO"
+      }
+     ]
+    }
+   },
+   {
+    "name": "XIAOM1 REDM1",
+    "ok": {
+     "name": "XIAOMI REDMI",
+     "fixes": [
+      {
+       "from": "XIAOM1",
+       "to": "XIAOMI"
+      },
+      {
+       "from": "REDM1",
+       "to": "REDMI"
+      }
+     ]
+    }
+   },
+   {
+    "name": "SAMSUNG A10",
+    "ok": {
+     "name": "SAMSUNG A10",
+     "fixes": []
+    }
+   },
+   {
+    "name": "SAMSUMG A10",
+    "ok": {
+     "name": "SAMSUNG A10",
+     "fixes": [
+      {
+       "from": "SAMSUMG",
+       "to": "SAMSUNG"
+      }
+     ]
+    }
+   },
+   {
+    "name": "1NF1N1X (P0C0)",
+    "ok": {
+     "name": "INFINIX (POCO)",
+     "fixes": [
+      {
+       "from": "1NF1N1X",
+       "to": "INFINIX"
+      },
+      {
+       "from": "P0C0",
+       "to": "POCO"
+      }
+     ]
+    }
+   },
+   {
+    "name": "RNE 5G A38",
+    "ok": {
+     "name": "RNE 5G A38",
+     "fixes": []
+    }
+   },
+   {
+    "name": "LENOV0 Tést",
+    "ok": {
+     "name": "LENOVO Tést",
+     "fixes": [
+      {
+       "from": "LENOV0",
+       "to": "LENOVO"
+      }
+     ]
+    }
+   },
+   {
+    "name": "ASU5 H0N0R N0K1A",
+    "ok": {
+     "name": "ASUS HONOR NOKIA",
+     "fixes": [
+      {
+       "from": "ASU5",
+       "to": "ASUS"
+      },
+      {
+       "from": "H0N0R",
+       "to": "HONOR"
+      },
+      {
+       "from": "N0K1A",
+       "to": "NOKIA"
+      }
+     ]
+    }
+   },
+   {
+    "name": "1PH0NE 11",
+    "ok": {
+     "name": "IPHONE 11",
+     "fixes": [
+      {
+       "from": "1PH0NE",
+       "to": "IPHONE"
+      }
+     ]
+    }
+   },
+   {
+    "name": "ITE1 A70 SAMSUG",
+    "ok": {
+     "name": "ITEL A70 SAMSUG",
+     "fixes": [
+      {
+       "from": "ITE1",
+       "to": "ITEL"
+      }
+     ]
+    }
+   },
+   {
+    "name": "",
+    "ok": {
+     "name": "",
+     "fixes": []
+    }
+   },
+   {
+    "name": null,
+    "ok": {
+     "name": "",
+     "fixes": []
+    }
+   }
+  ],
   "text": [
    "11 tipe HP diperiksa (tanpa pencarian web), 5 terkonfirmasi ada, 3 dikoreksi otomatis, 4 merek dibetulkan, 2 tidak ditemukan (baris kuning), 1 belum pasti",
    "11 tipe HP diperiksa, 5 terkonfirmasi ada, 3 dikoreksi otomatis, 4 merek dibetulkan, 2 tidak ditemukan (baris kuning), 1 belum pasti"

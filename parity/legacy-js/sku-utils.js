@@ -46,7 +46,15 @@
           }
         };
       };
-      const nextSkuFrom = list => makeSkuAllocator(list).next();
+      // Di APK nomor dihitung inti Rust (paritasnya diuji); di browser/tes memakai JavaScript.
+      const nextSkuFrom = list => {
+        if (typeof window !== 'undefined' && window.StokyRust) {
+          const skus = (Array.isArray(list) ? list : []).map(it => String((typeof it === 'string' ? it : (it && it.sku)) || ''));
+          const reply = JSON.parse(window.StokyRust.resolveSku(JSON.stringify(skus), '', ''));
+          if (reply.ok) return reply.ok;
+        }
+        return makeSkuAllocator(list).next();
+      };
       // SKU dari berkas dipakai apa adanya bila belum terpakai; kode pratinjau atau SKU kembar dialihkan ke nomor lanjutan.
       const resolveImportedSku = (value, allocator) => {
         const clean = String(value ?? '').trim();

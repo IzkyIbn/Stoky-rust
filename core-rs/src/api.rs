@@ -234,6 +234,11 @@ pub fn lines_to_text(lines: &str) -> String {
     ok(&ocr::lines_to_text(&list(lines)))
 }
 
+pub fn fix_ocr_brands(name: &str) -> String {
+    let (name, fixes) = verify::fix_ocr_brands(name);
+    ok(&json!({ "name": name, "fixes": fixes }))
+}
+
 pub fn verify_units(names: &str, max: usize) -> String {
     ok(&verify::build_units(&strings(names), max))
 }

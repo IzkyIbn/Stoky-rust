@@ -361,6 +361,9 @@ fn photo_processing_matches_js() {
 fn model_verification_matches_js() {
     let g = golden();
     let v = &g["verify"];
+    for c in v["ocr_brands"].as_array().unwrap() {
+        eq(&run(&api::fix_ocr_brands(c["name"].as_str().unwrap_or("")))["ok"], &c["ok"], "merek OCR");
+    }
     let names = v["names"].to_string();
     eq(&run(&api::verify_units(&names, 0))["ok"], &v["units"], "unit");
     eq(&run(&api::verify_units(&names, 3))["ok"], &v["capped"], "unit dibatasi");

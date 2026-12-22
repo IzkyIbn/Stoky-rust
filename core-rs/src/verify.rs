@@ -316,3 +316,56 @@ pub fn describe_stats(s: &Value, grounded: Option<bool>) -> String {
     }
     parts.join(", ")
 }
+
+const OCR_BRANDS: [&str; 16] = ["OPPO", "VIVO", "REALME", "XIAOMI", "REDMI", "POCO", "SAMSUNG", "INFINIX", "TECNO", "ITEL", "HUAWEI", "HONOR", "NOKIA", "ASUS", "LENOVO", "IPHONE"];
+
+/// Samakan huruf yang sering tertukar oleh OCR (0/Q=O, 1/L/|=I, 5=S, 6=G, 8=B, RN=M).
+fn ocr_skeleton(w: &str) -> String {
+    w.to_uppercase()
+        .replace("RN", "M")
+        .chars()
+        .map(|c| match c {
+            '0' | 'Q' => 'O',
+            '1' | 'L' | '|' | '!' => 'I',
+            '5' => 'S',
+            '6' => 'G',
+            '8' => 'B',
+            c => c,
+        })
+        .collect()
+}
+
+/// Koreksi merek untuk OCR lokal; port dari fixOcrBrands (06d-model-verify.js).
+pub fn fix_ocr_brands(name: &str) -> (String, Vec<Value>) {
+    let mut fixes = Vec::new();
+    let mut out = String::new();
+    let separator = |c: char| c.is_whitespace() || "/+()".contains(c);
+    let mut rest = name;
+    while let Some(first) = rest.chars().next() {
+        if separator(first) {
+            out.push(first);
+            rest = &rest[first.len_utf8()..];
+            continue;
+        }
+        let end = rest.find(separator).unwrap_or(rest.len());
+        let (word, tail) = rest.split_at(end);
+        rest = tail;
+        let len = units16(word);
+        if !(4..=8).contains(&len) || OCR_BRANDS.contains(&word.to_uppercase().as_str()) {
+            out.push_str(word);
+            continue;
+        }
+        let skeleton = ocr_skeleton(word);
+        let mut hits: Vec<&str> = OCR_BRANDS.iter().copied().filter(|b| ocr_skeleton(b) == skeleton).collect();
+        if hits.is_empty() && len >= 6 && word.chars().all(|c| c.is_ascii_alphabetic() || matches!(c, '0' | '1' | '|')) {
+            hits = OCR_BRANDS.iter().copied().filter(|b| b.len() >= 6 && b.len() == len && edit_distance(&skeleton, &ocr_skeleton(b)) <= 1).collect();
+        }
+        if hits.len() == 1 {
+            fixes.push(json!({ "from": word, "to": hits[0] }));
+            out.push_str(hits[0]);
+        } else {
+            out.push_str(word);
+        }
+    }
+    (out, fixes)
+}

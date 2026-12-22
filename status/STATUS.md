@@ -1,7 +1,7 @@
 # Status Pengerjaan
 
 Diperbarui: 22 Desember 2026
-Branch kerja: `migrasi/sinkron-v1.6.20.1` (`main` belum diubah, belum ada rilis)
+Branch kerja: `fix/bug-b01-b04` (turunan `migrasi/sinkron-v1.6.20.1`) (`main` belum diubah, belum ada rilis)
 Sumber acuan: Stoky v1.6.20.1
 Status keseluruhan: **BELUM LULUS FINAL**
 
@@ -16,7 +16,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 4 | Buat backup dan ekspor CSV | Selesai | `core-rs/src/export.rs` |
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
-| 7 | Audit paritas seluruh inti | Belum | |
+| 7 | Audit paritas seluruh inti | Sebagian: B-01..B-04 dan `fixOcrBrands` disamakan | |
 | 8 | Sambungkan UI asli ke Rust, uji, rilis | Belum | |
 
 ## Perubahan di aplikasi uji (JavaScript, commit `b0a0494`)
@@ -37,7 +37,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
   Aplikasi **belum memakainya**: di APK uji baru penomoran SKU yang dihitung Rust.
 - Modul tahap 4–6 belum disambungkan ke JNI/UI. Isi backup dari Rust sama, urutan kunci JSON-nya abjad.
 - Skala gambar, JPEG, ML Kit, dan panggilan Worker tetap di sisi aplikasi.
-- `fixOcrBrands` belum ada di Rust (kerjakan di tahap 7).
+- `fixOcrBrands` sudah diport ke Rust (belum disambungkan ke JNI/UI).
 - APK uji (folder `app/`) memakai UI asli Stoky, ID `com.stoky.kyy.uji`. Unduh dari artefak `stoky-uji-apk` di GitHub Actions.
 - `android-kotlin/` (UI Compose) tidak lagi dibangun. `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
 

@@ -157,7 +157,7 @@ g.export_logs = { logs: logRows, ok: '\uFEFF' + X.serializeCsv([['Waktu', 'Jenis
 // Verifikasi tipe HP.
 {
   const v = { console }; vm.createContext(v);
-  vm.runInContext(L('01-config.js') + L('06a-receipt-parser.js') + L('06d-model-verify.js') + '\nthis.V={buildVerifyUnits,applyModelVerdicts,describeVerifyStats,fixBrandTypos,acceptableFix};', v);
+  vm.runInContext(L('01-config.js') + L('06a-receipt-parser.js') + L('06d-model-verify.js') + '\nthis.V={fixOcrBrands,buildVerifyUnits,applyModelVerdicts,describeVerifyStats,fixBrandTypos,acceptableFix};', v);
   const names = ['LCD+TS OPPQ A60/A38 4G/REALMF C11 BLACK MEETOO', 'Baterai BN59 Redmi Note 10', 'LCD VlVO Y17/Y12/ITEL A70/42949', 'Flexible ON/OFF SAM A10 ORI SUPER',
     'TOMBOL LUAR Inf1nix HOT 30 / POCO X3 PRO', 'LCD UNIV A15/oppo A15s/5G', 'Papan Cas Spark Go 2023', 'Case', '', '  LCD  TS Pixel 7 / Narzo 50A ORI 120% asli'];
   const list = J(v.V.buildVerifyUnits(names).list);
@@ -166,6 +166,8 @@ g.export_logs = { logs: logRows, ok: '\uFEFF' + X.serializeCsv([['Waktu', 'Jenis
   const items = names.map((name, i) => ({ name, qty: i, flag: i % 3 ? '' : 'cek harga' }));
   const res = J(v.V.applyModelVerdicts(items, verdicts));
   g.verify = { names, units: list, capped: J(v.V.buildVerifyUnits(names, 3).list), verdicts, items, ok: res,
+    ocr_brands: ['LCD 0PP0 A57', 'OPPQ/REALMF C11', 'V1V0 Y17+VlVO', 'XIAOM1 REDM1', 'SAMSUNG A10', 'SAMSUMG A10', '1NF1N1X (P0C0)', 'RNE 5G A38', 'LENOV0 Tést', 'ASU5 H0N0R N0K1A', '1PH0NE 11', 'ITE1 A70 SAMSUG', '', null]
+      .map(name => ({ name, ok: J(v.V.fixOcrBrands(name)) })),
     text: [v.V.describeVerifyStats(res.stats, false), v.V.describeVerifyStats(res.stats, true)],
     fixes: [['A60', 'A61'], ['A60', 'oppo a61'], ['Note 10', 'Note 11'], ['A60', 'A60'], ['A60', 'B71'], ['A60', '-'], ['A60', 'abc']].map(([a, b]) => ({ a, b, ok: v.V.acceptableFix(a, b) })) };
 }
