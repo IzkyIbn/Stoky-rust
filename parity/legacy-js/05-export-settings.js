@@ -78,7 +78,13 @@
         else if (act === 'dec' && items[i].qty > 0) { items[i].qty--; renderAll(); addLog(`-1 ${items[i].name}`, 'SALE'); }
         else if (act === 'cart') addToCart(id);
         else if (act === 'edit') { const it = items[i]; $('crudTitle').textContent = 'Edit Barang'; $('cId').value = it.id; $('cName').value = it.name; $('cSku').value = it.sku; $('cCat').value = it.category; $('cPhoneBrand').value = it.phone_brand || it.brand || ''; $('cBrand').value = it.part_brand || ''; $('cQty').value = it.qty; $('cBuy').value = it.buy_price; $('cSell').value = it.sell_price; $('cMinQty').value = thresholdLow(it); $('cSafeQty').value = thresholdSafe(it); $('cNotes').value = it.notes || ''; openModal('crudModal'); }
-        else if (act === 'del') openConfirm('Hapus Barang?', `Hapus "${items[i].name}"?`, () => { const nm = items[i].name; items.splice(i, 1); cart = cart.filter(c => c.id !== id); renderAll(); addLog(`Hapus ${nm}`, 'EDIT'); toast('Dihapus'); });
+        else if (act === 'del') openConfirm('Hapus Barang?', `Hapus "${items[i].name}"?`, () => {
+          const at = items.findIndex(x => x.id === id); if (at === -1) return;
+          const done = rustTx({ action: 'delete', id, items: [items[at]], cart });
+          const text = done ? done.log.text : `Hapus ${items[at].name}`;
+          items.splice(at, 1); cart = done ? done.cart : cart.filter(c => c.id !== id);
+          renderAll(); addLog(text, 'EDIT'); toast('Dihapus');
+        });
       };
       $('shortcutBtn').onclick = async () => {
         const C = window.Capacitor;
@@ -126,7 +132,10 @@
           toast(`SKU ${typedSku} sudah dipakai barang lain. Dipakai nomor bebas berikutnya: ${suggested}`);
           return;
         }
-        const rec = { id: id || String(Date.now()), sku: (!typedSku || isPreviewSku(typedSku)) ? nextSkuFrom(others) : typedSku, name: $('cName').value.trim(), category: $('cCat').value, phone_brand: $('cPhoneBrand').value.trim(), part_brand: $('cBrand').value.trim(), brand: $('cPhoneBrand').value.trim(), qty: Math.max(0, Number($('cQty').value) || 0), min_qty: low, safe_qty: safe, buy_price: Math.max(0, Number($('cBuy').value) || 0), sell_price: Math.max(0, Number($('cSell').value) || 0), notes: $('cNotes').value.trim() };
+        // Di APK baris barang disusun inti Rust; validasi dan pesan di atas tetap dari JavaScript.
+        const form = Object.fromEntries(Object.entries({ id: 'cId', sku: 'cSku', name: 'cName', category: 'cCat', phone_brand: 'cPhoneBrand', part_brand: 'cBrand', qty: 'cQty', min_qty: 'cMinQty', safe_qty: 'cSafeQty', buy_price: 'cBuy', sell_price: 'cSell', notes: 'cNotes' }).map(([k, el]) => [k, $(el).value]));
+        const native = rustTx({ action: 'save', items: items.map(x => ({ id: x.id, sku: x.sku })), form, newId: String(Date.now()) });
+        const rec = native ? native.item : { id: id || String(Date.now()), sku: (!typedSku || isPreviewSku(typedSku)) ? nextSkuFrom(others) : typedSku, name: $('cName').value.trim(), category: $('cCat').value, phone_brand: $('cPhoneBrand').value.trim(), part_brand: $('cBrand').value.trim(), brand: $('cPhoneBrand').value.trim(), qty: Math.max(0, Number($('cQty').value) || 0), min_qty: low, safe_qty: safe, buy_price: Math.max(0, Number($('cBuy').value) || 0), sell_price: Math.max(0, Number($('cSell').value) || 0), notes: $('cNotes').value.trim() };
         if (id) { const i = items.findIndex(x => x.id === id); if (i !== -1) items[i] = rec; addLog(`Edit ${rec.name}`, 'EDIT'); }
         else { items.unshift(rec); addLog(`Tambah ${rec.name}`, 'RESTOCK'); }
         renderAll(); closeModal('crudModal'); toast('Tersimpan');

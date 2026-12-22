@@ -44,6 +44,13 @@ public class ScreenTest {
             // Jual lewat tombol asli. Rust mengembalikan kunci terurut abjad, bukti jalur Rust yang dipakai.
             assertEquals("\"0|id,name,qty|Jual 1 pcs\"", js(app, "items=[{qty:1,name:'Uji',id:'t'}];cart=[{id:'t',qty:1}];cartMode='OUT';"
                 + "document.getElementById('checkoutBtn').onclick();items[0].qty+'|'+Object.keys(items[0]).join()+'|'+logs[0].text"));
+            // Simpan lalu hapus lewat form dan tombol asli.
+            assertEquals("\"brand,buy_price,category,id,min_qty,name,notes,part_brand,phone_brand,qty,safe_qty,sell_price,sku|SKU-001|Tambah Baru\"",
+                js(app, "items=[];logs=[];document.getElementById('openAddBtn').click();document.getElementById('cName').value=' Baru ';"
+                    + "document.getElementById('crudForm').requestSubmit();Object.keys(items[0]).join()+'|'+items[0].sku+'|'+logs[0].text"));
+            assertEquals("\"0|0|Hapus Baru\"", js(app, "cart=[{id:items[0].id,qty:1}];renderAll();"
+                + "document.querySelector('#tbody button[data-act=del]').click();document.getElementById('cfOk').click();"
+                + "items.length+'|'+cart.length+'|'+logs[0].text"));
             js(app, "localStorage.clear()");
         }
     }

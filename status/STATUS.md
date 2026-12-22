@@ -17,13 +17,13 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
 | 7 | Audit paritas seluruh inti | Selesai dengan catatan (T7-04 terbuka): transaksi, SKU, nota AI diuji acak lewat `parity/fuzz.js` di `uji/tahap-7`; modul lain diuji sebelumnya | `parity/` |
-| 8 | Sambungkan UI asli ke Rust, uji, rilis | Sebagian: tombol +/- dan checkout kasir memakai Rust di APK (JavaScript sebagai cadangan); simpan/hapus barang, impor, ekspor, nota belum; belum rilis | `app/www/js/` |
+| 8 | Sambungkan UI asli ke Rust, uji, rilis | Sebagian: tombol +/-, checkout kasir, simpan dan hapus barang memakai Rust di APK (JavaScript sebagai cadangan; validasi form tetap JavaScript); impor, ekspor, nota belum; belum rilis | `app/www/js/` |
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
 - Alat: `parity/fuzz.js` + `core-rs/tests/fuzz.rs`. 8 benih, sekitar 70.400 kasus, tanpa beda.
 - Dikecualikan dari uji: T7-04 dan T7-05 (lihat BUG.md). Data barang dipakai dalam bentuk setelah dimuat aplikasi.
-- Tahap 7 untuk tiga bagian ini selesai; belum digabung ke branch kerja.
+- Tahap 7 untuk tiga bagian ini selesai; sudah digabung ke branch kerja.
 
 ## Perubahan di aplikasi uji (JavaScript, commit `b0a0494`)
 
