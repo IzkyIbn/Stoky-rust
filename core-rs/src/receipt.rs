@@ -644,7 +644,7 @@ pub fn finalize_groups(mut groups: Vec<Group>, known: &Value) -> Analysis {
         }
         if g.qty_printed != 0 {
             summary.push(if q == g.qty_printed {
-                format!("{}kuantitas cocok ✓", label)
+                format!("{}total kuantitas sesuai; periksa tiap baris", label)
             } else {
                 format!("{}PERIKSA: nota mencantumkan {} item, terbaca {}", label, g.qty_printed, q)
             });
