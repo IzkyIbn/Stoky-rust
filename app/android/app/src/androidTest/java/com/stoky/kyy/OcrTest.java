@@ -24,13 +24,17 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class OcrTest {
     private String js(ActivityScenario<MainActivity> app, String code) throws Exception {
+        return js(app, code, 20);
+    }
+
+    private String js(ActivityScenario<MainActivity> app, String code, long timeoutSeconds) throws Exception {
         final CountDownLatch done = new CountDownLatch(1);
         final String[] out = new String[1];
         app.onActivity(a -> a.getBridge().getWebView().evaluateJavascript(code, v -> {
             out[0] = v;
             done.countDown();
         }));
-        if (!done.await(20, TimeUnit.SECONDS)) {
+        if (!done.await(timeoutSeconds, TimeUnit.SECONDS)) {
             throw new AssertionError("Evaluasi JavaScript timeout: " + code);
         }
         if (out[0] == null) throw new AssertionError("Evaluasi JavaScript tidak mengembalikan hasil");
@@ -56,12 +60,13 @@ public class OcrTest {
             js(app, "selectedReceiptFiles = __nota; document.getElementById('runOcrBtn').click()");
 
             boolean finished = false;
-            for (int i = 0; i < 90; i++) {
-                Thread.sleep(2000);
-                if ("false".equals(js(app, "receiptJobBusy"))) {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(180);
+            while (System.nanoTime() < deadline) {
+                if ("false".equals(js(app, "receiptJobBusy", 5))) {
                     finished = true;
                     break;
                 }
+                Thread.sleep(2000);
             }
             if (!finished) throw new AssertionError("OCR tidak selesai dalam 180 detik");
 
