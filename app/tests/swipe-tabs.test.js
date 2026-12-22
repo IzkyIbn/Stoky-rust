@@ -129,12 +129,12 @@ test('modal/ambang stok yang terbuka menahan geser, jarak pendek tidak cukup unt
   drag(short, [900, 400], [880, 402]);
   assert.deepEqual(short.switched, [], 'geser 20 px belum dianggap niat pindah tab');
 });
-test('saat menyeret, konten hanya tertarik sedikit (damping), bukan mengikuti jari penuh', () => {
+test('saat menyeret, konten mengikuti jari (90%) dengan sedikit mengecil', () => {
   const h = harness({ width: 1200 });
   h.fire('pointerdown', pointer('touch', 900, 400));
   h.fire('pointermove', pointer('touch', 700, 404));
   assert.equal(h.classes.has('swipe-dragging'), true);
-  assert.equal(h.main.style.transform, 'translateX(-28px)');
+  assert.equal(h.main.style.transform, 'translate3d(-180.0px,0,0) scale(0.9910)');
   h.fire('pointerup', pointer('touch', 700, 404));
   assert.deepEqual(h.switched, ['viewSuggestions']);
   assert.equal(h.classes.has('swipe-dragging'), false);

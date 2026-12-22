@@ -147,3 +147,22 @@ const describeVerifyStats = (s, grounded) => {
   if (s.unsure) parts.push(`${s.unsure} belum pasti`);
   return parts.join(', ');
 };
+
+// Koreksi merek untuk OCR lokal (tanpa AI). Hanya kata yang "kerangkanya" sama dengan merek setelah huruf yang sering
+// tertukar disamakan (0/Q=O, 1/L/|=I, 5=S, 8=B, RN=M), atau beda satu huruf untuk merek panjang. Tipe HP tidak disentuh.
+const OCR_BRANDS = ['OPPO', 'VIVO', 'REALME', 'XIAOMI', 'REDMI', 'POCO', 'SAMSUNG', 'INFINIX', 'TECNO', 'ITEL', 'HUAWEI', 'HONOR', 'NOKIA', 'ASUS', 'LENOVO', 'IPHONE'];
+const ocrSkeleton = w => w.toUpperCase().replace(/RN/g, 'M').replace(/[0Q]/g, 'O').replace(/[1L|!]/g, 'I').replace(/5/g, 'S').replace(/6/g, 'G').replace(/8/g, 'B');
+const fixOcrBrands = name => {
+  const fixes = [];
+  const text = String(name || '').replace(/[^\s\/+()]+/g, word => {
+    const up = word.toUpperCase();
+    if (word.length < 4 || word.length > 8 || OCR_BRANDS.includes(up)) return word;
+    const skel = ocrSkeleton(word);
+    let hit = OCR_BRANDS.filter(b => ocrSkeleton(b) === skel);
+    if (!hit.length && /^[A-Z01|]{6,}$/i.test(word)) hit = OCR_BRANDS.filter(b => b.length >= 6 && b.length === word.length && editDistance(skel, ocrSkeleton(b)) <= 1);
+    if (hit.length !== 1) return word;
+    fixes.push({ from: word, to: hit[0] });
+    return hit[0];
+  });
+  return { name: text, fixes };
+};

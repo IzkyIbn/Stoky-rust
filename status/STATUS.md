@@ -29,3 +29,4 @@ Status keseluruhan: **BELUM LULUS FINAL**
 - Tahap 4: isi backup sama dengan JavaScript, tetapi urutan kunci JSON diurutkan abjad. Belum disambungkan ke UI/JNI.
 - Tahap 5: skala gambar, JPEG, ML Kit, dan panggilan Worker tetap di sisi aplikasi; Rust hanya mengolah piksel mentah dan teks. Belum disambungkan ke UI/JNI.
 - Tes inti Rust kini juga dijalankan di emulator Android (CI `android-core-test`). Belum di HP sungguhan.
+- Aplikasi (JS): koreksi merek untuk OCR lokal (`fixOcrBrands`) dan animasi geser tab baru. `fixOcrBrands` belum ada di Rust (masukkan di tahap 7).

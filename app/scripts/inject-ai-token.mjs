@@ -31,6 +31,7 @@ if (token === '') {
     console.error(`Gagal: Secret AI_APP_TOKEN kosong, tetapi ${target} tidak memuat placeholder kosong.`);
     process.exit(1);
   }
+  console.log('::warning::Secret AI_APP_TOKEN kosong di build ini');
   console.log('PERINGATAN: Secret AI_APP_TOKEN belum diisi, jadi APK dibangun tanpa token dan alamat Worker AI masih bisa dipanggil siapa pun. Isi Secret APP_TOKEN di Worker Cloudflare dan Secret AI_APP_TOKEN di GitHub dengan nilai yang sama.');
   process.exit(0);
 }

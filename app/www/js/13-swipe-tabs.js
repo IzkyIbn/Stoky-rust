@@ -17,7 +17,9 @@ const SWIPE_DAMPING = 0.35;           // tarikan halus saat menggeser (bukan men
 const SWIPE_DAMPING_MAX_PX = 28;
 const SWIPE_WHEEL_MIN_PX = 34;        // akumulasi geser trackpad dua jari
 const SWIPE_WHEEL_GAP_MS = 380;       // jeda yang memutus satu gerakan trackpad
-const SWIPE_ANIM_MS = 320;
+const SWIPE_ANIM_MS = 420;
+// Konten mengikuti jari; di tab paling ujung terasa seperti karet.
+const swipeFollow = (dx, width, hasNext) => (hasNext ? dx * 0.9 : dx * 0.22);
 // Kawasan utama memesan sumbu mendatar untuk aplikasi, sedangkan scroll vertikal dan cubit-zoom tetap
 // milik browser. Dipasang dari berkas ini juga (bukan hanya CSS) supaya perilakunya tetap benar walau CSS
 // tertinggal di cache, dan supaya bisa diuji tanpa peramban.
@@ -95,7 +97,21 @@ const swipeNeighbor = (order, current, step) => {
     };
 
     const evt = (name, fn, opts) => { try { main.addEventListener(name, fn, opts); } catch (_) { try { main.addEventListener(name, fn); } catch (__) {} } };
-    let animTimer = 0;
+    let animTimer = 0, frame = 0, pending = 0;
+    const raf = typeof window.requestAnimationFrame === 'function' ? fn => window.requestAnimationFrame(fn) : fn => { fn(); return 0; };
+    const paint = () => {
+      frame = 0;
+      try {
+        const x = pending, w = viewWidth() || 1;
+        main.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scale(${(1 - Math.min(0.035, Math.abs(x) / w * 0.06)).toFixed(4)})`;
+        main.style.opacity = String(1 - Math.min(0.35, Math.abs(x) / w * 0.5));
+      } catch (_) {}
+    };
+    const release = () => {
+      if (frame && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(frame);
+      frame = 0;
+      try { main.classList.remove('swipe-dragging'); main.style.transform = ''; main.style.opacity = ''; } catch (_) {}
+    };
 
     // Pindah tab + animasi halus; indikator tab ikut disinkronkan oleh switchView (rail dan bottom-nav).
     const go = (step) => {
@@ -134,10 +150,11 @@ const swipeNeighbor = (order, current, step) => {
         st.lock = true;
         try { main.classList.add('swipe-dragging'); } catch (_) {}
       }
-      try { main.style.transform = `translateX(${Math.round(swipeDamping(dx))}px)`; } catch (_) {}
+      pending = reduceMotion() ? 0 : swipeFollow(dx, viewWidth(), !!swipeNeighbor(order(), currentView(), dx < 0 ? 1 : -1));
+      if (!frame) frame = raf(paint);
     };
     const finish = (cur, dx, dy) => {
-      try { main.classList.remove('swipe-dragging'); main.style.transform = ''; } catch (_) {}
+      release();
       if (!cur || !cur.lock) return false;
       clickGuardUntil = Date.now() + SWIPE_CLICK_GUARD_MS;
       const step = swipeDecide(dx, dy, viewWidth());
@@ -145,7 +162,7 @@ const swipeNeighbor = (order, current, step) => {
     };
     const onUp = e => {
       const cur = st; st = null;
-      if (!cur || !e) { try { main.classList.remove('swipe-dragging'); main.style.transform = ''; } catch (_) {} return; }
+      if (!cur || !e) { release(); return; }
       finish(cur, (Number(e.clientX) || 0) - cur.x, (Number(e.clientY) || 0) - cur.y);
     };
     // Browser bisa membatalkan gestur (pointercancel) saat memutuskan mengambil alih gulir. Posisi akhir
