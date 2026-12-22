@@ -6,6 +6,10 @@ pub const CATS: [&str; 7] = ["LCD", "Baterai", "Fleksibel", "Papan Cas", "Tombol
 /// `\b` versi JavaScript: hanya huruf/angka ASCII dan garis bawah yang dianggap bagian kata.
 const BOUNDARY: &str = "(?:(?<=[A-Za-z0-9_])(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]))";
 
+// JavaScript RegExp \\s / \\S: Unicode WhiteSpace + LineTerminator, tanpa U+0085.
+const JS_WS: &str = r"[\\t\\n\\x0B\\f\\r \\x{00A0}\\x{1680}\\x{2000}-\\x{200A}\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{3000}\\x{FEFF}]";
+const JS_NOT_WS: &str = r"[^\\t\\n\\x0B\\f\\r \\x{00A0}\\x{1680}\\x{2000}-\\x{200A}\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{3000}\\x{FEFF}]";
+
 /// Kompilasi regex dengan \d, \w, \W, \b versi ASCII (sama dengan JavaScript).
 pub fn rx(p: &str) -> Regex {
     let q = p.replace("\\b", BOUNDARY).replace("\\W", "[^A-Za-z0-9_]").replace("\\w", "[A-Za-z0-9_]").replace("\\d", "[0-9]");
