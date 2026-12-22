@@ -56,12 +56,9 @@ jobs:
         run: |
           export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang"
           cd core-rs
-          if ! cargo test --release --target x86_64-linux-android --test parity --no-run > build.log 2>&1; then
-            python3 -c "print('::error::' + open('build.log').read()[-3000:].replace('%','%25').replace(chr(10),'%0A'))"
-            exit 1
-          fi
-          bin=$(find target/x86_64-linux-android/release/deps -type f -executable -name 'parity-*' | head -1)
-          test -n "$bin"
+          trap 'python3 -c "print(\"::error::\" + open(\"build.log\").read()[-3000:].replace(\"%\",\"%25\").replace(chr(10),\"%0A\"))"' ERR
+          cargo test --release --target x86_64-linux-android --test parity --no-run --message-format=json-render-diagnostics > msgs.json 2> build.log
+          bin=$(python3 -c "import json; print([m['executable'] for m in map(json.loads, open('msgs.json')) if m.get('executable') and m['target']['name']=='parity'][0])" 2>> build.log)
           cp "$bin" ../parity-android
       - name: Aktifkan KVM
         run: |
