@@ -229,8 +229,8 @@ g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
     + slice('05-export-settings.js', "$('cartList').onclick", "$('clearCartBtn')") + slice('05-export-settings.js', 'const doCheckout', "$('logFilter')"));
   run(slice('03-inventory.js', 'const getFilteredLogs', 'const renderLogs'));
   const initSrc = L('09-init.js'), a = initSrc.indexOf('const raw', initSrc.indexOf('const isStockRow')), b = initSrc.indexOf('} catch (_) { rescueStored');
-  run('const isStockRow = x => !!x && typeof x === "object" && !Array.isArray(x); const rescueStored = () => { throw new Error("rusak"); };');
-  run(`this.load = () => { try { ${initSrc.slice(a, b)} return { items, settings: stockSettings, changed: migratedCategory || migratedThresholds || migratedNumbers }; } catch (_) { return null; } };`);
+  run('const isStockRow = x => !!x && typeof x === "object" && !Array.isArray(x); let rescued = false; const rescueStored = () => { rescued = true; };');
+  run(`this.load = () => { rescued = false; try { ${initSrc.slice(a, b)} return { items, settings: stockSettings, changed: migratedCategory || migratedThresholds || migratedNumbers, rescue: rescued }; } catch (_) { return null; } };`);
 
   const base = [{ id: 'a', sku: 'SKU-001', name: 'LCD A', category: 'LCD', qty: 2, min_qty: 3, safe_qty: 6 }, { id: 'b', sku: 'SKU-007', name: 'Baterai B', qty: 0, extra: 'x' },
     { id: 'c', sku: 'DUP', name: 'Flex C', qty: 5 }, { id: 'd', sku: 'dup', name: 'Case D', qty: 1 }];
@@ -256,7 +256,7 @@ g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
   g.tx_logs = { all: J(t.logs), filters: [['ALL', ''], ['SALE', ''], ['ALL', ' aksi 12 '], ['EDIT', 't'], ['ALL', 'zzz']].map(([kind, query]) => { t.$('logFilter').value = kind; t.$('logSearch').value = query; return { kind, query, ok: J(run('getFilteredLogs()')) }; }) };
   const messy = [{ id: '1', name: 'LCD Oppo', category: 'Lainnya', brand: ' Universal ', qty: '5', buy_price: -3, sell_price: 'x' }, { id: '2', name: 'Barang', category: 'lainnya', qty: 2.7, min_qty: null, safe_qty: 'abc' },
     { id: '3', name: 'C', min_qty: '4', safe_qty: 2, qty: 1, buy_price: 1.5, sell_price: 2 }, { id: '4', name: 'D', category: 'LCD', qty: 1, min_qty: 0, safe_qty: 1, buy_price: 0, sell_price: 0 }];
-  g.tx_load = [[JSON.stringify(messy), null], [JSON.stringify(messy), '{"low":1,"safe":9}'], [JSON.stringify(messy), '{"low":"1","safe":9}'], [JSON.stringify([messy[3]]), 'rusak'], ['[]', null], ['{rusak', null], ['[null]', null], ['{"a":1}', null]].map(([items, settings]) => {
+  g.tx_load = [[JSON.stringify(messy), null], [JSON.stringify(messy), '{"low":1,"safe":9}'], [JSON.stringify(messy), '{"low":"1","safe":9}'], [JSON.stringify([messy[3]]), 'rusak'], ['[]', null], ['{rusak', null], ['[null]', null], ['[null,7,[1],{"id":"9","name":"X","qty":1}]', null], ['{"a":1}', null]].map(([items, settings]) => {
     t.store = { stok_hp_v4_items: items }; if (settings !== null) t.store.stok_hp_v4_stock_settings = settings; run('stockSettings={low:3,safe:6}');
     let isList = false; try { isList = Array.isArray(JSON.parse(items)); } catch (_) {}
     const r = isList ? t.load() : null; return { items, settings: settings || '', ...(r ? { ok: J(r) } : { err: true }) }; });

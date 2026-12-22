@@ -181,11 +181,12 @@ pub fn load_items(raw_items: &str, raw_settings: &str) -> Result<Value, String> 
         (Some(low), Some(safe)) if low >= 0.0 && safe > low => StockSettings { low: low as i64, safe: safe as i64 },
         _ => crate::stock::DEFAULT_SETTINGS,
     };
+    // Baris rusak disaring seperti di aplikasi; `rescue` = pemanggil WAJIB menyalin data mentah dulu.
+    let total = items.len();
+    items.retain(Value::is_object);
+    let rescue = items.len() != total;
     let mut changed = false;
     for item in &mut items {
-        if !item.is_object() {
-            return Err(BROKEN.into());
-        }
         let min = raw(item, "min_qty");
         if !is_integer(min) || min < 0.0 {
             item["min_qty"] = json!(settings.low);
@@ -215,5 +216,5 @@ pub fn load_items(raw_items: &str, raw_settings: &str) -> Result<Value, String> 
             }
         }
     }
-    Ok(json!({ "items": items, "settings": { "low": settings.low, "safe": settings.safe }, "changed": changed }))
+    Ok(json!({ "items": items, "settings": { "low": settings.low, "safe": settings.safe }, "changed": changed, "rescue": rescue }))
 }

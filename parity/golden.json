@@ -28818,7 +28818,8 @@
      "low": 3,
      "safe": 6
     },
-    "changed": true
+    "changed": true,
+    "rescue": false
    }
   },
   {
@@ -28871,7 +28872,8 @@
      "low": 1,
      "safe": 9
     },
-    "changed": true
+    "changed": true,
+    "rescue": false
    }
   },
   {
@@ -28924,7 +28926,8 @@
      "low": 3,
      "safe": 6
     },
-    "changed": true
+    "changed": true,
+    "rescue": false
    }
   },
   {
@@ -28947,7 +28950,8 @@
      "low": 3,
      "safe": 6
     },
-    "changed": false
+    "changed": false,
+    "rescue": false
    }
   },
   {
@@ -28959,7 +28963,8 @@
      "low": 3,
      "safe": 6
     },
-    "changed": false
+    "changed": false,
+    "rescue": false
    }
   },
   {
@@ -28970,7 +28975,38 @@
   {
    "items": "[null]",
    "settings": "",
-   "err": true
+   "ok": {
+    "items": [],
+    "settings": {
+     "low": 3,
+     "safe": 6
+    },
+    "changed": false,
+    "rescue": true
+   }
+  },
+  {
+   "items": "[null,7,[1],{\"id\":\"9\",\"name\":\"X\",\"qty\":1}]",
+   "settings": "",
+   "ok": {
+    "items": [
+     {
+      "id": "9",
+      "name": "X",
+      "qty": 1,
+      "min_qty": 3,
+      "safe_qty": 6,
+      "buy_price": 0,
+      "sell_price": 0
+     }
+    ],
+    "settings": {
+     "low": 3,
+     "safe": 6
+    },
+    "changed": true,
+    "rescue": true
+   }
   },
   {
    "items": "{\"a\":1}",
