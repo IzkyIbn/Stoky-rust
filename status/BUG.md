@@ -12,7 +12,7 @@ Diperbarui: 22 Desember 2026
 | B-04 | Low | Jual melebihi stok minta konfirmasi (di UI; inti Rust tetap membatasi ke 0). | Browser desktop |
 
 Uji emulator Android 34 (commit `e8b9dea`): B-01 (termasuk pemilih simpan berkas), B-02, B-03, B-04, OCR nota buatan, dan geser tab lulus.
-Baca nota AI GAGAL: Worker menolak token (U-03/M-01 masih terbuka). Samakan `APP_TOKEN` di Worker dengan secret `AI_APP_TOKEN`.
+Baca nota AI: penolakan token sudah teratasi (22 Des).
 Belum ada yang diuji di HP sungguhan.
 
 ## Diperbaiki di branch `fix/bug-b05-b07`, belum dirilis
@@ -36,7 +36,7 @@ Belum ada yang diuji di HP sungguhan.
 |---|---|---|---|
 | U-01 | Medium | Beberapa merek salah baca di mode OCR. | Koreksi merek otomatis. Contoh salah baca dari HP belum diterima. |
 | U-02 | Low | Geser antar tab tidak halus. | Konten mengikuti jari, animasi masuk baru. |
-| U-03 | Medium | Baca nota AI ditolak: token akses Worker salah atau kosong. | Secret `AI_APP_TOKEN` sudah diisi dan APK dibangun ulang. Kecocokan dengan `APP_TOKEN` di Worker belum diuji. |
+| U-03 | Medium | Baca nota AI ditolak: token. | Token diterima (CI 79618de). Proses lambat, hasil akhir belum diuji di HP. |
 
 ## Belum dipastikan
 
@@ -48,7 +48,7 @@ Belum ada yang diuji di HP sungguhan.
 
 | ID | Masalah |
 |---|---|
-| M-01 | Lihat U-03: token AI perlu diuji di HP. |
+| M-01 | Baca nota AI lebih dari 3 menit di emulator; perlu diukur di HP. |
 | M-02 | Urutan daftar barang kembar untuk nama ber-huruf non-Latin bisa berbeda dari JavaScript (hanya urutan tampil). |
 | M-04 | APK uji ditandatangani kunci debug yang berbeda tiap build: backup, copot, baru pasang build baru. |
 | M-05 | Belum ada pengujian di HP sungguhan oleh pengembang; baru emulator. |

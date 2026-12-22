@@ -7,7 +7,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 22 Des 2026, setelah PR #17:** branch kerja `fix/bug-b01-b04`. Tidak ada PR terbuka; issue terbuka hanya #1. Penyambungan Tahap 8 selesai.
+**Posisi per 22 Des 2026, setelah PR #21:** branch kerja `fix/bug-b01-b04`. Tidak ada PR atau issue terbuka. Perbaikan OCR (PR #19) dan uji build rilis (PR #21) sudah digabung.
 
 Sebelum mulai:
 1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
@@ -28,10 +28,10 @@ Aturan:
 | No | Hal | Siapa |
 |---|---|---|
 | 1 | Uji APK di HP sungguhan (data asli lewat Backup/Restore, OCR, kasir, geser tab) | Pemilik |
-| 2 | Issue #1: samakan `APP_TOKEN` di Cloudflare dengan secret `AI_APP_TOKEN` | Pemilik |
-| 3 | Kunci rilis BARU dibuat (keputusan pemilik). Pemilik mengisi 4 secret `STOKY_*` di repo ini. Kunci beda dari Stoky lama: pindah aplikasi harus backup, copot, pasang, pulihkan | Pemilik |
+| 2 | Baca nota AI: token sudah diterima (#1 ditutup), tetapi proses lebih dari 3 menit dan hasil akhirnya belum terlihat. Uji di HP | Pemilik |
+| 3 | Secret `STOKY_*` sudah terisi. Kunci beda dari Stoky lama: pindah aplikasi harus backup, copot, pasang, pulihkan | Pemilik |
 | 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli | Pemilik |
-| 5 | Workflow rilis di akar repo dan uji build release (minify R8 aktif, belum pernah diuji dengan jembatan Rust) | Pekerja |
+| 5 | Build release + R8 sudah diuji di CI (`android-release-check`, hanya uji buka). Workflow penerbitan rilis di akar repo belum ada | Pekerja |
 
 Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. Temuan rendah yang terbuka: T7-04, T7-05.
 
