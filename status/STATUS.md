@@ -24,11 +24,21 @@ Status keseluruhan: **BELUM LULUS FINAL**
 - Mode OCR membetulkan salah baca merek (`fixOcrBrands`) dan menandai barisnya.
 - Geser antar tab mengikuti jari, dengan animasi masuk baru.
 
+## Tampilan baru (commit `dc8a5b4`, branch `fix/bug-b01-b04`, belum dirilis)
+
+- Kartu nilai aset jadi fokus Home (kilau saat dibuka); angka stok menghitung naik.
+- Penanda tab meluncur, tombol mengecil saat ditekan, dialog naik dari bawah, batang stok bergerak.
+- Berkas: `app/www/css/modern.css`, `app/www/js/12b-motion.js`.
+- CI termasuk emulator Android 34 lulus. Animasi belum dinilai di HP.
+- Di layar sempit, filter "Habis" turun ke baris sendiri.
+- Baca nota AI masih gagal di emulator: token Worker belum cocok (U-03/M-01).
+- Uji acak tambahan: 96 putaran tanpa beda (transaksi, SKU, nota AI belum).
+
 ## Hasil pemeriksaan terakhir
 
 - Tes paritas Rust: 19/19 (komputer dan emulator Android).
-- Tes JavaScript aplikasi: 22/22.
-- CI commit `b0a0494`: 7/7 lulus.
+- Tes JavaScript aplikasi: lulus.
+- CI commit `dc8a5b4`: lulus.
 - HP sungguhan: **belum diuji**.
 
 ## Hal yang perlu diketahui

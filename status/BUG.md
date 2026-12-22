@@ -27,7 +27,7 @@ Belum ada yang diuji di HP sungguhan.
 
 | ID | Masalah |
 |---|---|
-| C-01 | Lengkungan gelap menimpa judul di layar Home pada potret emulator (terlihat lagi 22 Des, commit 40b5626). Perlu dibandingkan dengan Stoky asli di HP. |
+| C-01 | Lengkungan gelap menimpa judul di layar Home pada potret emulator (terlihat lagi 22 Des, commit 40b5626). Perlu dibandingkan dengan Stoky asli di HP. Diperbaiki di `dc8a5b4` (cincin hias dihapus); tidak terlihat lagi di emulator, belum dicek di HP. |
 
 ## Terbuka: proyek migrasi
 
