@@ -118,6 +118,78 @@ public class BugTest {
     }
 
     @Test
+    public void b05CsvPriceWithDecimals() throws Exception {
+        start("void 0");
+        js("items=[]; renderAll(); const t=new DataTransfer(); t.items.add(new File(['Nama;Stok;Modal;Jual\\nLCD A;2;10.500,00;Rp 12.000,-\\n'],'a.csv',{type:'text/csv'})); $('csvInput').files=t.files; $('csvInput').dispatchEvent(new Event('change',{bubbles:true}))");
+        waitFor("prevItems.length === 1", 15);
+        assertEquals("\"10500,12000\"", js("[prevItems[0].buy_price, prevItems[0].sell_price].join()"));
+        app.close();
+    }
+
+    @Test
+    public void b06AmbiguousNameNotAdded() throws Exception {
+        start("void 0");
+        js(STOCK + "; items.push({id:'b',sku:'SKU-002',name:'LCD AB',category:'LCD',qty:2,buy_price:1,sell_price:2}); cart=[]; renderAll(); switchView('viewCart'); $('scanInput').value='lcd'; scanCart()");
+        assertEquals("0", js("cart.length"));
+        js("$('scanInput').value='lcd a'; scanCart()");
+        assertEquals("\"a\"", js("cart.map(c => c.id).join()"));
+        app.close();
+    }
+
+    @Test
+    public void b07SaveFailureIsShown() throws Exception {
+        start("void 0");
+        js(STOCK + "; window.__asli = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error('penuh'); }; items[0].qty = 9; renderAll()");
+        assertEquals("true", js("!!document.getElementById('saveWarning')"));
+        shot("9-b07-gagal-simpan");
+        js("Storage.prototype.setItem = window.__asli; renderAll()");
+        assertEquals("false", js("!!document.getElementById('saveWarning')"));
+        app.close();
+    }
+
+    private String read(String command) throws Exception {
+        ParcelFileDescriptor p = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command);
+        try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(p)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            for (int b = in.read(); b >= 0; b = in.read()) out.write(b);
+            return out.toString("UTF-8");
+        }
+    }
+
+    /** Menekan tombol Simpan pada pemilih berkas Android, lalu membaca berkas yang tertulis. */
+    private String saveAndRead(String prefix) throws Exception {
+        boolean clicked = false;
+        for (int i = 0; i < 30 && !clicked; i++) {
+            Thread.sleep(1000);
+            android.view.accessibility.AccessibilityNodeInfo root = InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
+            if (root == null || !String.valueOf(root.getPackageName()).contains("documentsui")) continue;
+            for (android.view.accessibility.AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText("Save")) {
+                if (n.isClickable() && "save".equalsIgnoreCase(String.valueOf(n.getText()))) clicked = n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+            }
+        }
+        assertTrue("tombol Simpan tidak ditemukan", clicked);
+        Thread.sleep(3000);
+        for (String name : read("ls /sdcard/Download").split("\n")) {
+            if (name.startsWith(prefix)) return read("cat /sdcard/Download/" + name.trim());
+        }
+        throw new AssertionError("Berkas tidak tertulis: " + prefix);
+    }
+
+    @Test
+    public void saveButtonsWriteFiles() throws Exception {
+        start("void 0");
+        read("rm -f /sdcard/Download/backup-toko* /sdcard/Download/stok-toko*");
+        js(STOCK + "; $('backupJsonBtn').click()");
+        String backup = saveAndRead("backup-toko");
+        assertTrue(backup, backup.contains("SKU-001"));
+        Thread.sleep(2000);
+        js("$('openExportBtn').click(); $('downloadCsvBtn').click()");
+        String csv = saveAndRead("stok-toko");
+        assertTrue(csv, csv.contains("SKU-001"));
+        app.close();
+    }
+
+    @Test
     public void b02CsvWithoutSkuColumn() throws Exception {
         start("void 0");
         js("items=[]; renderAll(); const t=new DataTransfer(); t.items.add(new File(['Nama,Stok\\nLCD Oppo A57,3\\nBaterai BN59,2\\n'],'a.csv',{type:'text/csv'})); $('csvInput').files=t.files; $('csvInput').dispatchEvent(new Event('change',{bubbles:true}))");

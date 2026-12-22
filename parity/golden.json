@@ -10135,6 +10135,37 @@
   {
    "text": "Stok,Jual,Kategori\n1,2,LCD",
    "ok": []
+  },
+  {
+   "text": "Nama;Stok;Modal;Jual\nA;2,0;10.500,00;Rp 12.000,-\nB;1.000;10500.00;10,500",
+   "ok": [
+    {
+     "sku": "",
+     "name": "A",
+     "category": "Lainnya",
+     "brand": "",
+     "phone_brand": "",
+     "part_brand": "",
+     "qty": 2,
+     "min_qty": 3,
+     "safe_qty": 6,
+     "buy_price": 10500,
+     "sell_price": 12000
+    },
+    {
+     "sku": "",
+     "name": "B",
+     "category": "Lainnya",
+     "brand": "",
+     "phone_brand": "",
+     "part_brand": "",
+     "qty": 1000,
+     "min_qty": 3,
+     "safe_qty": 6,
+     "buy_price": 10500,
+     "sell_price": 10500
+    }
+   ]
   }
  ],
  "merge": [

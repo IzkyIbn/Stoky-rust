@@ -74,7 +74,7 @@ const csvFiles = [
   'nama;stok;modal\nTempered Glass Moto G5;10;7500\n;3;1\nKode Saja;abc;1-2',
   'A1,Fleksibel Vivo Y17,x,,2,1000,2000\nA2,Case Itel\n',
   'Kode\tNama Barang\tJumlah\tMinQty\nZ\tPapan Cas Infinix\t4\t9', 'a,"b', '',
-  'Nama,Stok,Modal,Jual\nLCD Oppo A57,3,100,200', 'Nama,SKU,Stok\nBaterai,B-1,2', 'Nama Produk,No SKU,Stok\nFlex,N-9,4', 'Stok,Jual,Kategori\n1,2,LCD'
+  'Nama,Stok,Modal,Jual\nLCD Oppo A57,3,100,200', 'Nama,SKU,Stok\nBaterai,B-1,2', 'Nama Produk,No SKU,Stok\nFlex,N-9,4', 'Stok,Jual,Kategori\n1,2,LCD', 'Nama;Stok;Modal;Jual\nA;2,0;10.500,00;Rp 12.000,-\nB;1.000;10500.00;10,500'
 ];
 g.csv_import = csvFiles.map(text => ({ text, ...attempt(() => { ctx.prevItems = []; let msg = ''; vm.runInContext('parseCsvRows', ctx); const raw = text.replace(/^\uFEFF/, ''); const rec = X.parseCsvRows(raw, X.detectCsvDelimiter(raw)); if (!rec.length) throw new Error('CSV kosong.'); ctx.$('csvInput').onchange({ target: { files: [text || ' '] } }); return ctx.prevItems; }) }));
 const stok = [{ id: 'a', sku: 'SKU-001', name: 'LCD Oppo A57', category: 'LCD', brand: 'Oppo', qty: 2, min_qty: 3, safe_qty: 6, buy_price: 100, sell_price: 200 }, { id: 'b', sku: 'SKU-007', name: 'Dobel', qty: 1 }, { id: 'c', sku: 'SKU-008', name: 'dobel', qty: 1 }];
@@ -249,7 +249,7 @@ g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
   g.tx_cart = [['add', 'a'], ['add', 'b'], ['add', 'zz'], ['inc', 'a'], ['dec', 'a'], ['dec', 'b'], ['remove', 'a']].map(([op, id]) => { reset(); const c = [{ id: 'a', qty: 1 }]; t.cart = J(c);
     if (op === 'add') t.addTo = id, run('addToCart(addTo)'); else click('cartList', op === 'remove' ? 'rm' : op, id); return { op, id, items: base, cart: c, ok: J(t.cart) }; });
   g.tx_scan = ['sku-007', 'dup', 'case', 'LCD a', 'tidak ada', '  ', 'flex'].map(typed => { reset(); t.$('scanInput').value = typed; t.$('scanClearBtn'); run('scanCart()');
-    const said = run('said'), picked = run('picked'); return { typed, items: base, ok: picked ? { id: picked } : said === 'Tidak ditemukan' ? { notFound: true } : said ? { ambiguous: 2 } : {} }; });
+    const said = run('said'), picked = run('picked'); return { typed, items: base, ok: picked ? { id: picked } : said === 'Tidak ditemukan' ? { notFound: true } : said ? { ambiguous: Number(said.match(/\d+/)[0]) } : {} }; });
   g.tx_checkout = [['OUT', '', [{ id: 'a', qty: 5 }, { id: 'c', qty: 2 }]], ['IN', ' dari A ', [{ id: 'b', qty: 3 }, { id: 'zz', qty: 9 }]], ['OUT', 'x', []]].map(([mode, note, c]) => {
     reset(); t.cart = J(c); t.cartMode = mode; t.$('cartNote').value = note; t.$('checkoutBtn').onclick(); return { mode, note, items: base, cart: c, ok: state() }; });
   reset(); for (let i = 0; i < 125; i++) { t.i = i; run("addLog('Aksi ' + i, ['SALE','RESTOCK','IMPORT','BACKUP','EDIT'][i % 5])"); }
