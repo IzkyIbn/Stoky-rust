@@ -1,13 +1,13 @@
 # Status Pengerjaan
 
-Diperbarui: 22 Desember 2026
+Diperbarui: 23 Desember 2026
 Branch kerja: `fix/bug-b01-b04` (turunan `migrasi/sinkron-v1.6.20.1`) (`main` belum diubah, belum ada rilis)
 Sumber acuan: Stoky v1.6.20.1
 Status keseluruhan: **BELUM LULUS FINAL**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 22 Des 2026, setelah PR #23:** branch kerja `fix/bug-b01-b04`. Tidak ada PR atau issue terbuka. Perbaikan OCR (PR #19) dan uji build rilis (PR #21), dan draft rilis (PR #23) sudah digabung.
+**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 memperbaiki T7-04/T7-05 (tes paritas 20/20 lulus; validasi APK/emulator menunggu), sedangkan PR #33 memperbaiki catatan otomatis dan instruksi migrasi pada draft Release.
 
 Sebelum mulai:
 1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
