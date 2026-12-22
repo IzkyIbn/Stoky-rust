@@ -50,7 +50,7 @@ Belum ada yang diuji di HP sungguhan.
 |---|---|
 | M-01 | Baca nota AI lebih dari 3 menit di emulator; perlu diukur di HP. |
 | M-02 | Urutan daftar barang kembar untuk nama ber-huruf non-Latin bisa berbeda dari JavaScript (hanya urutan tampil). |
-| M-04 | Resolved | APK debug memakai keystore persisten GitHub Actions Cache (`stoky-debug-keystore-v1`); run #51134885854 cache hit dan fingerprint tetap `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`. Build/emulator lulus. PR #29. |
+| M-04 | Resolved | APK debug memakai keystore persisten GitHub Actions Cache (`stoky-debug-keystore-v1`); run #51134885854 dan #51137303580 sama-sama cache hit dengan fingerprint `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`. Build/emulator lulus. PR #29. |
 | M-05 | Belum ada pengujian di HP sungguhan oleh pengembang; baru emulator. |
 
 ## Sudah diperbaiki
