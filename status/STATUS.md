@@ -7,7 +7,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 memperbaiki T7-04/T7-05 (tes paritas 20/20 lulus; validasi APK/emulator menunggu), sedangkan PR #33 memperbaiki catatan otomatis dan instruksi migrasi pada draft Release.
+**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 sudah merged (T7-04/T7-05 resolved; tes paritas 20/20 lulus; APK debug/emulator dan release-check terverifikasi di CI). PR #33 masih menunggu CI/merge untuk catatan otomatis dan instruksi migrasi pada draft Release.
 
 Sebelum mulai:
 1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
@@ -33,7 +33,7 @@ Aturan:
 | 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli. Tampilan modern diminta pemilik (22 Des); konfirmasi setelah dicoba di HP | Pemilik |
 | 5 | Build release + R8 sudah diuji di CI (`android-release-check`, hanya uji buka). Draft rilis: push tag `rilis-<versi>` (mis. `rilis-1.7.0`) membuat draft release; belum pernah dijalankan, tag hanya setelah final | Pemilik |
 
-Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. T7-04 dan T7-05 sudah diperbaiki di PR #31; menunggu CI dan merge.
+Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. T7-04 dan T7-05 sudah resolved di PR #31; merge selesai.
 
 ## Tahap 8: penyambungan UI ke Rust (SELESAI)
 
@@ -85,7 +85,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 
 ## Hasil pemeriksaan terakhir
 
-- Tes paritas Rust: 19/19 (komputer dan emulator Android).
+- Tes paritas Rust: 20/20 (komputer dan emulator Android; termasuk U+0085 dan Infinity).
 - Tes JavaScript aplikasi: lulus.
 - CI commit `dc8a5b4`: lulus.
 - HP sungguhan: **belum diuji**.
@@ -99,7 +99,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)
 
 - Diperbaiki di Rust: T7-01 pemangkasan spasi beda pada U+FEFF/U+0085; T7-02 keranjang menambah qty untuk barang yang sudah tidak ada; T7-03 angka `0x..`/`0b..` pada form.
-- T7-04 diperbaiki di PR #31; CI/merge menunggu.
+- T7-04/T7-05 resolved di PR #31; post-merge CI sedang berjalan.
 - U+0085 dan Infinity kini dicakup oleh regresi dan input parity fuzz di PR #31. Pengecualian tersisa: SKU bernomor sangat besar (inti membatasi 10^12), checkout keranjang kosong. Transaksi diuji dengan data yang sudah dirapikan saat dimuat.
 
 ## Langkah berikutnya
