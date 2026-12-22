@@ -134,6 +134,8 @@
       const mergeStockRows = rows => {
         const list = (Array.isArray(rows) ? rows : []).filter(Boolean);
         if (!list.length) return null;
+        const native = rustTx({ action: 'merge-rows', items: list });
+        if (native) return native;
         const base = list.slice().sort((a, b) => (skuNumber(a.sku) ?? Number.MAX_SAFE_INTEGER) - (skuNumber(b.sku) ?? Number.MAX_SAFE_INTEGER))[0];
         const weighted = field => {
           const withQty = list.filter(it => (Number(it.qty) || 0) > 0 && Number(it[field]) > 0);
@@ -212,6 +214,15 @@
       // Ringkasan untuk panel "Kesehatan Data", notifikasi impor, dan laporan.
       const skuHealthSummary = list => {
         const rows = Array.isArray(list) ? list : [];
+        const native = rustTx({ action: 'health-summary', items: rows });
+        if (native) {
+          // Baris kandidat harus objek asli: "gabung satu kelompok" mengenalinya lewat identitas objek.
+          const byId = new Map(rows.map(it => [it && it.id, it]));
+          if (byId.size === rows.length && native.mergeCandidates.every(c => c.rows.every(r => byId.has(r.id)))) {
+            native.mergeCandidates.forEach(c => { c.rows = c.rows.map(r => byId.get(r.id)); });
+            return native;
+          }
+        }
         const duplicates = detectDuplicateSkus(rows);
         const mergeCandidates = findMergeCandidates(rows);
         const missing = itemsWithoutSku(rows).length;
@@ -230,6 +241,9 @@
       // Baris CSV "stok bersih" (gabung + urut SKU) tanpa mengubah data di perangkat.
       const buildCleanStockCsv = (list, scope) => {
         const rows = Array.isArray(list) ? list : [];
+        // thresholdLow/Safe memakai pengaturan toko, jadi ikut dikirim.
+        const native = typeof stockSettings === 'object' ? rustTx({ action: 'clean-csv', items: rows, low: stockSettings.low, safe: stockSettings.safe }) : null;
+        if (native) return { ...native, ...scope };
         const consolidated = consolidateStockRows(rows).items;
         const cleaned = sortBySku(repairSkuSequence(consolidated).items);
         const header = ['SKU', 'Nama', 'Kategori', 'Merek HP', 'Merek Part', 'Stok', 'Menipis ≤', 'Aman ≥', 'Modal', 'Jual'];
