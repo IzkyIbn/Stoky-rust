@@ -7,7 +7,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 sudah merged (T7-04/T7-05 resolved; tes paritas 20/20 lulus; APK debug/emulator dan release-check terverifikasi di CI). PR #33 masih menunggu CI/merge untuk catatan otomatis dan instruksi migrasi pada draft Release.
+**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 sudah merged (T7-04/T7-05 resolved; tes paritas 20/20 lulus; APK debug/emulator dan release-check terverifikasi di CI). PR #33 sudah merged: draft Release kini memakai catatan otomatis + instruksi migrasi dan peringatan token AI. Issue #32 tetap terbuka sampai draft rilis nyata dibuat dan diverifikasi.
 
 Sebelum mulai:
 1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
