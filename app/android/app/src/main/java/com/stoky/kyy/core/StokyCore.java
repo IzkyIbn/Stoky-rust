@@ -6,6 +6,8 @@ public final class StokyCore {
     public static native String nativeVersion(String unused);
     public static native String nativeResolveSku(String others, String typed, String current);
     public static native String nativeTransact(String request);
+    public static native String nativeImportCsv(String text, String opts);
+    public static native String nativeParseBackup(String text, int low, int safe);
     public static native String nativeExportCsv(String items, String opts);
     public static native String nativeMakeBackup(String items, String opts);
 }

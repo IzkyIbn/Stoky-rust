@@ -16,6 +16,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 - PR #4 (ekspor lewat Rust) dan #6 (B-05..B-07) sudah digabung ke `fix/bug-b01-b04`. `main` belum diubah.
 - Berikutnya: B-08, B-09 (`fix/bug-b08-b09`), lalu lanjut cari bug di restore dan sisa tahap 8 (issue #2).
 - Baca nota AI dilewati dulu (issue #1).
+- Baca CSV impor dan restore backup lewat Rust: branch `fitur/impor-restore-rust`. Gabung hasil impor ke stok masih JavaScript (`import.rs` belum menangani `stock_match_id`).
 
 ## Tahapan inti (UI menunggu inti selesai)
 

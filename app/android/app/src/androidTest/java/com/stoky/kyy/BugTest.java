@@ -200,6 +200,41 @@ public class BugTest {
         app.close();
     }
 
+    private static final String SORT = "window.__urut = v => Array.isArray(v) ? v.map(__urut) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, __urut(v[k])])) : v;";
+
+    private void pickCsv() throws Exception {
+        js("prevItems=[]; const t=new DataTransfer(); t.items.add(new File(['\\uFEFFNama;Stok;Modal;Jual;Merek HP\\n\"LCD 😀; A57\";2;10.500,00;Rp 12.000,-;Oppo\\nBaterai BN59;x;;5;\\n'],'a.csv',{type:'text/csv'})); $('csvInput').files=t.files; $('csvInput').dispatchEvent(new Event('change',{bubbles:true}))");
+        waitFor("prevItems.length === 2", 15);
+    }
+
+    @Test
+    public void rustCsvImportMatchesJs() throws Exception {
+        start("void 0");
+        assertEquals("true", js("!!(StokyRust.importCsv && StokyRust.parseBackup)"));
+        js(SORT);
+        pickCsv();
+        js("window.__rust = JSON.stringify(__urut(prevItems)); window.__asli = window.StokyRust; window.StokyRust = {}");
+        assertEquals("true", js("!window.StokyRust.importCsv"));
+        pickCsv();
+        assertEquals(js("JSON.stringify(__urut(prevItems))"), js("window.__rust"));
+        app.close();
+    }
+
+    @Test
+    public void rustRestoreMatchesJsAndWorks() throws Exception {
+        start("void 0");
+        js(SORT + "window.__b = JSON.stringify({meta:{storeName:'Toko 😀',schema:3},stockSettings:{low:1,safe:4},items:[{id:'a',sku:'SKU-009',name:' LCD ',qty:'3.7',buy_price:-1},{id:'a',sku:'sku-009',name:'Baterai',min_qty:null,notes:5},{name:''},7]})");
+        assertEquals("true", js("(function(){ const r=JSON.parse(StokyRust.parseBackup(__b,3,6)).ok, j=parseBackupText(__b,{low:3,safe:6});"
+            + " const tanpaId=o=>(o.items=o.items.map((it,i)=>i===1?{...it,id:'?'}:it), JSON.stringify(__urut(o))); return tanpaId(r)===tanpaId(j); })()"));
+        js("const t=new DataTransfer(); t.items.add(new File([__b],'b.json')); $('restoreJsonInput').files=t.files; $('restoreJsonInput').dispatchEvent(new Event('change',{bubbles:true}))");
+        waitFor("$('confirmModal').classList.contains('open')", 15);
+        js("$('cfOk').click()");
+        assertEquals("\"2,Toko 😀,4\"", js("[items.length, storeName, stockSettings.safe].join()"));
+        js("$('toast').textContent=''; const u=new DataTransfer(); u.items.add(new File(['{rusak'],'c.json')); $('restoreJsonInput').files=u.files; $('restoreJsonInput').dispatchEvent(new Event('change',{bubbles:true}))");
+        waitFor("$('toast').textContent === 'File bukan JSON yang valid.'", 15);
+        app.close();
+    }
+
     @Test
     public void b02CsvWithoutSkuColumn() throws Exception {
         start("void 0");

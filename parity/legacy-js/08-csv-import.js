@@ -19,9 +19,9 @@
         const f = e.target.files?.[0]; if (!f) return;
         const r = new FileReader();
         r.onload = () => {
-          let records, delimiter, first;
+          let raw, records, delimiter, first;
           try {
-            const raw = String(r.result || '').replace(/^\uFEFF/, '');
+            raw = String(r.result || '').replace(/^\uFEFF/, '');
             delimiter = detectCsvDelimiter(raw);
             records = parseCsvRows(raw, delimiter);
             if (!records.length) throw new Error('CSV kosong.');
@@ -46,7 +46,7 @@
           // sama seperti form barang dan restore backup yang sudah membatasi di 0.
           const countCell = v => Math.max(0, numberCell(v));
           const moneyCell = v => Math.max(0, numberCell(v));
-          prevItems = dataRows.map(c => {
+          prevItems = rustCall('importCsv', raw, JSON.stringify(stockSettings)) || dataRows.map(c => {
             const name = c[ix.name] || c[ix.sku] || '';
             if (!name.trim()) return null;
             const rawBrand = c[ix.brand] || '';
