@@ -5,6 +5,32 @@ Branch kerja: `fix/bug-b01-b04` (turunan `migrasi/sinkron-v1.6.20.1`) (`main` be
 Sumber acuan: Stoky v1.6.20.1
 Status keseluruhan: **BELUM LULUS FINAL**
 
+## BACA DULU (untuk semua pekerja / sesi lain)
+
+**Posisi per 22 Des 2026 18.05 WITA:** branch kerja `fix/bug-b01-b04`. PR #15 sudah digabung. Tidak ada PR terbuka; issue terbuka hanya #1.
+
+Sebelum mulai:
+1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
+2. Baca berkas ini, `BUG.md`, serta issue dan PR yang terbuka.
+3. **Ambil tugas dengan membuat issue** (atau komentar "dikerjakan" di issue yang ada) sebelum menulis kode. Jangan kerjakan tugas yang sudah diambil.
+4. Satu tugas satu branch, lalu PR ke `fix/bug-b01-b04`. Jangan push paksa.
+
+Aturan:
+- Push ke branch dulu. `main` dan rilis hanya setelah lulus final.
+- Gabungkan PR setelah CI hijau, lalu tutup issue-nya secara manual (tidak tertutup otomatis karena basisnya bukan `main`).
+- Perbarui `STATUS.md` dan `BUG.md` setiap selesai.
+- Tampilan harus sama persis dengan Stoky asli.
+- Jika mengubah berkas di `app/www/js` yang ada salinannya di `parity/legacy-js`, salin juga ke sana (CI memeriksanya).
+- Jangan tulis token atau kunci di repo, issue, atau PR.
+
+Tugas yang **belum diambil** (masih JavaScript di APK):
+- Ringkasan Kesehatan Data, gabung satu kelompok, CSV bersih (`core-rs/src/health.rs`)
+- Pencarian/filter dan dasbor (`core-rs/src/catalog.rs`)
+- Verifikasi tipe HP dan koreksi merek OCR (`core-rs/src/verify.rs`)
+- Penajaman foto (`core-rs/src/enhance.rs`)
+
+Menunggu pemilik repo: issue #1 (samakan `APP_TOKEN` di Cloudflare) dan uji APK di HP.
+
 ## Sedang dikerjakan: Tahap 8 (sambungkan UI asli ke Rust)
 
 | Bagian | Keadaan |
