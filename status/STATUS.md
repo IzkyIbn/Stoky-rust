@@ -16,7 +16,7 @@ Status keseluruhan: **BELUM LULUS FINAL**
 | 4 | Buat backup dan ekspor CSV | Selesai | `core-rs/src/export.rs` |
 | 5 | Sisa logika nota dan penajaman foto | Selesai | `core-rs/src/{enhance,verify,ocr}.rs` |
 | 6 | Saran sparepart | Selesai | `core-rs/src/suggest.rs` |
-| 7 | Audit paritas seluruh inti | Sebagian: CSV, kategori, merek OCR, parser nota OCR diuji acak (171 putaran, tanpa beda); modul lain baru uji kasus tetap | `parity/` |
+| 7 | Audit paritas seluruh inti | Sebagian: diuji acak CSV, kategori, merek OCR, parser nota, katalog, ekspor, backup, kesehatan data, saran, penajaman foto (tanpa beda); belum: transaksi, SKU, nota AI | `parity/` |
 | 8 | Sambungkan UI asli ke Rust, uji, rilis | Belum | |
 
 ## Perubahan di aplikasi uji (JavaScript, commit `b0a0494`)
