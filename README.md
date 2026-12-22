@@ -21,3 +21,16 @@ Gabung baris kembar dan panel Kesehatan Data, filter merek, pembaruan Worker (mu
 ## APK uji (folder `app/`)
 
 UI asli Stoky v1.6.20.1 (Capacitor) dengan inti Rust dipasang di `window.StokyRust`. Saat ini baru penomoran SKU yang dihitung Rust; modul lain dipindah bertahap. Folder `android-kotlin/` (UI Compose) tidak lagi dibangun. APK: artefak `stoky-uji-apk`, ID `com.stoky.kyy.uji`.
+
+## Migrasi inti (UI menunggu inti selesai)
+
+- [x] Tahap 1: merek, pencarian/filter, dasbor (`core-rs/src/catalog.rs`)
+- [ ] Tahap 2: SKU lanjutan dan Kesehatan Data
+- [ ] Tahap 3: transaksi, riwayat, data lama
+- [ ] Tahap 4: backup dan ekspor CSV
+- [ ] Tahap 5: sisa logika nota dan penajaman foto
+- [ ] Tahap 6: saran sparepart
+- [ ] Tahap 7: audit paritas
+- [ ] Tahap 8: UI
+
+`core-py` dibekukan; Worker tetap JavaScript.

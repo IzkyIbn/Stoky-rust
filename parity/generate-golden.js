@@ -80,6 +80,32 @@ const stok = [{ id: 'a', sku: 'SKU-001', name: 'LCD Oppo A57', category: 'LCD', 
 const rows = [{ sku: 'SKU-001', name: 'LCD Oppo A57', category: 'LCD', brand: 'Oppo', qty: 3, min_qty: 1, safe_qty: 4, buy_price: 0, sell_price: 250 }, { sku: 'SKU-001', name: 'Baru Satu', category: 'aneh', qty: 1 }, { sku: 'X-9', name: 'Baru Dua', phone_brand: 'Vivo', qty: 2, min_qty: 5 }, { sku: 'AI-001', name: 'Dobel', qty: 1 }, { sku: '', name: 'Baru Satu', qty: 4, buy_price: 50 }];
 rows.forEach(r => { r.category = r.category || 'Lainnya'; r.brand = r.brand || ''; });
 g.merge = ['MERGE', 'OVERWRITE', 'SKIP'].map(mode => { ctx.items = JSON.parse(JSON.stringify(stok)); ctx.prevItems = JSON.parse(JSON.stringify(rows)); ctx.$('conflictMode').value = mode; ctx.$('commitImportBtn').onclick(); return { mode, items: stok, rows, ok: J(ctx.items).map(i => ({ ...i, id: /^\d+$/.test(i.id) ? '<baru>' : i.id })) }; });
+// Katalog: merek, filter, dan dasbor dijalankan dari kode asli atas data acak yang tetap (seed).
+vm.runInContext(slice('03-inventory.js', 'const brandCache', 'const saveRecent') + slice('03-inventory.js', 'const brandOptions', 'const renderChips'), ctx);
+const analytics = slice('03-inventory.js', 'const renderAnalytics', 'const maxA').replace(/^[^\n]*\n/, '');
+const plan = slice('03-inventory.js', 'const critical = items.filter', "$('smartRestockPcs')");
+vm.runInContext(`this.dash = () => { ${analytics} const maxAsset = Math.max(1, ...Object.values(map).map(v => v.asset)); ${plan}
+  return { categories: CATS.map(c => ({ category: c, ...(map[c] || { qty: 0, asset: 0, margin: 0 }) })), maxAsset, critical: critical.length,
+    out: critical.filter(it => statusOf(it) === 'OUT').length, totalUnits, totalSpend,
+    plan: plan.map(p => ({ index: items.indexOf(p.it), target: p.target, need: p.need, spend: p.spend, out: p.out })) }; };
+  this.brandApi = { getItemBrands, getPartBrands, getFiltered, brandOptions };`, ctx);
+let seed = 7; const rnd = n => (seed = (seed * 48271) % 2147483647) % n; const pick = a => a[rnd(a.length)];
+const words = ['LCD', 'Baterai', 'oppo', 'OPPO', 'éoppo', 'Vivoé', 'ñitel', 'itel', 'Legion', 'Pocong', 'Pocophone', 'Pineapple', 'Apple', 'Moto G5', 'Real me', 'Meetoo', 'ORI Super', 'ORI 120%', 'Galaxy', 'RedmiNote', 'Pixel 7', 'asusé', 'Zenfone', 'A57', 'Honor', '中vivo'];
+const manual = ['', '', 'Oppo/Realme', 'itel; ITEL', 'xiaomi', 'Merek Lain|oppo', ' , ', 'ori super'];
+const catalog = Array.from({ length: 60 }, (_, i) => ({ id: String(i), sku: pick(['SKU-' + i, '', 'x-oppo']), name: [pick(words), pick(words), pick(words)].join(' '),
+  category: pick(['LCD', 'Baterai', 'Fleksibel', 'Lainnya', 'Aneh', '']), brand: pick(manual), phone_brand: pick(manual), part_brand: pick(manual), notes: pick(['', '', pick(words)]),
+  qty: rnd(9), min_qty: rnd(5), safe_qty: rnd(9), buy_price: rnd(4) * 2500, sell_price: rnd(5) * 3000 }));
+ctx.items = catalog;
+vm.runInContext('stockSettings = { low: 3, safe: 6 }', ctx);
+const run = (query, category, brand, status) => { ctx.$('qInput').value = query; ctx.$('fCat').value = category; ctx.$('fBrand').value = brand; ctx.$('fStatus').value = status;
+  return { query, category, brand, status, ok: ctx.brandApi.getFiltered().map(it => catalog.indexOf(it)) }; };
+g.catalog = { items: catalog,
+  brands: catalog.map(it => ({ phone: J(ctx.brandApi.getItemBrands(it)), part: J(ctx.brandApi.getPartBrands(it)) })),
+  options: J(ctx.brandApi.brandOptions()),
+  filters: [...['', ' oppo ', 'É', 'meetoo', 'sku-1', 'xiaomi', 'zzz', 'real'].map(q => run(q, 'ALL', 'ALL', 'ALL')),
+    ...['LCD', 'Aneh'].map(c => run('', c, 'ALL', 'ALL')), ...['Oppo', 'ITEL', 'Merek Lain', 'iPhone'].map(b => run('', 'ALL', b, 'ALL')),
+    ...['OUT', 'LOW', 'WATCH', 'OK', 'CRITICAL'].map(s => run('', 'ALL', 'ALL', s)), run('a', 'Baterai', 'Vivo', 'CRITICAL')],
+  dashboard: J(ctx.dash()) };
 g.known = known;
 fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
 console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));

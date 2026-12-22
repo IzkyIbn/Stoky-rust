@@ -1,7 +1,7 @@
 //! Antarmuka JSON (string masuk -> string keluar). Dipakai oleh JNI (Kotlin), CLI, dan uji paritas.
 //! Bentuk keluaran: {"ok": ...} atau {"err": "pesan"} (sama dengan berkas golden).
 use crate::stock::{StockSettings, DEFAULT_SETTINGS};
-use crate::{backup, category, csvutil, import, receipt, sku, stock};
+use crate::{backup, catalog, category, csvutil, import, receipt, sku, stock};
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -115,4 +115,33 @@ pub fn merge_import(items: &str, rows: &str, opts: &str) -> String {
         (Ok(i), Ok(r)) => ok(&import::merge(i, &r, &mode, settings, id_base)),
         _ => err("Data impor tidak valid."),
     }
+}
+
+fn list(json_array: &str) -> Vec<Value> {
+    serde_json::from_str(json_array).unwrap_or_default()
+}
+
+/// options = {"query","category","brand","status","low","safe"}; keluaran: indeks barang yang lolos.
+pub fn filter_items(items: &str, opts: &str) -> String {
+    let o = parse(opts);
+    let get = |k: &str, d: &'static str| o.get(k).and_then(Value::as_str).unwrap_or(d).to_string();
+    let (query, category, brand, status) = (get("query", ""), get("category", "ALL"), get("brand", "ALL"), get("status", "ALL"));
+    let f = catalog::Filter { query: &query, category: &category, brand: &brand, status: &status };
+    ok(&catalog::filter(&list(items), &f, options(opts).0))
+}
+
+pub fn item_brands(items: &str) -> String {
+    let all: Vec<Value> = list(items)
+        .iter()
+        .map(|it| json!({ "phone": catalog::brands(it, false), "part": catalog::brands(it, true) }))
+        .collect();
+    ok(&all)
+}
+
+pub fn brand_options(items: &str) -> String {
+    ok(&catalog::brand_options(&list(items)))
+}
+
+pub fn dashboard(items: &str, opts: &str) -> String {
+    ok(&catalog::dashboard(&list(items), options(opts).0))
 }

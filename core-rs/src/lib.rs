@@ -2,6 +2,7 @@
 //! Port dari JavaScript (csv-utils, backup-utils, 06a/06b parser nota, kategori, status stok).
 pub mod api;
 pub mod backup;
+pub mod catalog;
 pub mod category;
 pub mod config;
 pub mod csvutil;

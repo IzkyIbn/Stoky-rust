@@ -208,3 +208,19 @@ fn merge_matches_js() {
         eq(&got, &c["ok"], &format!("gabung {}", c["mode"]));
     }
 }
+
+#[test]
+fn catalog_matches_js() {
+    let c = &golden()["catalog"];
+    let items = c["items"].to_string();
+    for (i, got) in run(&api::item_brands(&items))["ok"].as_array().unwrap().iter().enumerate() {
+        assert_eq!(got, &c["brands"][i], "merek {}", c["items"][i]);
+    }
+    assert_eq!(run(&api::brand_options(&items))["ok"], c["options"]);
+    for f in c["filters"].as_array().unwrap() {
+        let mut opts = f.clone();
+        opts.as_object_mut().unwrap().remove("ok");
+        assert_eq!(run(&api::filter_items(&items, &opts.to_string()))["ok"], f["ok"], "filter {opts}");
+    }
+    eq(&run(&api::dashboard(&items, "{}"))["ok"], &c["dashboard"], "dasbor");
+}

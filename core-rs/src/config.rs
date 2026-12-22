@@ -3,9 +3,12 @@ use std::sync::LazyLock;
 
 pub const CATS: [&str; 7] = ["LCD", "Baterai", "Fleksibel", "Papan Cas", "Tombol Luar", "Aksesoris", "Lainnya"];
 
-/// Kompilasi regex dengan \d, \w, \W versi ASCII (sama dengan JavaScript).
+/// `\b` versi JavaScript: hanya huruf/angka ASCII dan garis bawah yang dianggap bagian kata.
+const BOUNDARY: &str = "(?:(?<=[A-Za-z0-9_])(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]))";
+
+/// Kompilasi regex dengan \d, \w, \W, \b versi ASCII (sama dengan JavaScript).
 pub fn rx(p: &str) -> Regex {
-    let q = p.replace("\\W", "[^A-Za-z0-9_]").replace("\\w", "[A-Za-z0-9_]").replace("\\d", "[0-9]");
+    let q = p.replace("\\b", BOUNDARY).replace("\\W", "[^A-Za-z0-9_]").replace("\\w", "[A-Za-z0-9_]").replace("\\d", "[0-9]");
     Regex::new(&q).unwrap_or_else(|e| panic!("regex tidak valid {p}: {e}"))
 }
 
