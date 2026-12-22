@@ -13,7 +13,7 @@ const { X, J, t, run } = env;
 let seed = Number(process.argv[2] || 1) >>> 0 || 1;
 const rnd = n => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed % n; };
 const pick = a => a[rnd(a.length)], many = (max, f) => Array.from({ length: rnd(max + 1) }, f);
-const odd = ['', ' ', '\u00a0',  '\ufeff', /* U+0085 dikecualikan: temuan T7-04 */ 'İ', 'ß', 'ǅ', 'Σ', 'é', '"', '/', '\t'];
+const odd = ['', ' ', '\u00a0', '\ufeff', '\u0085', 'İ', 'ß', 'ǅ', 'Σ', 'é', '"', '/', '\t'];
 const word = () => pick(['LCD', 'lcd', 'Baterai', 'Flex', 'Oppo', 'A57', 'Redmi', 'ori', 'x', ...odd]);
 const text = () => pick(['', pick(odd)]) + many(3, word).join(pick([' ', ' ', '-'])) + pick(['', '', pick(odd)]);
 const sku = () => pick(['', 'SKU-001', 'sku-002', ' SKU-007 ', 'SKU-999', 'SKU-0', 'SKU-99999', 'AI-003', 'ocr-1', 'CSV-', 'DUP', 'dup', 'X 9', pick(odd) + 'SKU-005' + pick(odd), text()]);
