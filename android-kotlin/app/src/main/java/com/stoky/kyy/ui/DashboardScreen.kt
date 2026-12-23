@@ -10,7 +10,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.stoky.kyy.StokViewModel
 import com.stoky.kyy.core.StockStatus
+import com.stoky.kyy.data.Item
 import com.stoky.kyy.data.restockPlan
+
+private fun exactInventoryValue(items: List<Item>, price: (Item) -> Long): Long? = try {
+    items.fold(0L) { total, item ->
+        Math.addExact(total, Math.multiplyExact(item.qty, price(item)))
+    }
+} catch (_: ArithmeticException) {
+    null
+}
+
+private fun exactStockCount(items: List<Item>): Long? = try {
+    items.fold(0L) { total, item -> Math.addExact(total, item.qty) }
+} catch (_: ArithmeticException) {
+    null
+}
+
+private fun exactRestockTotal(plan: List<com.stoky.kyy.data.Restock>, selector: (com.stoky.kyy.data.Restock) -> Long): Long? = try {
+    plan.fold(0L) { total, row -> Math.addExact(total, selector(row)) }
+} catch (_: ArithmeticException) {
+    null
+}
 
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
@@ -27,13 +48,16 @@ fun DashboardScreen(vm: StokViewModel) {
     val items = vm.data.items
     val counts = remember(vm.data) { items.groupingBy { vm.status(it) }.eachCount() }
     val plan = remember(vm.data) { restockPlan(items) }
-    val asset = items.sumOf { it.qty * it.buyPrice }
-    val potential = items.sumOf { it.qty * it.sellPrice }
+    val asset = exactInventoryValue(items) { it.buyPrice }
+    val potential = exactInventoryValue(items) { it.sellPrice }
+    val totalStock = exactStockCount(items)
+    val plannedUnits = exactRestockTotal(plan) { it.need }
+    val plannedSpend = exactRestockTotal(plan) { it.spend }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Stat("Barang", "${items.size} SKU", Modifier.weight(1f))
-                Stat("Total stok", "${items.sumOf { it.qty }} pcs", Modifier.weight(1f))
+                Stat("Total stok", totalStock?.let { "$it pcs" } ?: "Melebihi batas", Modifier.weight(1f))
             }
         }
         item {
@@ -46,10 +70,15 @@ fun DashboardScreen(vm: StokViewModel) {
                 }
             }
         }
-        item { Stat("Modal tertanam", rp(asset), Modifier.fillMaxWidth()) }
-        item { Stat("Margin potensial", rp(potential - asset), Modifier.fillMaxWidth()) }
+        item { Stat("Modal tertanam", asset?.let(::rp) ?: "Nilai terlalu besar", Modifier.fillMaxWidth()) }
         item {
-            Text("Perlu top-up: ${plan.sumOf { it.need }} pcs · ${rp(plan.sumOf { it.spend })}", style = MaterialTheme.typography.titleMedium)
+            val margin = if (asset != null && potential != null) potential - asset else null
+            Stat("Margin potensial", margin?.let(::rp) ?: "Nilai terlalu besar", Modifier.fillMaxWidth())
+        }
+        item {
+            val units = plannedUnits?.toString() ?: "—"
+            val spend = plannedSpend?.let(::rp) ?: "Nilai terlalu besar"
+            Text("Perlu top-up: $units pcs · $spend", style = MaterialTheme.typography.titleMedium)
         }
         items(plan, key = { it.item.id }) {
             Column {
