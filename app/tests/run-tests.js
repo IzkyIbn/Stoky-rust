@@ -367,7 +367,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
   console.log('Worker AI');
   const src = fs.readFileSync(path.join(root, 'www/worker/worker.js'), 'utf8');
   const tmp = path.join(require('os').tmpdir(), 'stokhp-worker.mjs'); fs.writeFileSync(tmp, src);
-  const worker = (await import('file://' + tmp)).default;
+  const worker = require('./helpers/with-budget.js')((await import('file://' + tmp)).default);
   const IMG = 'data:image/jpeg;base64,AAAA';
   const realFetch = globalThis.fetch;
   const firebaseLookup = url => /identitytoolkit\.googleapis\.com\/v1\/accounts:lookup/.test(String(url));
@@ -424,7 +424,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
 
   await test('GET: kunci diuji lewat daftar model; urutan Flash > Flash-Lite > lainnya, model gambar/embedding dibuang', async () => {
     await withGemini(() => null, async (calls) => {
-      const j = await (await worker.fetch(new Request('https://x.test/'), KEY)).json();
+      const j = await (await worker.fetch(new Request('https://x.test/', { headers: { Authorization: 'Bearer test-token' } }), KEY)).json();
       assert.equal(j.ready, true); assert.equal(j.gemini.configured, true); assert.equal(j.gemini.error, undefined);
       assert.deepEqual(j.gemini.models, ['gemini-3.8-flash', 'gemini-3.9-flash-preview', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen']);
       assert.equal(calls[0].hdr['x-goog-api-key'], 'k-test');
@@ -554,7 +554,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     });
   });
   await test('GET menyebut fitur verify; pembacaan foto (v7) tidak terganggu', async () => {
-    await withGemini(() => null, async () => { const j = await (await worker.fetch(new Request('https://x.test/analyze'), KEY)).json(); assert.equal(j.version, '11'); assert.deepEqual(j.features, ['read', 'verify']); });
+    await withGemini(() => null, async () => { const j = await (await worker.fetch(new Request('https://x.test/analyze', { headers: { Authorization: 'Bearer test-token' } }), KEY)).json(); assert.equal(j.version, '11'); assert.deepEqual(j.features, ['read', 'verify']); });
     await withGemini(() => jres(gemText(fxt('ai-C.txt'))), async (calls) => { const j = await (await postImg(KEY)).json(); assert.equal(j.photos[0].items.length, 15); assert.equal(calls.filter(c => c.model).length, 1); assert.equal(calls.find(c => c.model).body.tools, undefined); });
   });
 

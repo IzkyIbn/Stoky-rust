@@ -9,7 +9,11 @@
     "@capacitor/core": "^6.2.0"
   },
   "scripts": {
-    "test": "node tests/run-tests.js && node tests/sku-utils.test.js && node tests/release-hardening.test.js && node tests/permissions.test.js && node tests/worker-multi-key.test.js && node tests/swipe-tabs.test.js && node tests/bugfix-b01-b04.test.js",
-    "rapikan-csv": "node scripts/rapikan-stok-csv.mjs"
+    "test": "node tests/run-tests.js && node tests/sku-utils.test.js && node tests/release-hardening.test.js && node tests/permissions.test.js && node tests/worker-multi-key.test.js && node tests/swipe-tabs.test.js && node tests/bugfix-b01-b04.test.js && node tests/worker-request-limits.test.mjs && node tests/ai-budget.test.mjs",
+    "rapikan-csv": "node scripts/rapikan-stok-csv.mjs",
+    "check:worker": "wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

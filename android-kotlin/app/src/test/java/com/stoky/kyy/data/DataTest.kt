@@ -9,9 +9,10 @@ import kotlin.test.assertNull
 class DataTest {
     private val item = Item(id = "1", sku = "SKU-001", name = "LCD", qty = 2, buyPrice = 1000)
 
-    @Test fun cartNeverGoesNegative() {
-        assertEquals(0, applyCart(listOf(item), mapOf("1" to 5L), out = true).single().qty)
-        assertEquals(7, applyCart(listOf(item), mapOf("1" to 5L), out = false).single().qty)
+    @Test fun stockRejectsNegativeAndOverflow() {
+        assertFails { StockMath.after(2, -5) }
+        assertFails { StockMath.after(Long.MAX_VALUE, 1) }
+        assertEquals(7L, StockMath.after(2, 5))
     }
 
     @Test fun restockPlanPutsEmptyFirstAndLogsAreCapped() {
@@ -25,6 +26,14 @@ class DataTest {
         assertEquals("t129", data.logs.first().text)
     }
 
+    @Test fun backupRejectsBrokenReferencesAndDuplicateBarcodes() {
+        val duplicate = Data(items = listOf(item.copy(barcode = "123"), item.copy(id = "2", sku = "B", barcode = "123")))
+        assertFails { decodeBackup(encodeBackup(duplicate)) }
+        val orphan = Data(items = listOf(item), returns = listOf(ReturnRecord("r", "missing", item.id, 1, "Retur", "Rusak", "now")))
+        assertFails { decodeBackup(encodeBackup(orphan)) }
+        val missingSupplier = Data(items = listOf(item.copy(supplierId = "missing")))
+        assertFails { decodeBackup(encodeBackup(missingSupplier)) }
+    }
     @Test fun saveLoadRoundTripAndCorruptFileThrows() {
         val file = File.createTempFile("stoky", ".json").apply { delete() }
         val store = Store(file)

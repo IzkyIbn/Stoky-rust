@@ -13,7 +13,7 @@ let worker;                                                   // diimpor di dala
 const IMG = 'data:image/jpeg;base64,AAAA';
 const IMG_B = 'data:image/jpeg;base64,BBBB';
 const POST = (env, body) => worker.fetch(new Request('https://x.test/analyze', { method: 'POST', headers: { Authorization: 'Bearer multi-test-token' }, body: JSON.stringify(body) }), env);
-const GET = env => worker.fetch(new Request('https://x.test/'), env);
+const GET = env => worker.fetch(new Request('https://x.test/', { headers: { Authorization: 'Bearer multi-test-token' } }), env);
 const MODELS = { models: [
   { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] },
   { name: 'models/gemini-nano-banana-3', supportedGenerationMethods: ['generateContent'] },
@@ -64,7 +64,7 @@ const labelOf = key => LAB[key];
 const noSecret = text => !text.includes(FILL);
 
 (async () => {
-  worker = (await import('file://' + tmp)).default;
+  worker = require('./helpers/with-budget.js')((await import('file://' + tmp)).default);
   console.log('Worker multi-kunci: rotasi & failover');
 
   await test('GET: kunci dipindai dari GEMINI_API_KEY1..4 (angka menempel), placeholder kosong diabaikan, nilai kunci tidak dibalas', async () => {
