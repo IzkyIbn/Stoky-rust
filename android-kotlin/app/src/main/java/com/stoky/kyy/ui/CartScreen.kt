@@ -13,13 +13,33 @@ import com.stoky.kyy.StokViewModel
 @Composable
 fun CartScreen(vm: StokViewModel) {
     val lines = vm.data.items.filter { it.id in vm.cart }
-    val total = lines.sumOf { (if (vm.cartOut) it.sellPrice else it.buyPrice) * vm.cart.getValue(it.id) }
+    val totalResult = runCatching {
+        lines.fold(0L) { sum, item ->
+            Math.addExact(sum, Math.multiplyExact(if (vm.cartOut) item.sellPrice else item.buyPrice, vm.cart.getValue(item.id)))
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(vm.cartOut, { vm.setMode(true) }, { Text("Keluar / Jual") })
-            FilterChip(!vm.cartOut, { vm.setMode(false) }, { Text("Masuk / Restock") })
+            FilterChip(!vm.cartOut, { vm.setMode(false) }, { Text("Masuk / Pembelian") })
         }
-        if (lines.isEmpty()) Text("Kasir kosong. Tambahkan barang dari tab Stok.")
+        if (!vm.cartOut) {
+            OutlinedTextField(
+                vm.purchaseSupplierName,
+                vm::setPurchaseSupplier,
+                Modifier.fillMaxWidth(),
+                label = { Text("Nama pemasok (opsional)") },
+                singleLine = true,
+            )
+            OutlinedTextField(
+                vm.purchaseInvoiceNumber,
+                vm::setPurchaseInvoice,
+                Modifier.fillMaxWidth(),
+                label = { Text("Nomor faktur pemasok (opsional)") },
+                singleLine = true,
+            )
+        }
+        if (lines.isEmpty()) Text("Keranjang kosong. Tambahkan barang dari tab Stok.")
         LazyColumn(Modifier.weight(1f)) {
             items(lines, key = { it.id }) { item ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -40,7 +60,14 @@ fun CartScreen(vm: StokViewModel) {
                 }
             }
         }
-        Text("Total ${rp(total)}", style = MaterialTheme.typography.titleLarge)
-        Button({ vm.checkout() }, Modifier.fillMaxWidth(), enabled = lines.isNotEmpty()) { Text("Selesaikan Transaksi") }
+        Text(
+            totalResult.fold({ "Total ${rp(it)}" }, { "Total terlalu besar untuk dihitung" }),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Button(
+            { vm.checkout() },
+            Modifier.fillMaxWidth(),
+            enabled = lines.isNotEmpty() && totalResult.isSuccess,
+        ) { Text(if (vm.cartOut) "Selesaikan Penjualan" else "Catat Pembelian & Terima Stok") }
     }
 }
