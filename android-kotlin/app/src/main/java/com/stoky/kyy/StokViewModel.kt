@@ -20,7 +20,6 @@ import com.stoky.kyy.data.encodeNativeBackup
 import com.stoky.kyy.data.decodeNativeBackupExtension
 import com.stoky.kyy.data.applyCart
 import com.stoky.kyy.data.decodeItems
-import com.stoky.kyy.data.encodeBackup
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -80,6 +79,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         purchase: PurchaseRecord? = null,
         purchaseLines: List<PurchaseLineRecord> = emptyList(),
         supplier: Supplier? = null,
+        nativeBackup: NativeBackupExtension? = null,
     ): Boolean {
         if (!ready) {
             message = "Data masih dimuat. Coba lagi sebentar."
@@ -95,15 +95,22 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             writeMutex.withLock {
                 if (locked) return@withLock
                 try {
-                    if (purchase == null) store.save(next)
-                    else store.savePurchase(next, purchase, purchaseLines, supplier)
+                    when {
+                        nativeBackup != null -> store.restoreNativeBackup(next, nativeBackup)
+                        purchase != null -> store.savePurchase(next, purchase, purchaseLines, supplier)
+                        else -> store.save(next)
+                    }
                     stockMovements = store.stockMovements()
                     suppliers = store.suppliers()
-                    purchases = store.purchases()\n                    purchaseLines = store.allPurchaseLines()
+                    purchases = store.purchases()
+                    purchaseLines = store.allPurchaseLines()
                 } catch (e: Exception) {
                     locked = true
                     runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
-                    stockMovements = runCatching { store.stockMovements() }.getOrDefault(stockMovements)\n                    suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)\n                    purchases = runCatching { store.purchases() }.getOrDefault(purchases)\n                    purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
+                    stockMovements = runCatching { store.stockMovements() }.getOrDefault(stockMovements)
+                    suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)
+                    purchases = runCatching { store.purchases() }.getOrDefault(purchases)
+                    purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
                     message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
                 }
             }
@@ -250,6 +257,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Membaca backup lewat inti Rust; belum mengubah apa pun sampai [apply] dipanggil. */
     fun readBackup(text: String): Data? = try {
+        pendingNativeBackup = decodeNativeBackupExtension(text)
         val parsed = StokyCore.parseBackup(text, data.low, data.safe)
         val settings = parsed["stockSettings"] as? JsonObject
         Data(
@@ -264,7 +272,9 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     fun apply(restored: Data) {
         locked = false
         val snapshot = restored.copy(logs = data.logs).log("Restore JSON (${restored.items.size} barang)", "BACKUP")
-        if (commit(snapshot)) {
+        val extension = pendingNativeBackup
+        if (commit(snapshot, nativeBackup = extension)) {
+            pendingNativeBackup = null
             cart = emptyMap()
             message = "Restore diproses: ${restored.items.size} barang"
         }
