@@ -47,6 +47,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var purchases by mutableStateOf<List<PurchaseRecord>>(emptyList()); private set
     var purchaseLines by mutableStateOf<List<PurchaseLineRecord>>(emptyList()); private set
     var serviceJobs by mutableStateOf<List<ServiceJob>>(emptyList()); private set
+    var serviceJobSaving by mutableStateOf(false); private set
     private var pendingNativeBackup: NativeBackupExtension? = null
     var restoreIncludesNativeData by mutableStateOf(false); private set
     var purchaseSupplierName by mutableStateOf("")
@@ -202,16 +203,23 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         )
         return try {
             validateServiceJob(job)
+            check(!serviceJobSaving) { "Pembuatan tiket servis sedang diproses." }
+            serviceJobSaving = true
             viewModelScope.launch {
                 writeMutex.withLock {
-                    if (locked) return@withLock
-                    runCatching {
+                    if (locked) {
+                        serviceJobSaving = false
+                        return@withLock
+                    }
+                    try {
                         store.saveServiceJob(job)
                         serviceJobs = store.serviceJobs()
                         message = "Tiket servis $ticket berhasil dibuat."
-                    }.onFailure {
+                    } catch (e: Exception) {
                         locked = true
-                        message = "Gagal menyimpan tiket servis. Penulisan dikunci untuk melindungi data: ${it.message}"
+                        message = "Gagal menyimpan tiket servis. Penulisan dikunci untuk melindungi data: ${e.message}"
+                    } finally {
+                        serviceJobSaving = false
                     }
                 }
             }
