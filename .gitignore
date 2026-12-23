@@ -1,4 +1,12 @@
 target/
+# Local credentials and build artifacts
+.env
+.env.*
+!.env.example
+*-firebase-adminsdk-*.json
+gha-creds-*.json
+*.apk
+*.aab
 __pycache__/
 *.pyc
 android-kotlin/app/src/main/jniLibs/

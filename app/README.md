@@ -1,36 +1,24 @@
-<div align="center">
+# Aplikasi Stoky
 
-# 📦 Stoky
+Folder ini memuat UI web, proyek Android Capacitor, plugin native, dan Cloudflare Worker untuk fitur AI.
 
-**Aplikasi stok HP & sparepart untuk toko kecil.**
-Catat barang, modal, dan penjualan langsung dari HP atau komputer.
+## Menyiapkan aplikasi
 
-![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Web-3DDC84?logo=android&logoColor=white)
-![Versi](https://img.shields.io/badge/versi-1.6-blue)
+Dari folder `app/`, gunakan Node.js 20 dan jalankan:
 
-</div>
+```sh
+npm ci
+npm run test
+npx cap sync android
+```
 
-## 🎯 Buat apa?
+Build Android juga memerlukan JDK 17, Android SDK, dan library Rust untuk ABI target. [Workflow CI](../.github/workflows/ci.yml) membangun library tersebut dan menjalankan pengujian emulator. Signing release menggunakan GitHub Actions Secrets.
 
-Stoky menggantikan buku catatan stok dan kalkulator manual: satu aplikasi untuk tahu **barang apa yang masih ada, berapa jumlahnya, berapa modalnya, dan berapa untungnya**. Data disimpan di perangkat sendiri dan tetap jalan tanpa internet.
+## Dokumentasi
 
-## ✨ Fitur utama
-
-- 📊 **Stok rapi & bernomor** — setiap barang punya kode SKU unik yang otomatis lanjut, tanpa nomor kembar.
-- 🧾 **Impor nota otomatis** — foto nota supplier, barangnya langsung masuk ke stok.
-- 🛒 **Kasir (POS)** — hitung belanja, stok otomatis berkurang, transaksi tercatat.
-- 💰 **Modal, margin, dan analitik** — ringkasan nilai stok, margin per kategori, estimasi belanja restock.
-- 🔔 **Peringatan pintar** — SKU kembar, baris barang kembar, dan barang yang sudah menipis/habis.
-- 🔍 **Pencarian cepat** — cari dengan nama, merek, kategori, atau SKU.
-- 📥 **Impor & ekspor CSV** — pakai template stok HP, bisa dibuka juga di Excel.
-- 🏷️ **Label & barcode** — cetak label harga atau SKU untuk rak toko.
-- 💾 **Backup & restore JSON** — pindah atau ganti HP tanpa kehilangan data.
-- 🌗 **Tema terang/gelap otomatis** — responsif untuk HP, tablet, dan desktop.
-- ↔️ **Geser antar tab (swipe)** — pindah tab dengan menggeser jari, tetikus, atau trackpad dua jari, dengan animasi halus.
-
-## 🔗 Tautan
-
-- 📲 Rilis APK terbaru: [Releases](https://github.com/IzkyIbn/Stokynew/releases)
-- ⚙️ Build, signing, izin Android, Worker AI: [`docs/panduan-teknis.md`](docs/panduan-teknis.md)
-- 🔑 Banyak kunci Gemini di Worker (rotasi & pindah kunci otomatis): [`docs/worker-ai-keys.md`](docs/worker-ai-keys.md)
-- 🧮 Aturan penomoran SKU & data bersih: [`docs/sku-dan-data.md`](docs/sku-dan-data.md)
+- [Panduan teknis](docs/panduan-teknis.md)
+- [Aturan SKU dan data](docs/sku-dan-data.md)
+- [Saran sparepart](docs/saran-sparepart.md)
+- [Konfigurasi Worker AI](docs/worker-ai-keys.md)
+- [Catatan rilis](RELEASE-NOTES.md)
+- [Repo utama](../README.md)

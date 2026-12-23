@@ -2,7 +2,7 @@
 
 Diperbarui: 23 Desember 2026
 
-## Diperbaiki di branch `fix/bug-b01-b04`, belum dirilis (Stoky yang dipakai sekarang masih terdampak)
+## Perbaikan B-01 sampai B-04
 
 | ID | Tingkat | Perbaikan | Diuji |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Uji emulator Android 34 (commit `e8b9dea`): B-01 (termasuk pemilih simpan berkas
 Baca nota AI: penolakan token sudah teratasi (22 Des).
 Belum ada yang diuji di HP sungguhan.
 
-## Diperbaiki di branch `fix/bug-b05-b07`, belum dirilis
+## Perbaikan B-05 sampai B-07
 
 | ID | Tingkat | Masalah |
 |---|---|---|
@@ -23,20 +23,20 @@ Belum ada yang diuji di HP sungguhan.
 | B-06 | Medium | Kasir: nama yang cocok dengan beberapa barang langsung memasukkan yang pertama. |
 | B-07 | Medium | Gagal menyimpan data tanpa peringatan. |
 
-## Diperbaiki di branch `fix/bug-b08-b09`
+## Perbaikan B-08 dan B-09
 
 | ID | Tingkat | Masalah |
 |---|---|---|
 | B-08 | Medium | Impor mode Timpa tidak mengganti Merek HP dan Merek Part. |
 | B-09 | High | Impor mode Timpa dengan berkas tanpa kolom harga menghapus Modal dan Jual menjadi 0. |
 
-## Dilaporkan pengguna, menunggu uji di HP
+## Temuan pengguna
 
 | ID | Tingkat | Masalah | Perbaikan (commit `b0a0494`) |
 |---|---|---|---|
 | U-01 | Medium | Beberapa merek salah baca di mode OCR. | Koreksi merek otomatis. Contoh salah baca dari HP belum diterima. |
 | U-02 | Low | Geser antar tab tidak halus. | Konten mengikuti jari, animasi masuk baru. |
-| U-03 | Medium | Baca nota AI ditolak: token. | Token diterima (CI 79618de). Proses lambat, hasil akhir belum diuji di HP. |
+| U-03 | Medium | Baca nota AI ditolak: token. | Token diterima pada CI. Fallback Workers AI berhasil di emulator. Pemeriksaan merek dapat gagal saat kuota Gemini habis. |
 
 ## Belum dipastikan
 

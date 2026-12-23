@@ -1,36 +1,60 @@
-# Stoky Native — migrasi bertahap (Kotlin + Rust + Python)
+# Stoky
 
-Sumber: Stoky v1.6.20.1 (Capacitor/JavaScript). Pendekatan: **inti logika dipindah dulu, UI belakangan**, dengan bukti
-paritas terhadap kode JS asli (`parity/golden.json` dihasilkan dengan menjalankan JS asli).
+Aplikasi Android dan web untuk mengelola stok sparepart HP, transaksi kasir, dan impor nota. Data toko disimpan di perangkat. Fitur baca nota dengan AI memerlukan koneksi internet.
 
-| Bagian | Bahasa | Status |
-|---|---|---|
-| CSV, backup, kategori, status stok, parser nota OCR & AI | Python `core-py/` | **Lulus 9/9 uji paritas** (disamakan dengan v1.6.20.1) |
-| Bagian yang sama | Rust `core-rs/` | **Lulus 9/9 uji paritas** |
-| Jembatan JNI + model data | Rust (`jni_bridge.rs`) + Kotlin `android-kotlin/` | Ditulis, belum dikompilasi |
-| Tools CLI (validasi backup/CSV, analisis nota) | Python `tools/` | Siap |
-| UI (Home, Stok, Kasir, Pengaturan, OCR ML Kit) | Kotlin Compose | **Tahap 2 berjalan:** Dasbor, Stok, Kasir, Riwayat, backup/restore, impor CSV. OCR/AI belum |
-| Worker AI Gemini (`backend-py/`) | JS → Python | **Selesai: 11/11 uji lulus**, termasuk paritas dengan worker.js v1.0.10; **belum** disamakan dengan v1.6.20.1 (multi API key) |
+## Fitur
 
-Uji: `cd core-py && python -m unittest discover -s tests -v` · `cd core-rs && cargo test --release`
+- Kelola barang, SKU, merek, kategori, harga, dan batas stok.
+- Catat penjualan melalui kasir dan lihat riwayat aktivitas.
+- Impor CSV atau baca nota dengan OCR dan AI, lalu periksa hasil sebelum menyimpan.
+- Ekspor CSV serta backup dan restore data toko dalam format JSON.
+- Lihat ringkasan stok, pencarian, dan saran pengadaan sparepart.
 
-## Belum dipindahkan dari v1.6.20.1
+## Instalasi Android
 
-Gabung baris kembar dan panel Kesehatan Data, filter merek, pembaruan Worker (multi API key), perbaikan gambar nota, verifikasi model HP, saran barang, smart stock, serta UI OCR/AI.
+APK rilis tersedia di [GitHub Releases](https://github.com/IzkyIbn/Stoky-rust/releases). Draft rilis hanya terlihat oleh pengguna yang memiliki akses ke repo.
 
-## APK uji (folder `app/`)
+Application ID saat ini adalah `com.stoky.r`. Android memasangnya terpisah dari versi lama `com.stoky.kyy`. Untuk memindahkan data, buat Backup JSON di versi lama, pasang versi baru, lalu pulihkan backup. Log aktivitas tidak termasuk dalam backup.
 
-UI asli Stoky v1.6.20.1 (Capacitor) dengan inti Rust dipasang di `window.StokyRust`. Saat ini baru penomoran SKU yang dihitung Rust; modul lain dipindah bertahap. Folder `android-kotlin/` (UI Compose) tidak lagi dibangun. APK: artefak `stoky-uji-apk`, ID `com.stoky.r.uji`.
+## Struktur proyek
 
-## Migrasi inti (UI menunggu inti selesai)
+| Folder | Isi |
+| --- | --- |
+| [app/](app/) | UI Capacitor, proyek Android, plugin native, dan Worker AI |
+| [core-rs/](core-rs/) | Inti Rust yang dipakai aplikasi Android |
+| [parity/](parity/) | Acuan JavaScript dan data untuk uji kesetaraan |
+| [core-py/](core-py/) | Port Python yang dipertahankan sebagai acuan |
+| [backend-py/](backend-py/) | Implementasi alternatif Worker dalam Python |
+| [android-kotlin/](android-kotlin/) | Eksperimen UI Kotlin lama, tidak masuk build aplikasi |
+| [tools/](tools/) | CLI untuk memeriksa backup, CSV, dan teks nota |
+| [status/](status/) | Status proyek dan daftar temuan |
 
-- [x] Tahap 1: merek, pencarian/filter, dasbor (`core-rs/src/catalog.rs`)
-- [x] Tahap 2: SKU lanjutan dan Kesehatan Data (`core-rs/src/health.rs`)
-- [x] Tahap 3: transaksi, riwayat, data lama (`core-rs/src/tx.rs`)
-- [x] Tahap 4: backup dan ekspor CSV (`core-rs/src/export.rs`)
-- [x] Tahap 5: sisa logika nota dan penajaman foto (`core-rs/src/{enhance,verify,ocr}.rs`)
-- [x] Tahap 6: saran sparepart (`core-rs/src/suggest.rs`)
-- [ ] Tahap 7: audit paritas
-- [ ] Tahap 8: UI
+## Menjalankan aplikasi
 
-`core-py` dibekukan; Worker tetap JavaScript.
+Untuk membuka UI web, jalankan dari root repo:
+
+```sh
+python -m http.server 8765 --directory app/www
+```
+
+Buka [localhost:8765](http://localhost:8765). UI web memakai JavaScript sebagai cadangan saat bridge Rust Android tidak tersedia.
+
+Untuk menyiapkan proyek Android, pasang Node.js 20, JDK 17, dan Android SDK, lalu jalankan:
+
+```sh
+cd app
+npm ci
+npx cap sync android
+```
+
+Build Android memerlukan library Rust untuk ABI target. Lihat [panduan teknis](app/docs/panduan-teknis.md) dan [workflow CI](.github/workflows/ci.yml) untuk proses build, signing, dan rilis.
+
+## Dokumentasi
+
+- [Panduan teknis](app/docs/panduan-teknis.md)
+- [Aturan SKU dan data](app/docs/sku-dan-data.md)
+- [Saran sparepart](app/docs/saran-sparepart.md)
+- [Konfigurasi Worker AI](app/docs/worker-ai-keys.md)
+- [Status proyek](status/STATUS.md) dan [daftar temuan](status/BUG.md)
+- [Panduan kontribusi](CONTRIBUTING.md)
+- [Riwayat catatan rilis](app/RELEASE-NOTES.md)

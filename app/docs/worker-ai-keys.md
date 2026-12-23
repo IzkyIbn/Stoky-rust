@@ -19,7 +19,7 @@ Semua pengaturan dilakukan di dashboard Cloudflare, **bukan** di dalam kode apli
 
    Angka **menempel** tanpa garis bawah atau spasi (`GEMINI_API_KEY10`, bukan `GEMINI_API_KEY_10`, bukan `GEMINI_API_KEY 10`). Urutan pemakaian mengikuti angka: `GEMINI_API_KEY1` dulu, lalu `2`, lalu `3`, dan seterusnya.
 4. Simpan, lalu tekan **Deploy** ulang pada Worker (variabel baru baru terpakai setelah deploy).
-5. Buka alamat Worker di browser (GET) untuk mengecek. Balasannya menyebut `"version":"9"` dan `"keys":{"total":N,"ready":M,...}`. `total` = jumlah kunci terbaca, `ready` = kunci yang siap dipakai saat itu. Nilai kunci tidak pernah ikut dibalas.
+5. Buka alamat Worker di browser dengan GET untuk mengecek. Respons menampilkan versi, status kesiapan, dan konfigurasi Gemini. Nilai kunci tidak ikut dibalas.
 
 Kunci lama `GEMINI_API_KEY` (satu kunci) tetap didukung. Kalau keduanya ada, kunci-kunci itu digabung dan tetap dipakai bergiliran.
 
