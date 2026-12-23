@@ -17,6 +17,10 @@ fun HistoryScreen(vm: StokViewModel) {
         q.isEmpty() || listOf(it.itemName, it.sku, it.movementType, it.note, it.referenceId)
             .any { value -> value.contains(q, ignoreCase = true) }
     }
+    val purchases = vm.purchases.filter {
+        q.isEmpty() || listOf(it.supplierName, it.invoiceNumber, it.note, it.purchaseId)
+            .any { value -> value.contains(q, ignoreCase = true) }
+    }
     val logs = vm.data.logs.filter {
         q.isEmpty() || it.text.contains(q, ignoreCase = true) || it.kind.contains(q, ignoreCase = true)
     }
@@ -50,6 +54,26 @@ fun HistoryScreen(vm: StokViewModel) {
                         )
                         Text("${movement.timestamp} · ${movement.note}", style = MaterialTheme.typography.bodySmall)
                         Text("Ref: ${movement.referenceId}", style = MaterialTheme.typography.labelSmall)
+                    }
+                    HorizontalDivider()
+                }
+            }
+            item {
+                Spacer(Modifier.height(12.dp))
+                Text("Pembelian pemasok", style = MaterialTheme.typography.titleMedium)
+            }
+            if (purchases.isEmpty()) {
+                item { Text("Belum ada pembelian yang tercatat.") }
+            } else {
+                items(purchases, key = { it.purchaseId }) { purchase ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+                        Text(purchase.supplierName, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "${purchase.invoiceNumber.ifBlank { "Tanpa nomor faktur" }} · ${rp(purchase.totalAmount)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text("${purchase.createdAt} · ${purchase.note}", style = MaterialTheme.typography.bodySmall)
+                        Text("Ref: ${purchase.purchaseId}", style = MaterialTheme.typography.labelSmall)
                     }
                     HorizontalDivider()
                 }
