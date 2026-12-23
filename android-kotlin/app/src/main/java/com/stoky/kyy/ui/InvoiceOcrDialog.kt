@@ -24,6 +24,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * CameraX captures an invoice image; bundled on-device ML Kit OCR extracts text.
@@ -48,6 +49,7 @@ fun InvoiceOcrDialog(
     var captured by remember { mutableStateOf(false) }
     var recognizedText by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
+    val cameraActive = remember { AtomicBoolean(true) }
 
     val requestPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -59,6 +61,7 @@ fun InvoiceOcrDialog(
     val latestCameraProvider = rememberUpdatedState(cameraProvider)
     DisposableEffect(lifecycleOwner) {
         onDispose {
+            cameraActive.set(false)
             latestCameraProvider.value?.unbindAll()
             imageCapture = null
         }
@@ -107,6 +110,10 @@ fun InvoiceOcrDialog(
                                 future.addListener({
                                     try {
                                         val provider = future.get()
+                                        if (!cameraActive.get()) {
+                                            provider.unbindAll()
+                                            return@addListener
+                                        }
                                         val preview = Preview.Builder().build().also {
                                             it.setSurfaceProvider(surfaceProvider)
                                         }
