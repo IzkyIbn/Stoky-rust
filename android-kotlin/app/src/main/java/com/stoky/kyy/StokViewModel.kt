@@ -83,6 +83,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         purchaseLines: List<PurchaseLineRecord> = emptyList(),
         supplier: Supplier? = null,
         nativeBackup: NativeBackupExtension? = null,
+        onSuccess: (() -> Unit)? = null,
     ): Boolean {
         if (!ready) {
             message = "Data masih dimuat. Coba lagi sebentar."
@@ -107,6 +108,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     suppliers = store.suppliers()
                     purchases = store.allPurchases()
                     purchaseLines = store.allPurchaseLines()
+                    onSuccess?.invoke()
                 } catch (e: Exception) {
                     locked = true
                     runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
@@ -238,11 +240,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     note = "Penerimaan barang $pcs pcs",
                 )
             }
-            if (commit(next, purchase, purchaseLines, supplier)) {
-                message = if (cartOut) "Penjualan $pcs pcs diproses" else "Pembelian ${purchase?.totalAmount ?: 0L} rupiah disimpan"
+            commit(next, purchase, purchaseLines, supplier, onSuccess = {
+                message = if (cartOut) "Penjualan $pcs pcs berhasil disimpan" else "Pembelian ${purchase?.totalAmount ?: 0L} rupiah berhasil disimpan"
                 cart = emptyMap()
                 if (!cartOut) { purchaseInvoiceNumber = ""; purchaseSupplierName = "" }
-            }
+            })
         } catch (e: Exception) {
             message = e.message ?: "Transaksi ditolak. Periksa kembali jumlah dan stok."
         }
@@ -264,8 +266,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             }
             val description = note.trim().ifBlank { "Hitung fisik stok" }
             val next = data.copy(items = items).log("Stock opname: $summary. Catatan: $description", "OPNAME")
-            if (commit(next)) {
-                "Stock opname ${changed.size} barang disimpan."
+            if (commit(next, onSuccess = { message = "Stock opname ${changed.size} barang berhasil disimpan." })) {
+                "Stock opname sedang disimpan."
             } else message ?: "Stock opname gagal."
         }
     } catch (e: Exception) {
