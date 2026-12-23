@@ -18,6 +18,7 @@ import com.stoky.kyy.data.PurchaseLineRecord
 import com.stoky.kyy.data.NativeBackupExtension
 import com.stoky.kyy.data.encodeNativeBackup
 import com.stoky.kyy.data.decodeNativeBackupExtension
+import com.stoky.kyy.data.validateNativeBackupExtension
 import com.stoky.kyy.data.applyCart
 import com.stoky.kyy.data.decodeItems
 import java.time.LocalDateTime
@@ -261,6 +262,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         pendingNativeBackup = null
         restoreIncludesNativeData = false
         pendingNativeBackup = decodeNativeBackupExtension(text)
+        pendingNativeBackup?.let(::validateNativeBackupExtension)
         restoreIncludesNativeData = pendingNativeBackup != null
         val parsed = StokyCore.parseBackup(text, data.low, data.safe)
         val settings = parsed["stockSettings"] as? JsonObject
