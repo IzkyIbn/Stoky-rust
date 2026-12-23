@@ -535,8 +535,18 @@ class RoomStore internal constructor(
     }
 
     /** Seluruh tabel snapshot dan ledger ditulis dalam satu transaksi SQLite. */
-    suspend fun save(data: Data) {
-        database.withTransaction { writeSnapshot(database.stokyDao(), data, recordMovements = true) }
+    suspend fun save(data: Data, operationId: String = UUID.randomUUID().toString()) {
+        if (!prepareJournal(operationId, "STOCK_SNAPSHOT", "Simpan snapshot inventaris")) return
+        try {
+            database.withTransaction {
+                val dao = database.stokyDao()
+                writeSnapshot(dao, data, recordMovements = true)
+                dao.updateJournalStatus(operationId, "COMMITTED", System.currentTimeMillis().toString(), "")
+            }
+        } catch (e: Exception) {
+            markJournalFailed(operationId, e)
+            throw e
+        }
     }
 
     private suspend fun writeSnapshot(
