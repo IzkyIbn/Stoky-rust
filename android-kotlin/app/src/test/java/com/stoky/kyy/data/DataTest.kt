@@ -41,10 +41,12 @@ class DataTest {
         val data = Data("Toko", listOf(item), 2, 5)
         val encoded = encodeNativeBackup(data, listOf(supplier), listOf(purchase), listOf(line), listOf(movement))
         val extension = decodeNativeBackupExtension(encoded)
+        validateNativeBackupExtension(extension!!)
         assertEquals(listOf(supplier), extension?.suppliers)
         assertEquals(listOf(purchase), extension?.purchases)
         assertEquals(listOf(line), extension?.purchaseLines)
-        assertEquals(listOf(movement), extension?.stockMovements)
+        assertEquals(listOf(movement), extension.stockMovements)
+        assertFails { validateNativeBackupExtension(extension.copy(purchaseLines = listOf(line.copy(lineTotal = 199)))) }
     }
 
     @Test fun legacyBackupWithoutNativeExtensionRemainsSupported() {
