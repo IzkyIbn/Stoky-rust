@@ -14,7 +14,8 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 - Penulisan snapshot Room dan ledger pergerakan stok dilakukan dalam satu transaksi SQLite.
 - Ledger `stock_movements` menyimpan delta, stok sebelum/sesudah, snapshot SKU/nama, tipe, harga satuan, waktu, catatan, dan referensi transaksi; perubahan kuantitas pada simpan barang, kasir/restock, impor, restore, dan penghapusan terdeteksi dari perbandingan snapshot.
 - Migrasi Room eksplisit versi 1 ke 2 menambahkan ledger, lalu versi 2 ke 3 menambahkan pemasok, header pembelian, rincian pembelian, dan indeks tanpa destructive migration.
-- Pembelian/restock menyimpan perubahan stok, ledger, pemasok, faktur, total, dan rincian barang dalam satu transaksi SQLite. Data pembelian menyimpan snapshot SKU/nama/harga saat penerimaan.
+- Pembelian/restock multi-item menyimpan perubahan stok, ledger, pemasok, faktur, total, dan rincian barang dalam satu transaksi SQLite. Data pembelian menyimpan snapshot SKU/nama/harga saat penerimaan.
+- Backup native mempertahankan struktur backup Stoky lama dan menambahkan ekstensi opsional untuk pemasok, pembelian, detail, dan ledger. Restore backup native memvalidasi referensi, total, serta kuantitas ledger sebelum mengganti data dalam satu transaksi; backup lama tanpa ekstensi tetap dapat dipulihkan dan tidak menghapus histori pembelian native yang sudah ada.
 - Model barang dan format backup JSON tetap kompatibel dengan format Stoky lama.
 - Jembatan Kotlin→Rust (`StokyCore.kt`) untuk status stok, SKU, CSV, backup, dan analisis nota.
 
@@ -37,7 +38,7 @@ APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa apli
 ## Batasan yang masih terbuka
 
 - Ledger stok native sudah direkam secara transaksional dan ditampilkan pada layar Riwayat; histori lama sebelum ledger tidak dapat direkonstruksi.
-- Direktori pemasok sederhana dan pencatatan pembelian multi-item tersedia; retur pembelian, hutang/jatuh tempo, pajak/ongkir/biaya tambahan, dan penerimaan parsial belum tersedia.
+- Direktori pemasok sederhana dan pencatatan pembelian multi-item tersedia; retur pembelian, hutang/jatuh tempo, pajak/ongkir/biaya tambahan, penerimaan parsial, dan edit/hapus transaksi pembelian belum tersedia.
 - Instrumentation test Room dijalankan oleh job emulator API 34; hasil revisi terbaru masih menunggu CI.
 - Modul native belum menjadi jalur build APK produksi utama.
 - Integrasi UI, OCR kamera, backup/restore, dan seluruh fitur produksi harus diverifikasi terhadap aplikasi Capacitor sebelum migrasi.
