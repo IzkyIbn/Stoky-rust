@@ -434,7 +434,10 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     )
                 }
                 val subtotal = saleDetailLines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) }
-                val paid = if (salePaymentMethod == "CASH") saleCashReceived.trim().toLongOrNull() ?: subtotal else subtotal
+                val paid = if (salePaymentMethod == "CASH") {
+                    if (saleCashReceived.isBlank()) subtotal else saleCashReceived.trim().toLongOrNull()
+                        ?: throw IllegalArgumentException("Nominal uang diterima terlalu besar.")
+                } else subtotal
                 val change = Math.subtractExact(paid, subtotal)
                 sale = SaleRecord(
                     saleId = saleId, receiptNumber = receipt, customerName = saleCustomerName.trim(),
