@@ -130,6 +130,14 @@ class RoomStoreTest {
             val readyJob = job.copy(status = "READY", finalCost = 150000, updatedAt = "2026-12-23 11:00:00")
             room.updateServiceJob(readyJob)
             assertEquals(readyJob, room.serviceJobs().first())
+            var duplicateTicketRejected = false
+            try {
+                room.saveServiceJob(job.copy(jobId = "job2"))
+            } catch (_: Exception) {
+                duplicateTicketRejected = true
+            }
+            assertTrue("Ticket numbers must be unique", duplicateTicketRejected)
+            assertEquals(1, room.serviceJobs().size)
 
             val nativeBackup = NativeBackupExtension(
                 suppliers = room.suppliers(),
