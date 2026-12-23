@@ -2,6 +2,8 @@ package com.stoky.kyy.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -160,6 +162,45 @@ class RoomStoreTest {
         } finally {
             db.close()
             file.delete()
+        }
+    }
+
+    @Test
+    fun sequentialRoomMigrationsAddLedgerPurchasesAndServiceJobsWithoutDroppingData() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val configuration = SupportSQLiteOpenHelper.Configuration.builder(context)
+            .name(null)
+            .callback(object : SupportSQLiteOpenHelper.Callback(1) {
+                override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) = Unit
+                override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+            })
+            .build()
+        val helper = FrameworkSQLiteOpenHelperFactory().create(configuration)
+        val db = helper.writableDatabase
+        try {
+            db.execSQL("CREATE TABLE legacy_data (value TEXT NOT NULL)")
+            db.execSQL("INSERT INTO legacy_data(value) VALUES ('preserved')")
+            MIGRATION_1_2.migrate(db)
+            MIGRATION_2_3.migrate(db)
+            MIGRATION_3_4.migrate(db)
+
+            val expectedTables = setOf("legacy_data", "stock_movements", "suppliers", "purchases", "purchase_lines", "service_jobs")
+            val cursor = db.query("SELECT name FROM sqlite_master WHERE type = 'table'")
+            val actualTables = mutableSetOf<String>()
+            cursor.use { while (it.moveToNext()) actualTables += it.getString(0) }
+            assertTrue("All additive tables must exist", actualTables.containsAll(expectedTables))
+
+            val legacy = db.query("SELECT value FROM legacy_data")
+            legacy.use {
+                assertTrue(it.moveToFirst())
+                assertEquals("preserved", it.getString(0))
+            }
+            val ticketIndex = db.query(
+                "SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'index_service_jobs_ticketNumber'",
+            )
+            ticketIndex.use { assertTrue("Ticket number index must exist", it.moveToFirst()) }
+        } finally {
+            helper.close()
         }
     }
 
