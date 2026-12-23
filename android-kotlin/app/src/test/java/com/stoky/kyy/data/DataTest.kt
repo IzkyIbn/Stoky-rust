@@ -42,6 +42,20 @@ class DataTest {
         assertEquals("t129", data.logs.first().text)
     }
 
+    @Test fun restockPlanSaturatesCostInsteadOfOverflowing() {
+        val huge = item.copy(
+            id = "huge",
+            qty = 0,
+            minQty = Long.MAX_VALUE - 1,
+            safeQty = Long.MAX_VALUE,
+            buyPrice = 2,
+        )
+        val plan = restockPlan(listOf(huge))
+        assertEquals(1, plan.size)
+        assertEquals(Long.MAX_VALUE, plan.single().need)
+        assertEquals(Long.MAX_VALUE, plan.single().spend)
+    }
+
     @Test fun nativeBackupExtensionRoundTripsPurchasesSuppliersAndLedger() {
         val supplier = Supplier("s1", "Supplier A", createdAt = "2026-12-23 10:00:00")
         val purchase = PurchaseRecord("p1", "s1", "Supplier A", "INV-1", 2000, "23/12/26 10.00")
