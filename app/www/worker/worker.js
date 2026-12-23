@@ -798,13 +798,14 @@ async function handle(request, env) {
     let photo = null, firstErr = null;
     if (ctx.models.length) {
       try { photo = await readPhotoWithGemini(ctx, env, images[i], label, local); }
-      catch (e) { firstErr = e; if (env.AI) local.push(`${label}: ${gemmsg(e)} Memakai cadangan Workers AI.`); }
+      catch (e) { firstErr = e; if (env.AI && e?.kind !== "budget") local.push(`${label}: ${gemmsg(e)} Memakai cadangan Workers AI.`); }
     }
-    if (!photo && env.AI) {
+    if (!photo && env.AI && firstErr?.kind !== "budget") {
       try { photo = await readPhotoWithLlama(env, images[i], Array.isArray(cands[i]) ? cands[i].slice(0, 40) : [], ocrTexts[i] || "", label, local); }
       catch (e) { if (!firstErr) firstErr = e; }
     }
-    if (!photo) { local.push(`${label}: ${gemmsg(firstErr)}`); photo = { source: "none", model: "", printedTotal: 0, printedQty: 0, items: [] }; }
+    const budgetExceeded = firstErr?.kind === "budget";
+    if (!photo) { local.push(`${label}: ${gemmsg(firstErr)}`); photo = { source: "none", model: "", printedTotal: 0, printedQty: 0, items: [], ...(budgetExceeded ? { budgetExceeded: true } : {}) }; }
     return { index: i, photo, local };
   };
   const parallel = parallelLimit(env, keys, images.length);
@@ -816,9 +817,10 @@ async function handle(request, env) {
   const photos = [];
   for (let i = 0; i < images.length; i++) { warnings.push(...results[i].local); photos.push({ index: i, ...results[i].photo }); }
   if (photos.every(p => p.source === "none")) {
+    const allBudget = photos.every(p => p.budgetExceeded);
     const s = keysSummary(keys);
-    const note = keys.length > 1 ? `Kunci Gemini: ${s.ready} dari ${s.total} siap; ${s.cooling.length ? s.cooling.map(k => `${k.label} cooldown ~${k.retryInSec} detik`).join(", ") : "kunci lain sedang cooldown"}. ` : "";
-    return reply({ ok: false, error: clip(note + warnings.join(" "), 400) || "Semua foto gagal dibaca.", warnings }, 502);
+    const note = !allBudget && keys.length > 1 ? `Kunci Gemini: ${s.ready} dari ${s.total} siap; ${s.cooling.length ? s.cooling.map(k => `${k.label} cooldown ~${k.retryInSec} detik`).join(", ") : "kunci lain sedang cooldown"}. ` : "";
+    return reply({ ok: false, error: clip(note + warnings.join(" "), 400) || "Semua foto gagal dibaca.", warnings }, allBudget ? 429 : 502);
   }
   let rows = photos.flatMap(p => p.items);
   const dedupe = dedupeOverlappingRows(photos);
