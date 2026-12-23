@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Index
+import androidx.room.ForeignKey
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -31,6 +32,48 @@ data class LogRecord(
     val ts: String,
     val text: String,
     val kind: String,
+)
+
+@Entity(tableName = "suppliers", indices = [Index(value = ["name"], unique = true)])
+data class Supplier(
+    @PrimaryKey val supplierId: String,
+    val name: String,
+    val phone: String = "",
+    val address: String = "",
+    val notes: String = "",
+    val createdAt: String,
+)
+
+@Entity(tableName = "purchases", indices = [Index("createdAt"), Index("supplierId")])
+data class PurchaseRecord(
+    @PrimaryKey val purchaseId: String,
+    val supplierId: String?,
+    val supplierName: String,
+    val invoiceNumber: String,
+    val totalAmount: Long,
+    val createdAt: String,
+    val note: String = "",
+)
+
+@Entity(
+    tableName = "purchase_lines",
+    foreignKeys = [ForeignKey(
+        entity = PurchaseRecord::class,
+        parentColumns = ["purchaseId"],
+        childColumns = ["purchaseId"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("purchaseId"), Index("itemId")],
+)
+data class PurchaseLineRecord(
+    @PrimaryKey val lineId: String,
+    val purchaseId: String,
+    val itemId: String,
+    val sku: String,
+    val itemName: String,
+    val quantity: Long,
+    val unitCost: Long,
+    val lineTotal: Long,
 )
 
 /** Immutable audit record for one product's quantity change. */
@@ -84,11 +127,29 @@ interface StokyDao {
 
     @Insert
     suspend fun insertStockMovements(movements: List<StockMovement>)
+
+    @Query("SELECT * FROM suppliers ORDER BY name COLLATE NOCASE")
+    suspend fun getSuppliers(): List<Supplier>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSupplier(supplier: Supplier)
+
+    @Query("SELECT * FROM purchases ORDER BY rowid DESC LIMIT :limit")
+    suspend fun getPurchases(limit: Int = 500): List<PurchaseRecord>
+
+    @Query("SELECT * FROM purchase_lines WHERE purchaseId = :purchaseId ORDER BY rowid")
+    suspend fun getPurchaseLines(purchaseId: String): List<PurchaseLineRecord>
+
+    @Insert
+    suspend fun insertPurchase(purchase: PurchaseRecord)
+
+    @Insert
+    suspend fun insertPurchaseLines(lines: List<PurchaseLineRecord>)
 }
 
 @Database(
-    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class],
-    version = 2,
+    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class, Supplier::class, PurchaseRecord::class, PurchaseLineRecord::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class StokyDatabase : RoomDatabase() {
@@ -111,13 +172,26 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+private val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS suppliers (supplierId TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL, notes TEXT NOT NULL, createdAt TEXT NOT NULL, PRIMARY KEY(supplierId))")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_suppliers_name ON suppliers(name)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS purchases (purchaseId TEXT NOT NULL, supplierId TEXT, supplierName TEXT NOT NULL, invoiceNumber TEXT NOT NULL, totalAmount INTEGER NOT NULL, createdAt TEXT NOT NULL, note TEXT NOT NULL, PRIMARY KEY(purchaseId))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_purchases_createdAt ON purchases(createdAt)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_purchases_supplierId ON purchases(supplierId)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS purchase_lines (lineId TEXT NOT NULL, purchaseId TEXT NOT NULL, itemId TEXT NOT NULL, sku TEXT NOT NULL, itemName TEXT NOT NULL, quantity INTEGER NOT NULL, unitCost INTEGER NOT NULL, lineTotal INTEGER NOT NULL, PRIMARY KEY(lineId), FOREIGN KEY(purchaseId) REFERENCES purchases(purchaseId) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_purchase_lines_purchaseId ON purchase_lines(purchaseId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_purchase_lines_itemId ON purchase_lines(itemId)")
+    }
+}
+
 class RoomStore internal constructor(
     private val database: StokyDatabase,
     private val legacyStore: Store?,
 ) {
     constructor(context: Context) : this(
         Room.databaseBuilder(context.applicationContext, StokyDatabase::class.java, "stoky-room.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build(),
         Store(File(context.filesDir, "stoky.json")),
     )
@@ -154,12 +228,53 @@ class RoomStore internal constructor(
     suspend fun stockMovements(limit: Int = 500): List<StockMovement> =
         database.stokyDao().getStockMovements(limit.coerceIn(1, 5000))
 
+    suspend fun suppliers(): List<Supplier> = database.stokyDao().getSuppliers()
+
+    suspend fun purchases(limit: Int = 500): List<PurchaseRecord> =
+        database.stokyDao().getPurchases(limit.coerceIn(1, 5000))
+
+    suspend fun purchaseLines(purchaseId: String): List<PurchaseLineRecord> =
+        database.stokyDao().getPurchaseLines(purchaseId)
+
+    suspend fun saveSupplier(supplier: Supplier) {
+        database.withTransaction { database.stokyDao().insertSupplier(supplier) }
+    }
+
+    /** Simpan stok, ledger, pemasok dan rincian pembelian dalam satu transaksi SQLite. */
+    suspend fun savePurchase(
+        data: Data,
+        purchase: PurchaseRecord,
+        lines: List<PurchaseLineRecord>,
+        supplier: Supplier?,
+    ) {
+        require(lines.isNotEmpty()) { "Pembelian harus memiliki minimal satu barang." }
+        require(lines.all { it.purchaseId == purchase.purchaseId }) { "Referensi detail pembelian tidak cocok." }
+        require(lines.all { it.quantity > 0 && it.unitCost >= 0 && it.lineTotal == Math.multiplyExact(it.quantity, it.unitCost) }) {
+            "Rincian pembelian tidak valid."
+        }
+        require(lines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) } == purchase.totalAmount) {
+            "Total pembelian tidak cocok dengan rincian."
+        }
+        database.withTransaction {
+            val dao = database.stokyDao()
+            if (supplier != null) dao.insertSupplier(supplier)
+            writeSnapshot(dao, data, recordMovements = true, referenceId = purchase.purchaseId)
+            dao.insertPurchase(purchase)
+            dao.insertPurchaseLines(lines)
+        }
+    }
+
     /** Seluruh tabel snapshot dan ledger ditulis dalam satu transaksi SQLite. */
     suspend fun save(data: Data) {
         database.withTransaction { writeSnapshot(database.stokyDao(), data, recordMovements = true) }
     }
 
-    private suspend fun writeSnapshot(dao: StokyDao, data: Data, recordMovements: Boolean) {
+    private suspend fun writeSnapshot(
+        dao: StokyDao,
+        data: Data,
+        recordMovements: Boolean,
+        referenceId: String = UUID.randomUUID().toString(),
+    ) {
         require(data.items.map { it.id }.distinct().size == data.items.size) {
             "Data barang memiliki ID duplikat; snapshot ditolak agar tidak ada barang tertimpa."
         }
