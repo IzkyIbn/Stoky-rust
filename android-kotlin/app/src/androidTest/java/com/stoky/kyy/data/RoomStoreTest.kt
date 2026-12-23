@@ -145,6 +145,9 @@ class RoomStoreTest {
             assertTrue("Invalid native backup relationships must be rejected", invalidRestoreRejected)
             assertEquals(purchase, room.purchases().first())
             room.updateServiceJob(readyJob.copy(status = "CANCELLED"))
+            // Version-1 native backups predate service jobs and must not erase them.
+            room.restoreNativeBackup(received, nativeBackup.copy(version = 1, serviceJobs = emptyList()))
+            assertEquals("CANCELLED", room.serviceJobs().first().status)
             room.restoreNativeBackup(received, nativeBackup)
             assertEquals(readyJob, room.serviceJobs().first())
             assertEquals(purchase, room.purchases().first())
