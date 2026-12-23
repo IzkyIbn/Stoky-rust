@@ -65,7 +65,7 @@ abstract class StokyDatabase : RoomDatabase() {
     abstract fun stokyDao(): StokyDao
 }
 
-class RoomStore private constructor(
+class RoomStore internal constructor(
     private val database: StokyDatabase,
     private val legacyStore: Store?,
 ) {
@@ -73,8 +73,6 @@ class RoomStore private constructor(
         Room.databaseBuilder(context.applicationContext, StokyDatabase::class.java, "stoky-room.db").build(),
         Store(File(context.filesDir, "stoky.json")),
     )
-
-    internal constructor(database: StokyDatabase, legacyStore: Store) : this(database, legacyStore as Store?)
 
     /**
      * Impor satu kali dari JSON lama jika Room belum memiliki settings.
