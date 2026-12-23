@@ -184,6 +184,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         deviceModel: String,
         issueDescription: String,
         notes: String = "",
+        onSuccess: (() -> Unit)? = null,
     ): String? {
         if (!ready) return "Data masih dimuat. Coba lagi sebentar."
         if (locked) return "Penulisan dikunci sampai data dipulihkan."
@@ -216,6 +217,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                         store.saveServiceJob(job)
                         serviceJobs = store.serviceJobs()
                         message = "Tiket servis $ticket berhasil dibuat."
+                        onSuccess?.invoke()
                     } catch (e: Exception) {
                         locked = true
                         message = "Gagal menyimpan tiket servis. Penulisan dikunci untuk melindungi data: ${e.message}"
