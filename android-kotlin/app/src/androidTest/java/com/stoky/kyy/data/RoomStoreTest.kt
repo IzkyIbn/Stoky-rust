@@ -50,6 +50,19 @@ class RoomStoreTest {
             assertTrue("Duplicate item IDs must be rejected", duplicateRejected)
             assertEquals(original, room.readSnapshot())
 
+            // Quantity changes create an immutable ledger row in the same Room transaction.
+            val sold = original.copy(
+                items = original.items.map { if (it.id == "1") it.copy(qty = 4) else it },
+                logs = listOf(LogEntry("t3", "Jual 1 LCD", "SALE")) + original.logs,
+            )
+            room.save(sold)
+            val movement = room.stockMovements().first()
+            assertEquals("1", movement.itemId)
+            assertEquals("SALE", movement.movementType)
+            assertEquals(-1L, movement.quantityDelta)
+            assertEquals(5L, movement.quantityBefore)
+            assertEquals(4L, movement.quantityAfter)
+
             // Subsequent loads read Room; edits to the legacy file are not re-imported.
             file.writeText("{corrupt-after-success")
             assertEquals(original, room.loadOrMigrate())
