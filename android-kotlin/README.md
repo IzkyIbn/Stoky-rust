@@ -29,7 +29,7 @@ gradle -p android-kotlin :app:assembleDebug --no-daemon
 
 Unit test memeriksa logika stok dan backup JSON. Instrumentation test memeriksa impor JSON lama ke Room, retensi file asli, dan perilaku saat file lama rusak.
 
-Workflow [Android Kotlin native validation](../.github/workflows/android-kotlin.yml) menjalankan unit test dan build APK debug pada push/PR yang mengubah modul ini. Instrumentation test memerlukan emulator/device dan belum dijalankan oleh workflow CI saat ini.
+Workflow [Android Kotlin native validation](../.github/workflows/android-kotlin.yml) menjalankan unit test, build APK debug, dan Room instrumentation test pada emulator Android API 34 untuk push/PR yang mengubah modul ini.
 
 APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa aplikasi yang terpasang. Konfigurasi release modul ini menggunakan `com.stoky.kyy`; aplikasi Capacitor yang saat ini didokumentasikan sebagai rilis memakai `com.stoky.r`. Jangan mengubah application ID atau mengganti jalur rilis sebelum strategi migrasi data dan identitas aplikasi disetujui serta diuji.
 
