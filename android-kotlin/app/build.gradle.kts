@@ -15,8 +15,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Lebih tinggi dari versionCode Capacitor lama (100005).
-        versionCode = 100006
-        versionName = "2.0.0"
+        versionCode = 100007
+        versionName = "2.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     val keystore = System.getenv("STOKY_KEYSTORE_FILE")
