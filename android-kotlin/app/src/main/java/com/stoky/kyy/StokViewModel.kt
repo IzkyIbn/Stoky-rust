@@ -553,7 +553,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun csvTemplate(): String = "\uFEFF" + StokyCore.csvTemplate()
 
-    fun backupText(): String = encodeNativeBackup(data, suppliers, purchases, purchaseLines, stockMovements, serviceJobs)
+    fun backupText(): String = encodeNativeBackup(data, suppliers, purchases, purchaseLines, stockMovements, serviceJobs, sales, saleLines)
 
     /** Membaca backup lewat inti Rust; belum mengubah apa pun sampai [apply] dipanggil. */
     fun readBackup(text: String): Data? = try {
