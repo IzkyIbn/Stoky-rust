@@ -43,6 +43,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var purchases by mutableStateOf<List<PurchaseRecord>>(emptyList()); private set
     var purchaseLines by mutableStateOf<List<PurchaseLineRecord>>(emptyList()); private set
     private var pendingNativeBackup: NativeBackupExtension? = null
+    var restoreIncludesNativeData by mutableStateOf(false); private set
     var purchaseSupplierName by mutableStateOf("")
     var purchaseInvoiceNumber by mutableStateOf("")
     var cart by mutableStateOf(mapOf<String, Long>()); private set
@@ -258,7 +259,9 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     /** Membaca backup lewat inti Rust; belum mengubah apa pun sampai [apply] dipanggil. */
     fun readBackup(text: String): Data? = try {
         pendingNativeBackup = null
+        restoreIncludesNativeData = false
         pendingNativeBackup = decodeNativeBackupExtension(text)
+        restoreIncludesNativeData = pendingNativeBackup != null
         val parsed = StokyCore.parseBackup(text, data.low, data.safe)
         val settings = parsed["stockSettings"] as? JsonObject
         Data(
@@ -267,7 +270,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             low = settings?.get("low")?.jsonPrimitive?.content?.toInt() ?: data.low,
             safe = settings?.get("safe")?.jsonPrimitive?.content?.toInt() ?: data.safe,
         )
-    } catch (e: Exception) { message = e.message; null }
+    } catch (e: Exception) { pendingNativeBackup = null; restoreIncludesNativeData = false; message = e.message; null }
 
     /** Backup restore can recover from a corrupt legacy JSON file without deleting it. */
     fun apply(restored: Data) {
@@ -276,6 +279,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         val extension = pendingNativeBackup
         if (commit(snapshot, nativeBackup = extension)) {
             pendingNativeBackup = null
+            restoreIncludesNativeData = false
             cart = emptyMap()
             message = "Restore diproses: ${restored.items.size} barang"
         }
