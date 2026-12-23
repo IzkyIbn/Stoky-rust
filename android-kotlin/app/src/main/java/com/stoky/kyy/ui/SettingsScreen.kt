@@ -78,7 +78,7 @@ fun SettingsScreen(vm: StokViewModel) {
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Nama toko") }, singleLine = true)
         Button({ vm.rename(name) }) { Text("Simpan nama") }
-        Button({ export.launch("backup-stoky-${LocalDate.now()}.json") }, enabled = vm.data.items.isNotEmpty()) { Text("Backup JSON") }
+        Button({ export.launch("backup-stoky-${LocalDate.now()}.json") }, enabled = vm.data.items.isNotEmpty() || vm.purchases.isNotEmpty() || vm.suppliers.isNotEmpty()) { Text("Backup JSON") }
         OutlinedButton({ restore.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text("Pulihkan dari backup") }
         HorizontalDivider()
         Button({ importCsv.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }) { Text("Impor CSV") }
