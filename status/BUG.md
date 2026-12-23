@@ -48,10 +48,10 @@ Belum ada yang diuji di HP sungguhan.
 
 | ID | Masalah |
 |---|---|
-| M-01 | Baca nota AI lebih dari 3 menit di emulator; perlu diukur di HP. |
+| M-01 | Pemeriksaan merek/tipe nota AI dapat tidak tersedia bila kuota Gemini 429; Workers AI fallback masih mengembalikan barang/harga dan UI memberi peringatan. Hasil emulator 23 Des: 3 baris, qty 4, total Rp393.000. |
 | M-02 | Urutan daftar barang kembar untuk nama ber-huruf non-Latin bisa berbeda dari JavaScript (hanya urutan tampil). |
 | M-04 | Resolved | APK debug memakai keystore persisten GitHub Actions Cache (`stoky-debug-keystore-v1`); run #51134885854 dan #51137303580 sama-sama cache hit dengan fingerprint `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`. Build/emulator lulus. PR #29. |
-| M-05 | Belum ada pengujian di HP sungguhan oleh pengembang; baru emulator. |
+| M-05 | Uji perangkat fisik tidak dilakukan. Pemilik menerima emulator Android 34 sebagai pengganti pada 23 Des 2026; variasi OEM/kamera/performa fisik tidak tercakup. |
 
 ## Sudah diperbaiki
 

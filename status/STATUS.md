@@ -3,7 +3,7 @@
 Diperbarui: 23 Desember 2026
 Branch kerja: `fix/bug-b01-b04` (turunan `migrasi/sinkron-v1.6.20.1`) (`main` belum diubah, belum ada rilis)
 Sumber acuan: Stoky v1.6.20.1
-Status keseluruhan: **BELUM LULUS FINAL**
+Status keseluruhan: **SIAP UNTUK PR ke main DAN DRAFT RELEASE; rilis publik tetap draft sampai ditinjau**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
@@ -27,11 +27,11 @@ Aturan:
 
 | No | Hal | Siapa |
 |---|---|---|
-| 1 | Uji APK di HP sungguhan (data asli lewat Backup/Restore, OCR, kasir, geser tab) | Pemilik |
-| 2 | Baca nota AI: token sudah diterima (#1 ditutup), tetapi proses lebih dari 3 menit dan hasil akhirnya belum terlihat. Uji di HP | Pemilik |
-| 3 | Secret `STOKY_*` sudah terisi. Kunci beda dari Stoky lama: pindah aplikasi harus backup, copot, pasang, pulihkan | Pemilik |
-| 4 | Putuskan tampilan: `modern.css` + `12b-motion.js` (commit `dc8a5b4`) berbeda dari Stoky asli. Tampilan modern diminta pemilik (22 Des); konfirmasi setelah dicoba di HP | Pemilik |
-| 5 | Build release + R8 sudah diuji di CI (`android-release-check`, hanya uji buka). Draft rilis: push tag `rilis-<versi>` (mis. `rilis-1.7.0`) membuat draft release; belum pernah dijalankan, tag hanya setelah final | Pemilik |
+| 1 | Uji perangkat fisik dilepas oleh pemilik; emulator Android 34 diterima sebagai cakupan cukup. CI menguji Backup/Restore fixture, OCR nota, kasir, swipe, dan buka APK release. | Diterima pemilik 23 Des 2026 |
+| 2 | Pembacaan AI pada emulator selesai: 3 baris, kuantitas 4, total Rp393.000 via Workers AI fallback. Gemini HTTP 429 membuat pemeriksaan merek/tipe tidak tersedia; aplikasi menampilkan peringatan. | Diterima sebagai batas layanan; dicatat di issue #30 |
+| 3 | APK release memakai kunci berbeda dari Stoky lama; catatan draft memberi instruksi Backup JSON → uninstall → install → restore. | Dicantumkan di catatan rilis |
+| 4 | Tampilan modern diminta pemilik dan emulator Android 34 lulus tes UI/swipe. Variasi OEM/fisik tidak tercakup. | Diterima pemilik 23 Des 2026 |
+| 5 | Build release + R8 dan smoke test emulator lulus. PR #36 menunggu merge; draft release dibuat dengan tag `rilis-1.7.0` setelah merge. | Dalam pengerjaan |
 
 Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. T7-04 dan T7-05 sudah resolved di PR #31; merge selesai.
 
@@ -89,6 +89,8 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 - Tes JavaScript aplikasi: lulus.
 - CI pascamerge #51134885854 dan #51137303580: seluruh job lulus; APK debug/emulator dan release-check sukses. Keystore cache hit; fingerprint debug `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`.
 - HP sungguhan: **belum diuji**.
+- Pemilik menerima emulator Android 34 sebagai uji final yang memadai (23 Des 2026). Run #51224012403 lulus seluruh job selain `hp-asli`, yang gagal saat mengunggah ke bucket Test Lab karena izin service account. Job ini opsional; tes emulator dan `android-release-check` lulus.
+- Hasil AI emulator dari `ci-screenshots/hasil-ai.txt`: Workers AI fallback menghasilkan 3 baris, kuantitas 4, jumlah Rp393.000. Gemini HTTP 429 membuat pemeriksaan merek/tipe gagal dan UI menyuruh memeriksa baris dengan foto.
 
 ## Hal yang perlu diketahui
 
