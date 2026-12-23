@@ -185,11 +185,15 @@ jobs:
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - name: Siapkan Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Pasang platform dan build-tools 36
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n1)"
+          test -n "$SDKMANAGER" || { echo "::error::sdkmanager tidak ditemukan di $SDK_DIR"; exit 1; }
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - name: Siapkan signing
         env:
           STOKY_KEYSTORE_BASE64: ${{ secrets.STOKY_KEYSTORE_BASE64 }}
@@ -248,11 +252,15 @@ jobs:
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - name: Siapkan Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Pasang platform dan build-tools 36
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n1)"
+          test -n "$SDKMANAGER" || { echo "::error::sdkmanager tidak ditemukan di $SDK_DIR"; exit 1; }
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - name: Build APK native dan tes
         working-directory: android-kotlin
         run: |
@@ -278,11 +286,15 @@ jobs:
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - name: Siapkan Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Pasang platform dan build-tools 36
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n1)"
+          test -n "$SDKMANAGER" || { echo "::error::sdkmanager tidak ditemukan di $SDK_DIR"; exit 1; }
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - name: Build dan tes native
         working-directory: android-kotlin
         run: |
