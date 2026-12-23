@@ -63,9 +63,42 @@ class RoomStoreTest {
             assertEquals(5L, movement.quantityBefore)
             assertEquals(4L, movement.quantityAfter)
 
+            val supplier = Supplier("s1", "Pusat Sparepart", phone = "0812", createdAt = "2026-12-23 10:00:00")
+            val purchase = PurchaseRecord(
+                purchaseId = "p1",
+                supplierId = supplier.supplierId,
+                supplierName = supplier.name,
+                invoiceNumber = "INV-001",
+                totalAmount = 200,
+                createdAt = "23/12/26 10.05",
+            )
+            val line = PurchaseLineRecord(
+                lineId = "pl1", purchaseId = "p1", itemId = "1",
+                sku = "A", itemName = "LCD", quantity = 2, unitCost = 100, lineTotal = 200,
+            )
+            val received = sold.copy(
+                items = sold.items.map { if (it.id == "1") it.copy(qty = 6) else it },
+                logs = listOf(LogEntry("t4", "Pembelian LCD 2 pcs", "PURCHASE")) + sold.logs,
+            )
+            var invalidPurchaseRejected = false
+            try {
+                room.savePurchase(received, purchase, listOf(line.copy(lineTotal = 199)), supplier)
+            } catch (_: Exception) {
+                invalidPurchaseRejected = true
+            }
+            assertTrue("Purchase total mismatch must be rejected", invalidPurchaseRejected)
+            assertEquals(sold, room.readSnapshot())
+
+            room.savePurchase(received, purchase, listOf(line), supplier)
+            assertEquals(purchase, room.purchases().first())
+            assertEquals(line, room.purchaseLines("p1").first())
+            assertEquals(supplier, room.suppliers().first())
+            assertEquals("p1", room.stockMovements().first().referenceId)
+            assertEquals(received, room.loadOrMigrate())
+
             // Subsequent loads read Room; edits to the legacy file are not re-imported.
             file.writeText("{corrupt-after-success")
-            assertEquals(sold, room.loadOrMigrate())
+            assertEquals(received, room.loadOrMigrate())
         } finally {
             db.close()
             file.delete()
