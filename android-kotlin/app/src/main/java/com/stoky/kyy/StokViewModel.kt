@@ -212,7 +212,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 "Baris '${line.name}' belum cocok dengan barang stok. Cocokkan manual sebelum menambahkannya.",
             )
             require(id in byId) { "Barang hasil OCR '${line.name}' tidak ditemukan di stok." }
+            require(line.stockMatchAmbiguous != true) { "Pemetaan barang '${line.name}' masih ambigu." }
             require(line.qty > 0 && line.buyPrice >= 0) { "Jumlah atau harga OCR untuk '${line.name}' tidak valid." }
+            require(line.lineTotal == Math.multiplyExact(line.qty, line.buyPrice)) {
+                "Total baris '${line.name}' tidak cocok dengan jumlah × harga."
+            }
             val existingCost = costs[id] ?: purchaseUnitCosts[id] ?: byId.getValue(id).buyPrice
             require(existingCost == line.buyPrice || (id !in costs && id !in purchaseUnitCosts)) {
                 "Ada beberapa harga modal berbeda untuk barang ${line.name}; pisahkan dan periksa manual."
