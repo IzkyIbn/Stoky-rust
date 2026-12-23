@@ -173,8 +173,11 @@ private fun ServiceJobEditDialog(job: ServiceJob, vm: StokViewModel, onClose: ()
                 if (estimateValue == null || finalValue == null) {
                     error = "Biaya harus berupa bilangan bulat 0 atau lebih."
                 } else {
-                    val result = vm.updateServiceJob(job, job.status, technician, diagnosis, estimateValue, finalValue)
-                    if (result == null) onClose() else error = result
+                    val result = vm.updateServiceJob(
+                        job, job.status, technician, diagnosis, estimateValue, finalValue,
+                        onSuccess = onClose,
+                    )
+                    if (result != null) error = result
                 }
             }) { Text("Simpan detail") }
         },
