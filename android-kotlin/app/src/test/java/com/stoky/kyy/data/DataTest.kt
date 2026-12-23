@@ -22,6 +22,15 @@ class DataTest {
         assertFails { applyCart(listOf(full), mapOf("1" to 1L), out = false) }
     }
 
+    @Test fun stockOpnameAppliesBatchAndRejectsInvalidCounts() {
+        val second = item.copy(id = "2", qty = 8)
+        val updated = applyStockOpname(listOf(item, second), mapOf("1" to 0L, "2" to 10L))
+        assertEquals(listOf(0L, 10L), updated.map { it.qty })
+        assertFails { applyStockOpname(listOf(item), emptyMap()) }
+        assertFails { applyStockOpname(listOf(item), mapOf("missing" to 1L)) }
+        assertFails { applyStockOpname(listOf(item), mapOf("1" to -1L)) }
+    }
+
     @Test fun restockPlanPutsEmptyFirstAndLogsAreCapped() {
         val low = item.copy(id = "2", qty = 1, safeQty = 20)
         val empty = item.copy(id = "3", qty = 0, safeQty = 6)
