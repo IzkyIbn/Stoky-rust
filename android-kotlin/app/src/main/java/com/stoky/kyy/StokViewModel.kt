@@ -128,7 +128,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     stockMovements = store.allStockMovements()
                     suppliers = store.suppliers()
                     purchases = store.allPurchases()
-                    purchaseLines = store.allPurchaseLines()
+                    this@StokViewModel.purchaseLines = store.allPurchaseLines()
                     serviceJobs = store.serviceJobs()
                     recoveryJournal = store.journalEntries()
                     onSuccess?.invoke()
