@@ -96,6 +96,25 @@ class RoomStoreTest {
             assertEquals("p1", room.stockMovements().first().referenceId)
             assertEquals(received, room.loadOrMigrate())
 
+            val nativeBackup = NativeBackupExtension(
+                suppliers = room.suppliers(),
+                purchases = room.purchases(),
+                purchaseLines = room.allPurchaseLines(),
+                stockMovements = room.allStockMovements(),
+            )
+            var invalidRestoreRejected = false
+            try {
+                room.restoreNativeBackup(received, nativeBackup.copy(purchaseLines = listOf(line.copy(lineTotal = 199))))
+            } catch (_: Exception) {
+                invalidRestoreRejected = true
+            }
+            assertTrue("Invalid native backup relationships must be rejected", invalidRestoreRejected)
+            assertEquals(purchase, room.purchases().first())
+            room.restoreNativeBackup(received, nativeBackup)
+            assertEquals(purchase, room.purchases().first())
+            assertEquals(line, room.purchaseLines("p1").first())
+            assertEquals("p1", room.stockMovements().first().referenceId)
+
             // Subsequent loads read Room; edits to the legacy file are not re-imported.
             file.writeText("{corrupt-after-success")
             assertEquals(received, room.loadOrMigrate())
