@@ -55,6 +55,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var purchaseInvoiceNumber by mutableStateOf("")
     var cart by mutableStateOf(mapOf<String, Long>()); private set
     var cartOut by mutableStateOf(true); private set
+    var transactionSaving by mutableStateOf(false); private set
     var message by mutableStateOf<String?>(null)
     var locked by mutableStateOf(false); private set
     var ready by mutableStateOf(false); private set
@@ -90,6 +91,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         supplier: Supplier? = null,
         nativeBackup: NativeBackupExtension? = null,
         onSuccess: (() -> Unit)? = null,
+        onFailure: (() -> Unit)? = null,
     ): Boolean {
         if (!ready) {
             message = "Data masih dimuat. Coba lagi sebentar."
@@ -125,6 +127,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
                     serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
                     message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
+                    onFailure?.invoke()
                 }
             }
         }
@@ -302,6 +305,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     fun checkout() {
         if (!ready) { message = "Data masih dimuat. Coba lagi sebentar."; return }
         if (locked) { message = "Transaksi diblokir karena data tersimpan perlu dipulihkan."; return }
+        if (transactionSaving) { message = "Transaksi sebelumnya masih disimpan."; return }
+        transactionSaving = true
         try {
             val pcs = cart.values.fold(0L) { total, amount -> Math.addExact(total, amount) }
             val updatedItems = applyCart(data.items, cart, cartOut)
@@ -347,12 +352,19 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     note = "Penerimaan barang $pcs pcs",
                 )
             }
-            commit(next, purchase, purchaseLines, supplier, onSuccess = {
-                message = if (cartOut) "Penjualan $pcs pcs berhasil disimpan" else "Pembelian ${purchase?.totalAmount ?: 0L} rupiah berhasil disimpan"
-                cart = emptyMap()
-                if (!cartOut) { purchaseInvoiceNumber = ""; purchaseSupplierName = "" }
-            })
+            val accepted = commit(
+                next, purchase, purchaseLines, supplier,
+                onSuccess = {
+                    transactionSaving = false
+                    message = if (cartOut) "Penjualan $pcs pcs berhasil disimpan" else "Pembelian ${purchase?.totalAmount ?: 0L} rupiah berhasil disimpan"
+                    cart = emptyMap()
+                    if (!cartOut) { purchaseInvoiceNumber = ""; purchaseSupplierName = "" }
+                },
+                onFailure = { transactionSaving = false },
+            )
+            if (!accepted) transactionSaving = false
         } catch (e: Exception) {
+            transactionSaving = false
             message = e.message ?: "Transaksi ditolak. Periksa kembali jumlah dan stok."
         }
     }
