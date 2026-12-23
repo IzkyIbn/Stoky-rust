@@ -382,7 +382,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             val result = StokyCore.mergeImport(current, rows, mode, data.low, data.safe, System.currentTimeMillis())
             val count = { key: String -> result[key]!!.jsonPrimitive.content }
             val text = "Impor +${count("added")}, digabung ${count("merged")}, dilewati ${count("skipped")}"
-            if (commit(data.copy(items = decodeItems(result["items"]!!.jsonArray)).log(text, "IMPORT"))) message = text
+            val next = data.copy(items = decodeItems(result["items"]!!.jsonArray)).log(text, "IMPORT")
+            if (!commit(next, onSuccess = { message = text })) message = message ?: "Impor gagal disimpan."
         } catch (e: Exception) { message = e.message }
     }
 
