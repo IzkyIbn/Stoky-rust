@@ -12,6 +12,9 @@ import com.stoky.kyy.data.Data
 import com.stoky.kyy.data.Item
 import com.stoky.kyy.data.RoomStore
 import com.stoky.kyy.data.StockMovement
+import com.stoky.kyy.data.Supplier
+import com.stoky.kyy.data.PurchaseRecord
+import com.stoky.kyy.data.PurchaseLineRecord
 import com.stoky.kyy.data.applyCart
 import com.stoky.kyy.data.decodeItems
 import com.stoky.kyy.data.encodeBackup
@@ -34,6 +37,10 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     var data by mutableStateOf(Data()); private set
     var stockMovements by mutableStateOf<List<StockMovement>>(emptyList()); private set
+    var suppliers by mutableStateOf<List<Supplier>>(emptyList()); private set
+    var purchases by mutableStateOf<List<PurchaseRecord>>(emptyList()); private set
+    var purchaseSupplierName by mutableStateOf("")
+    var purchaseInvoiceNumber by mutableStateOf("")
     var cart by mutableStateOf(mapOf<String, Long>()); private set
     var cartOut by mutableStateOf(true); private set
     var message by mutableStateOf<String?>(null)
@@ -45,6 +52,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 data = store.loadOrMigrate()
                 stockMovements = store.stockMovements()
+                suppliers = store.suppliers()
+                purchases = store.purchases()
             } catch (e: Exception) {
                 // JSON lama yang rusak tidak boleh diganti dengan data kosong.
                 // Pengguna masih dapat memulihkan melalui fitur Restore Backup.
@@ -60,7 +69,12 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
      * Optimistic UI update followed by a serialized SQLite transaction.
      * If persistence fails, lock further writes and reload the last committed snapshot.
      */
-    private fun commit(next: Data): Boolean {
+    private fun commit(
+        next: Data,
+        purchase: PurchaseRecord? = null,
+        purchaseLines: List<PurchaseLineRecord> = emptyList(),
+        supplier: Supplier? = null,
+    ): Boolean {
         if (!ready) {
             message = "Data masih dimuat. Coba lagi sebentar."
             return false
@@ -75,8 +89,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             writeMutex.withLock {
                 if (locked) return@withLock
                 try {
-                    store.save(next)
+                    if (purchase == null) store.save(next)
+                    else store.savePurchase(next, purchase, purchaseLines, supplier)
                     stockMovements = store.stockMovements()
+                    suppliers = store.suppliers()
+                    purchases = store.purchases()
                 } catch (e: Exception) {
                     locked = true
                     runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
@@ -131,17 +148,73 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setMode(out: Boolean) { cartOut = out }
 
+    fun setPurchaseSupplier(value: String) { purchaseSupplierName = value }
+    fun setPurchaseInvoice(value: String) { purchaseInvoiceNumber = value }
+
+    fun addSupplier(name: String, phone: String = "", address: String = "", notes: String = ""): String? {
+        val clean = name.trim()
+        if (clean.isBlank()) return "Nama pemasok wajib diisi."
+        if (suppliers.any { it.name.equals(clean, ignoreCase = true) }) return "Pemasok dengan nama itu sudah ada."
+        val supplier = Supplier(UUID.randomUUID().toString(), clean, phone.trim(), address.trim(), notes.trim(), LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
+        viewModelScope.launch {
+            runCatching { store.saveSupplier(supplier); suppliers = store.suppliers() }
+                .onFailure { message = "Gagal menyimpan pemasok: ${it.message}" }
+        }
+        return null
+    }
+
     fun checkout() {
         if (!ready) { message = "Data masih dimuat. Coba lagi sebentar."; return }
         if (locked) { message = "Transaksi diblokir karena data tersimpan perlu dipulihkan."; return }
         try {
             val pcs = cart.values.fold(0L) { total, amount -> Math.addExact(total, amount) }
             val updatedItems = applyCart(data.items, cart, cartOut)
+            val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yy HH.mm"))
             val next = data.copy(items = updatedItems)
-                .log("${if (cartOut) "Jual" else "Restock"} $pcs pcs", if (cartOut) "SALE" else "RESTOCK")
-            if (commit(next)) {
-                message = "${if (cartOut) "Jual" else "Restock"} $pcs pcs diproses"
+                .log("${if (cartOut) "Jual" else "Pembelian"} $pcs pcs", if (cartOut) "SALE" else "PURCHASE")
+            var purchase: PurchaseRecord? = null
+            var purchaseLines = emptyList<PurchaseLineRecord>()
+            var supplier: Supplier? = null
+            if (!cartOut) {
+                val purchaseId = UUID.randomUUID().toString()
+                val cleanSupplier = purchaseSupplierName.trim()
+                val existingSupplier = suppliers.firstOrNull { it.name.equals(cleanSupplier, ignoreCase = true) }
+                supplier = if (cleanSupplier.isBlank() || existingSupplier != null) null else Supplier(
+                    supplierId = UUID.randomUUID().toString(),
+                    name = cleanSupplier,
+                    createdAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                )
+                val supplierId = existingSupplier?.supplierId ?: supplier?.supplierId
+                val supplierSnapshot = existingSupplier?.name ?: supplier?.name ?: "Tanpa pemasok"
+                purchaseLines = cart.map { (id, quantity) ->
+                    val item = data.items.first { it.id == id }
+                    val lineTotal = Math.multiplyExact(quantity, item.buyPrice)
+                    PurchaseLineRecord(
+                        lineId = UUID.randomUUID().toString(),
+                        purchaseId = purchaseId,
+                        itemId = item.id,
+                        sku = item.sku,
+                        itemName = item.name,
+                        quantity = quantity,
+                        unitCost = item.buyPrice,
+                        lineTotal = lineTotal,
+                    )
+                }
+                val totalAmount = purchaseLines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) }
+                purchase = PurchaseRecord(
+                    purchaseId = purchaseId,
+                    supplierId = supplierId,
+                    supplierName = supplierSnapshot,
+                    invoiceNumber = purchaseInvoiceNumber.trim(),
+                    totalAmount = totalAmount,
+                    createdAt = stamp,
+                    note = "Penerimaan barang $pcs pcs",
+                )
+            }
+            if (commit(next, purchase, purchaseLines, supplier)) {
+                message = if (cartOut) "Penjualan $pcs pcs diproses" else "Pembelian ${purchase?.totalAmount ?: 0L} rupiah disimpan"
                 cart = emptyMap()
+                if (!cartOut) { purchaseInvoiceNumber = ""; purchaseSupplierName = "" }
             }
         } catch (e: Exception) {
             message = e.message ?: "Transaksi ditolak. Periksa kembali jumlah dan stok."
