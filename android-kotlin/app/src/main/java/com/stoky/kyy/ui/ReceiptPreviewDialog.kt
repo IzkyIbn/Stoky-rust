@@ -5,6 +5,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.stoky.kyy.core.ReceiptAnalysis
@@ -25,7 +27,17 @@ fun ReceiptPreviewDialog(
     }
     var selected by remember(analysis) { mutableStateOf(initiallySelected) }
     var invoiceNumber by remember(analysis) { mutableStateOf("") }
-    val selectedLines = analysis.items.filterIndexed { index, _ -> index in selected }
+    var quantities by remember(analysis) { mutableStateOf(analysis.items.map { it.qty.toString() }) }
+    var prices by remember(analysis) { mutableStateOf(analysis.items.map { it.buyPrice.toString() }) }
+    var correctionError by remember(analysis) { mutableStateOf("") }
+    val selectedLines = analysis.items.mapIndexedNotNull { index, line ->
+        if (index !in selected) null else {
+            val qty = quantities[index].trim().toLongOrNull()?.takeIf { it > 0 }
+            val price = prices[index].trim().toLongOrNull()?.takeIf { it >= 0 }
+            if (qty == null || price == null) null
+            else runCatching { line.copy(qty = qty, buyPrice = price, lineTotal = Math.multiplyExact(qty, price)) }.getOrNull()
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -75,9 +87,31 @@ fun ReceiptPreviewDialog(
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(line.name, style = MaterialTheme.typography.bodyLarge)
                                     Text(
-                                        "SKU ${line.sku.ifBlank { "—" }} · ${line.qty} pcs · modal ${rp(line.buyPrice)}",
+                                        "SKU ${line.sku.ifBlank { "—" }} · total OCR ${rp(line.lineTotal)}",
                                         style = MaterialTheme.typography.bodySmall,
                                     )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        OutlinedTextField(
+                                            value = quantities[index],
+                                            onValueChange = { value ->
+                                                quantities = quantities.toMutableList().also { it[index] = value }
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            label = { Text("Qty") },
+                                            singleLine = true,
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        )
+                                        OutlinedTextField(
+                                            value = prices[index],
+                                            onValueChange = { value ->
+                                                prices = prices.toMutableList().also { it[index] = value }
+                                            },
+                                            modifier = Modifier.weight(1f),
+                                            label = { Text("Modal/unit") },
+                                            singleLine = true,
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        )
+                                    }
                                     Text(
                                         if (matched) "Cocok: ${line.stockMatchName ?: "barang stok"}"
                                         else if (line.stockMatchAmbiguous == true) "Cocok ganda — perlu pemetaan manual"
@@ -92,20 +126,37 @@ fun ReceiptPreviewDialog(
                                     if (warnings.isNotEmpty()) {
                                         Text(warnings.joinToString(" · "), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
                                     }
-                                    if (line.lineTotal != runCatching { Math.multiplyExact(line.qty, line.buyPrice) }.getOrDefault(-1L)) {
-                                        Text("Peringatan: total baris berbeda dari jumlah × harga.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                                    val editedQty = quantities[index].trim().toLongOrNull()
+                                    val editedPrice = prices[index].trim().toLongOrNull()
+                                    val editedTotal = if (editedQty != null && editedPrice != null && editedQty > 0 && editedPrice >= 0) {
+                                        runCatching { Math.multiplyExact(editedQty, editedPrice) }.getOrNull()
+                                    } else null
+                                    if (editedTotal == null) {
+                                        Text("Qty/harga harus bilangan bulat valid; periksa sebelum memilih.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                                    } else if (editedTotal != line.lineTotal) {
+                                        Text("Total koreksi: ${rp(editedTotal)} (total OCR ${rp(line.lineTotal)}).", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }
                         }
                     }
                 }
-                Text("${selectedLines.size} dari ${analysis.items.size} baris dipilih")
+                if (correctionError.isNotBlank()) {
+                    Text(correctionError, color = MaterialTheme.colorScheme.error)
+                }
+                Text("${selectedLines.size} dari ${selected.size} baris dipilih")
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(selectedLines, invoiceNumber.trim()) },
+                onClick = {
+                    if (selectedLines.size != selected.size) {
+                        correctionError = "Ada baris terpilih dengan qty atau harga tidak valid."
+                    } else {
+                        correctionError = ""
+                        onConfirm(selectedLines, invoiceNumber.trim())
+                    }
+                },
                 enabled = selectedLines.isNotEmpty(),
             ) { Text("Masukkan ke keranjang pembelian") }
         },
