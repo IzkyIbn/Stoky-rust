@@ -235,6 +235,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         diagnosis: String = job.diagnosis,
         estimatedCost: Long = job.estimatedCost,
         finalCost: Long = job.finalCost,
+        onSuccess: (() -> Unit)? = null,
     ): String? {
         if (!ready || locked) return "Data belum siap atau penulisan sedang dikunci."
         val updated = job.copy(
@@ -254,6 +255,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                         store.updateServiceJob(updated)
                         serviceJobs = store.serviceJobs()
                         message = "Tiket ${updated.ticketNumber} diperbarui."
+                        onSuccess?.invoke()
                     }.onFailure {
                         locked = true
                         serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
