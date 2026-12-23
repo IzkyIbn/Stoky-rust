@@ -152,7 +152,10 @@ interface StokyDao {
     suspend fun insertSuppliers(suppliers: List<Supplier>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertSupplier(supplier: Supplier)
+    suspend fun insertSupplier(supplier: Supplier): Long
+
+    @Query("SELECT * FROM suppliers WHERE name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun getSupplierByName(name: String): Supplier?
 
     @Query("SELECT * FROM purchases ORDER BY rowid DESC LIMIT :limit")
     suspend fun getPurchases(limit: Int = 500): List<PurchaseRecord>
@@ -278,7 +281,12 @@ class RoomStore internal constructor(
         database.stokyDao().getPurchaseLines(purchaseId)
 
     suspend fun saveSupplier(supplier: Supplier) {
-        database.withTransaction { database.stokyDao().insertSupplier(supplier) }
+        require(supplier.name.isNotBlank()) { "Nama pemasok wajib diisi." }
+        database.withTransaction {
+            val dao = database.stokyDao()
+            require(dao.getSupplierByName(supplier.name) == null) { "Pemasok dengan nama itu sudah ada." }
+            check(dao.insertSupplier(supplier) != -1L) { "Pemasok tidak berhasil disimpan." }
+        }
     }
 
     /** Simpan stok, ledger, pemasok dan rincian pembelian dalam satu transaksi SQLite. */
@@ -288,7 +296,9 @@ class RoomStore internal constructor(
         lines: List<PurchaseLineRecord>,
         supplier: Supplier?,
     ) {
+        require(purchase.purchaseId.isNotBlank() && purchase.totalAmount >= 0) { "Identitas atau total pembelian tidak valid." }
         require(lines.isNotEmpty()) { "Pembelian harus memiliki minimal satu barang." }
+        require(lines.map { it.lineId }.distinct().size == lines.size) { "ID rincian pembelian duplikat." }
         require(lines.all { it.purchaseId == purchase.purchaseId }) { "Referensi detail pembelian tidak cocok." }
         require(lines.all { it.quantity > 0 && it.unitCost >= 0 && it.lineTotal == Math.multiplyExact(it.quantity, it.unitCost) }) {
             "Rincian pembelian tidak valid."
@@ -298,7 +308,35 @@ class RoomStore internal constructor(
         }
         database.withTransaction {
             val dao = database.stokyDao()
-            if (supplier != null) dao.insertSupplier(supplier)
+            val before = dao.getItems().associateBy { it.id }
+            val after = data.items.associateBy { it.id }
+            require(after.size == data.items.size && after.keys.containsAll(before.keys)) {
+                "Pembelian tidak boleh menghapus atau menduplikasi barang."
+            }
+            val receivedByItem = lines.groupBy { it.itemId }.mapValues { (_, rows) ->
+                rows.fold(0L) { total, row -> Math.addExact(total, row.quantity) }
+            }
+            require(lines.all { line ->
+                val item = after[line.itemId]
+                item != null && item.sku == line.sku && item.name == line.itemName
+            }) { "Rincian pembelian mengacu ke barang yang tidak cocok." }
+            require(after.all { (id, item) ->
+                val oldQty = before[id]?.qty ?: 0L
+                Math.subtractExact(item.qty, oldQty) == (receivedByItem[id] ?: 0L)
+            }) { "Perubahan stok tidak cocok dengan jumlah penerimaan pembelian." }
+            if (supplier != null) {
+                require(supplier.supplierId == purchase.supplierId && supplier.name == purchase.supplierName) {
+                    "Data pemasok tidak cocok dengan transaksi pembelian."
+                }
+                require(dao.getSupplierByName(supplier.name) == null) { "Pemasok dengan nama itu sudah ada." }
+                check(dao.insertSupplier(supplier) != -1L) { "Pemasok tidak berhasil disimpan." }
+            }
+            if (purchase.supplierId != null) {
+                val storedSupplier = dao.getSuppliers().firstOrNull { it.supplierId == purchase.supplierId }
+                require(storedSupplier != null || supplier?.supplierId == purchase.supplierId) {
+                    "Pemasok pembelian tidak ditemukan."
+                }
+            }
             writeSnapshot(dao, data, recordMovements = true, referenceId = purchase.purchaseId)
             dao.insertPurchase(purchase)
             dao.insertPurchaseLines(lines)
@@ -335,6 +373,9 @@ class RoomStore internal constructor(
     ) {
         require(data.items.map { it.id }.distinct().size == data.items.size) {
             "Data barang memiliki ID duplikat; snapshot ditolak agar tidak ada barang tertimpa."
+        }
+        require(data.items.all { it.qty >= 0 && it.minQty >= 0 && it.safeQty > it.minQty && it.buyPrice >= 0 && it.sellPrice >= 0 }) {
+            "Snapshot memiliki stok, batas stok, atau harga yang tidak valid."
         }
         val previousItems = if (recordMovements) dao.getItems().associateBy { it.id } else emptyMap()
         if (recordMovements) {
