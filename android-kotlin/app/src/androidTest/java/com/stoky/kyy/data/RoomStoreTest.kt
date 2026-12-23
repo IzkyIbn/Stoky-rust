@@ -208,6 +208,17 @@ class RoomStoreTest {
                 sales = room.allSales(),
                 saleLines = room.allSaleLines(),
             )
+            val encodedNativeBackup = encodeNativeBackup(
+                room.readSnapshot()!!,
+                room.suppliers(),
+                room.purchases(),
+                room.allPurchaseLines(),
+                room.allStockMovements(),
+                room.serviceJobs(),
+                room.allSales(),
+                room.allSaleLines(),
+            )
+            assertEquals(nativeBackup, decodeNativeBackupExtension(encodedNativeBackup))
             var invalidRestoreRejected = false
             try {
                 room.restoreNativeBackup(received, nativeBackup.copy(purchaseLines = listOf(line.copy(lineTotal = 199))))
