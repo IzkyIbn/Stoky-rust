@@ -6,7 +6,7 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 
 - Entry point Android: `MainActivity`.
 - UI Jetpack Compose dengan Material 3.
-- Layar Dasbor, Stok, Kasir/Pembelian, Riwayat, dan Pengaturan.
+- Layar Dasbor, Stok, Kasir/Pembelian, Stock Opname batch, Riwayat, dan Pengaturan.
 - ViewModel untuk state dan operasi inventaris.
 - Penyimpanan Room/SQLite dengan tabel barang, pengaturan toko, log, ledger stok, pemasok, pembelian, dan rincian pembelian.
 - Impor satu kali dari `filesDir/stoky.json` ke Room saat database baru dibuat.
