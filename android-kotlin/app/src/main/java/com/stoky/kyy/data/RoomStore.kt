@@ -81,6 +81,27 @@ data class PurchaseLineRecord(
 )
 
 /** Immutable audit record for one product's quantity change. */
+@Entity(tableName = "service_jobs", indices = [Index("ticketNumber"), Index("customerPhone"), Index("status"), Index("receivedAt")])
+@Serializable
+data class ServiceJob(
+    @PrimaryKey val jobId: String,
+    val ticketNumber: String,
+    val customerName: String,
+    val customerPhone: String,
+    val deviceBrand: String,
+    val deviceModel: String,
+    val issueDescription: String,
+    val diagnosis: String = "",
+    val status: String = "RECEIVED",
+    val technicianName: String = "",
+    val estimatedCost: Long = 0,
+    val finalCost: Long = 0,
+    val receivedAt: String,
+    val updatedAt: String,
+    val notes: String = "",
+)
+
+/** Immutable audit record for one product's quantity change. */
 @Entity(
     tableName = "stock_movements",
     indices = [Index("itemId"), Index("referenceId"), Index("timestamp")],
@@ -183,11 +204,26 @@ interface StokyDao {
 
     @Insert
     suspend fun insertPurchaseLines(lines: List<PurchaseLineRecord>)
+
+    @Query("SELECT * FROM service_jobs ORDER BY rowid DESC")
+    suspend fun getServiceJobs(): List<ServiceJob>
+
+    @Insert
+    suspend fun insertServiceJob(job: ServiceJob)
+
+    @androidx.room.Update
+    suspend fun updateServiceJob(job: ServiceJob)
+
+    @Query("DELETE FROM service_jobs")
+    suspend fun clearServiceJobs()
+
+    @Insert
+    suspend fun insertServiceJobs(jobs: List<ServiceJob>)
 }
 
 @Database(
-    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class, Supplier::class, PurchaseRecord::class, PurchaseLineRecord::class],
-    version = 3,
+    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class, Supplier::class, PurchaseRecord::class, PurchaseLineRecord::class, ServiceJob::class],
+    version = 4,
     exportSchema = true,
 )
 abstract class StokyDatabase : RoomDatabase() {
@@ -210,6 +246,16 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+private val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS service_jobs (jobId TEXT NOT NULL, ticketNumber TEXT NOT NULL, customerName TEXT NOT NULL, customerPhone TEXT NOT NULL, deviceBrand TEXT NOT NULL, deviceModel TEXT NOT NULL, issueDescription TEXT NOT NULL, diagnosis TEXT NOT NULL, status TEXT NOT NULL, technicianName TEXT NOT NULL, estimatedCost INTEGER NOT NULL, finalCost INTEGER NOT NULL, receivedAt TEXT NOT NULL, updatedAt TEXT NOT NULL, notes TEXT NOT NULL, PRIMARY KEY(jobId))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_ticketNumber ON service_jobs(ticketNumber)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_customerPhone ON service_jobs(customerPhone)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_status ON service_jobs(status)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_receivedAt ON service_jobs(receivedAt)")
+    }
+}
+
 private val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS suppliers (supplierId TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL, notes TEXT NOT NULL, createdAt TEXT NOT NULL, PRIMARY KEY(supplierId))")
@@ -229,7 +275,7 @@ class RoomStore internal constructor(
 ) {
     constructor(context: Context) : this(
         Room.databaseBuilder(context.applicationContext, StokyDatabase::class.java, "stoky-room.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build(),
         Store(File(context.filesDir, "stoky.json")),
     )
@@ -353,10 +399,12 @@ class RoomStore internal constructor(
             dao.clearPurchases()
             dao.clearSuppliers()
             dao.clearStockMovements()
+            dao.clearServiceJobs()
             if (extension.suppliers.isNotEmpty()) dao.insertSuppliers(extension.suppliers)
             if (extension.purchases.isNotEmpty()) dao.insertPurchases(extension.purchases)
             if (extension.purchaseLines.isNotEmpty()) dao.insertPurchaseLines(extension.purchaseLines)
             if (extension.stockMovements.isNotEmpty()) dao.insertAllStockMovements(extension.stockMovements)
+            if (extension.serviceJobs.isNotEmpty()) dao.insertServiceJobs(extension.serviceJobs)
         }
     }
 
