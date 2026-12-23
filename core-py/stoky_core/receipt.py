@@ -60,7 +60,7 @@ def normalize_quality(s):
 _FIX = [
     (rx(r"\bSG\b"), "5G"), (rx(r"\bAG\b"), "4G"),
     (rx(r"\b([ACY])S(?=\d)"), r"\g<1>5"), (rx(r"\bAS(?=\s+20\d\d\b)"), "A5"),
-    (rx(r"\b([AC])[S5][S5]\b"), r"\g<1>55"), (rx(r"\bAS(?=[IX]\b)"), "A5"),
+    (rx(r"\b([AC])S[S5]\b"), r"\g<1>55"), (rx(r"\bAS(?=[IX]\b)"), "A5"),
     (rx(r"\b([A-Z]\d)O(?=/|\s|\Z)"), r"\g<1>0"), (rx(r"\bY[O0]D(?=\d)"), "Y0"), (rx(r"\bYO(?=\d)"), "Y0"),
 ]
 
@@ -227,6 +227,9 @@ def parse_receipt_block(lines, idx):
         if x:
             qty, explicit_x = int(x.group(1)), True
             drop.add(i)
+        elif toks[i] == "xt":
+            qty, explicit_x = 1, True
+            drop.add(i)
         elif rx(r"^[xX×]\Z").match(toks[i]) and rx(r"^\d{1,2}\Z").match(toks[i + 1] if i + 1 < len(toks) else ""):
             qty, explicit_x = int(toks[i + 1]), True
             drop.update((i, i + 1))
@@ -282,7 +285,7 @@ _CONT = rx(r"^[^A-Za-z0-9]*\d{1,2}\s+(?!Rp|R[op0]\b)(?=\S)")
 
 
 def detect_receipt_items(raw):
-    rows = [re.sub(r"\s+", " ", x.replace("|", " "), flags=re.A).strip() for x in re.split(r"\r?\n", str(raw or ""))]
+    rows = [re.sub(r"\s+", " ", re.sub(r"/(?=\d{1,3}\.\d{3}(?:\s|$))", "/ ", x.replace("|", " "), flags=re.A), flags=re.A).strip() for x in re.split(r"\r?\n", str(raw or ""))]
     rows = [x for x in rows if x]
     blocks, cur = [], None
     for line in rows:
@@ -389,20 +392,55 @@ def finalize_groups(groups, known):
     return {"items": all_items, "groups": groups, "summary": " · ".join(head + summary)}
 
 
+def _same_overlap_row(a, b):
+    return dice_sim(stock_name_key(a["name"]), stock_name_key(b["name"])) >= 0.95 and (
+        a["buy_price"] == b["buy_price"] or not a["buy_price"] or not b["buy_price"])
+
+
+def _overlap_len(prev, found):
+    for k in range(min(len(prev), len(found), 5), 0, -1):
+        if all(_same_overlap_row(a, b) for a, b in zip(prev[-k:], found)):
+            return k
+    return 0
+
+
 def analyze_receipt_text(raw, known):
     raw = str(raw or "")
     parts = [p for p in (s.strip() for s in re.split(r"^=====.*$", raw, flags=re.M)) if p]
     photos = parts or [raw]
-    groups, cur = [], []
+    groups, cur, doubled, last_len, dropped = [], [], set(), 0, 0
+
+    def flush(total, qty_printed):
+        nonlocal cur, doubled, last_len, dropped
+        # Baris dobel hanya dibuang bila angka tercetak di nota membuktikannya.
+        if doubled:
+            kept = [r for i, r in enumerate(cur) if i not in doubled]
+            qty = lambda rows: sum(r["qty"] for r in rows)
+            if qty_printed:
+                proven = qty(cur) != qty_printed and qty(kept) == qty_printed
+            else:
+                proven = total > 0 and sum_lines(cur) != total and sum_lines(kept) == total
+            if proven:
+                dropped += len(cur) - len(kept)
+                cur = kept
+        groups.append({"items": cur, "total": total, "qtyPrinted": qty_printed})
+        cur, doubled, last_len = [], set(), 0
+
     for p in photos:
-        cur.extend(detect_receipt_items(p))
+        found = detect_receipt_items(p)
+        k = _overlap_len(cur[len(cur) - last_len:], found)
+        doubled.update(range(len(cur) - k, len(cur)))
+        last_len = len(found)
+        cur.extend(found)
         totals = printed_totals(p)
         if totals:
-            groups.append({"items": cur, "total": sum(totals), "qtyPrinted": sum(printed_qtys(p))})
-            cur = []
+            flush(sum(totals), sum(printed_qtys(p)))
     if cur:
-        groups.append({"items": cur, "total": 0, "qtyPrinted": 0})
-    return finalize_groups(groups, known)
+        flush(0, 0)
+    result = finalize_groups(groups, known)
+    if dropped:
+        result["summary"] += f" · {dropped} baris dobel dari foto yang bertumpuk dibuang (cocok dengan nota)"
+    return result
 
 
 def score_ocr_candidate(text, known, engine_confidence=0):

@@ -80,6 +80,10 @@ class Parity(unittest.TestCase):
         for c in G["sku_preview"]:
             self.assertEqual(is_preview_sku(c["value"]), c["ok"], str(c))
 
+    def test_receipt_overlap(self):
+        for i, c in enumerate(G["receipt_overlap"]):
+            eq(analyze_receipt_text(c["text"], []), c["ok"], f"tumpuk{i}")
+
     def test_receipt_ai_overlap(self):
         for i, c in enumerate(G["receipt_ai_overlap"]):
             eq(analyze_ai_photos(c["photos"], []), c["ok"], f"overlap{i}")
