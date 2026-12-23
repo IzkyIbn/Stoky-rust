@@ -170,6 +170,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     /** null = diterima untuk disimpan; selain itu pesan validasi. */
     fun saveItem(draft: Item): String? = try {
         require(draft.name.isNotBlank()) { "Nama barang wajib diisi." }
+        require(draft.category.isNotBlank()) { "Kategori barang wajib diisi." }
         require(draft.qty >= 0) { "Stok tidak boleh negatif." }
         require(draft.minQty >= 0 && draft.safeQty > draft.minQty) {
             "Batas stok harus valid dan batas aman harus lebih tinggi dari batas menipis."
@@ -180,7 +181,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         val item = draft.copy(
             id = draft.id.ifEmpty { UUID.randomUUID().toString() },
             sku = StokyCore.resolveSku(others, draft.sku, current),
-            name = draft.name.trim(), brand = draft.phoneBrand,
+            name = draft.name.trim(), category = draft.category.trim(), brand = draft.phoneBrand,
         )
         val items = if (draft.id.isEmpty()) listOf(item) + data.items else data.items.map { if (it.id == item.id) item else it }
         commit(data.copy(items = items).log("${if (draft.id.isEmpty()) "Tambah" else "Edit"} ${item.name}", if (draft.id.isEmpty()) "RESTOCK" else "EDIT"))
