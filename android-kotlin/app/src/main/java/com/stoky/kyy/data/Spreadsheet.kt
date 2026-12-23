@@ -14,7 +14,15 @@ object Spreadsheet {
     private fun xml(bytes: ByteArray, handler: DefaultHandler) {
         val source = bytes.toString(Charsets.UTF_8)
         require('\u0000' !in source && !source.contains("<!DOCTYPE", true) && !source.contains("<!ENTITY", true)) { "Deklarasi XML ditolak." }
-        val factory = SAXParserFactory.newInstance().apply { isNamespaceAware = false; isValidating = false }
+        val factory = SAXParserFactory.newInstance().apply {
+            isNamespaceAware = false
+            isValidating = false
+            runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+            runCatching { setFeature("http://xml.org/sax/features/external-general-entities", false) }
+            runCatching { setFeature("http://xml.org/sax/features/external-parameter-entities", false) }
+            runCatching { setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) }
+            runCatching { isXIncludeAware = false }
+        }
         factory.newSAXParser().parse(ByteArrayInputStream(bytes), handler)
     }
     fun read(bytes: ByteArray): List<List<String>> {

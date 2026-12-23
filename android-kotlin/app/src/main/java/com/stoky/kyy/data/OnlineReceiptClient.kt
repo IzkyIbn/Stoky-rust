@@ -23,7 +23,9 @@ object OnlineReceiptClient {
     private val session = OnlineReceiptSession(::request)
 
     private fun request(url: String, body: String? = null, bearer: String? = null): String {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val parsed = URL(url)
+        require(parsed.protocol.equals("https", ignoreCase = true)) { "Koneksi harus menggunakan HTTPS." }
+        val connection = parsed.openConnection() as HttpURLConnection
         connection.instanceFollowRedirects = false
         connection.connectTimeout = 15_000
         connection.readTimeout = 180_000
@@ -63,6 +65,8 @@ object OnlineReceiptClient {
         val encoded = Base64.encodeToString(file.readBytes(), Base64.NO_WRAP)
         session.read("data:$mime;base64,$encoded")
     }
+
+    suspend fun clearSession() = session.clearSession()
 }
 
 internal class OnlineReceiptSession(private val send: (String, String?, String?) -> String) {
@@ -87,6 +91,11 @@ internal class OnlineReceiptSession(private val send: (String, String?, String?)
         token = id
         expiresAt = System.currentTimeMillis() + seconds * 1000
         id
+    }
+
+    suspend fun clearSession() = authLock.withLock {
+        token = null
+        expiresAt = 0L
     }
 
     suspend fun read(imageData: String): OnlineReceipt {

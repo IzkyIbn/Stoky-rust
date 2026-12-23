@@ -12,14 +12,27 @@ import kotlinx.serialization.json.jsonPrimitive
 @SuppressLint("SetJavaScriptEnabled")
 class LegacyStorageReader(context: Context) {
     private val web = WebView(context.applicationContext)
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var finished = false
-    fun read(done: (String?) -> Unit) {
-        fun finish(value: String?) {
-            if (finished) return
-            finished = true
-            done(value)
-            android.os.Handler(android.os.Looper.getMainLooper()).post { web.destroy() }
+    private val timeout = Runnable { if (!finished) finishWith(null) }
+    private var callback: ((String?) -> Unit)? = null
+
+    private fun finishWith(value: String?) {
+        if (finished) return
+        finished = true
+        handler.removeCallbacks(timeout)
+        val done = callback
+        callback = null
+        done?.invoke(value)
+        handler.post {
+            web.stopLoading()
+            web.clearCache(false)
+            web.destroy()
         }
+    }
+
+    fun read(done: (String?) -> Unit) {
+        callback = done
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.blockNetworkLoads = true
@@ -40,11 +53,11 @@ class LegacyStorageReader(context: Context) {
                 })()"""
                 view.evaluateJavascript(script) { result ->
                     val decoded = runCatching { Json.parseToJsonElement(result).jsonPrimitive.content }.getOrNull()
-                    finish(decoded?.takeIf { it.length <= 20 * 1024 * 1024 && it != "null" })
+                    finishWith(decoded?.takeIf { it.length <= 20 * 1024 * 1024 && it != "null" })
                 }
             }
         }
         web.loadDataWithBaseURL("https://localhost/", "<!doctype html><html><body></body></html>", "text/html", "UTF-8", null)
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (!finished) finish(null) }, 15000)
+        handler.postDelayed(timeout, 15000)
     }
 }

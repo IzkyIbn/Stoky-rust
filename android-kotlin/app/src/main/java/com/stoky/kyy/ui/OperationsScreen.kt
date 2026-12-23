@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
@@ -52,7 +53,7 @@ private fun Form(title: String, close: () -> Unit, submit: () -> Unit, enabled: 
 
 @Composable
 fun OperationsScreen(vm: StokViewModel, openHistory: () -> Unit, openScanner: () -> Unit, openReports: () -> Unit,
-                     openDirectory: () -> Unit, openExpenses: () -> Unit) {
+                     openDirectory: () -> Unit, openExpenses: () -> Unit, openPhoneScanner: () -> Unit = {}) {
     val busy by vm.busy.collectAsStateWithLifecycle()
     val data = vm.data
     val products = data.items.filter { it.active }.map { it.id to "${it.sku} · ${it.name} (${it.qty})" }
@@ -65,7 +66,8 @@ fun OperationsScreen(vm: StokViewModel, openHistory: () -> Unit, openScanner: ()
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                EyebrowText("OPERASIONAL TOKO")
                 Text("Operasional", style = MaterialTheme.typography.headlineSmall)
                 Text("Pembelian, kargo, servis, retur, kategori, dan opname memakai jurnal stok.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -74,13 +76,14 @@ fun OperationsScreen(vm: StokViewModel, openHistory: () -> Unit, openScanner: ()
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    QuickToolTile("Pindai nota", androidx.compose.material.icons.Icons.Default.Search, openScanner, Modifier.weight(1f), emphasized = true)
-                    QuickToolTile("Laporan", androidx.compose.material.icons.Icons.Default.DateRange, openReports, Modifier.weight(1f))
+                    QuickToolTile("Pindai nota", Icons.Default.Search, openScanner, Modifier.weight(1f), emphasized = true)
+                    QuickToolTile("Scan HP", Icons.Default.Phone, openPhoneScanner, Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    QuickToolTile("Kontak", androidx.compose.material.icons.Icons.Default.Person, openDirectory, Modifier.weight(1f))
-                    QuickToolTile("Biaya ops", androidx.compose.material.icons.Icons.Default.ShoppingCart, openExpenses, Modifier.weight(1f))
+                    QuickToolTile("Laporan", Icons.Default.DateRange, openReports, Modifier.weight(1f))
+                    QuickToolTile("Kontak", Icons.Default.Person, openDirectory, Modifier.weight(1f))
                 }
+                QuickToolTile("Biaya operasional", Icons.Default.ShoppingCart, openExpenses, Modifier.fillMaxWidth())
             }
         }
         item {
@@ -352,8 +355,9 @@ fun OperationsScreen(vm: StokViewModel, openHistory: () -> Unit, openScanner: ()
             }
             "purchase" -> Form("Terima pembelian", ::close, {
                 val costs = listOf(e, f, g, h).map { if (it.isBlank()) 0L else number(it) }
-                val paidVal = if (paidInput.isBlank()) (if (payment == "Lunas") 0L else 0L) else number(paidInput)
-                if (selected.isEmpty() || a.isBlank() || lines.isEmpty() || costs.any { it == null } || paidVal == null) invalid()
+                val paidVal = if (paidInput.isBlank()) 0L else number(paidInput)
+                val partialMissing = payment == "Dibayar sebagian" && (paidVal == null || paidVal <= 0L)
+                if (selected.isEmpty() || a.isBlank() || lines.isEmpty() || costs.any { it == null } || paidVal == null || partialMissing) invalid()
                 else {
                     vm.purchase(selected, a, lines, c, costs[0]!!, costs[1]!!, costs[2]!!, costs[3]!!,
                         date = date, payment = payment, notes = notes, paidAmount = paidVal)

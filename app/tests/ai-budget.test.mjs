@@ -41,5 +41,23 @@ try {
   assert.equal(response.status, 200);
   assert.match((await response.json()).gemini.error, /kuota global/i);
   assert.ok(calls.every(url => url.includes("identitytoolkit.googleapis.com")), "No provider calls without budget");
+
+  // POST /analyze when budget is exhausted returns 429 and skips misleading Workers AI fallback message
+  let aiRunCalled = false;
+  const analyzeRes = await worker.fetch(new Request("https://example.test/analyze", {
+    method: "POST",
+    headers: { Authorization: "Bearer budget-test-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ imageData: "data:image/jpeg;base64,/9j/" })
+  }), {
+    GEMINI_API_KEY: "test-key",
+    GEMINI_MODEL: "gemini-3.8-flash",
+    AI: { run: async () => { aiRunCalled = true; return { response: "" }; } },
+    AI_BUDGET: { idFromName: () => "id", get: () => ({ fetch: async () => new Response(null, { status: 429 }) }) }
+  });
+  assert.equal(analyzeRes.status, 429);
+  const analyzeJson = await analyzeRes.json();
+  assert.equal(aiRunCalled, false);
+  assert.doesNotMatch(analyzeJson.error, /Memakai cadangan Workers AI/i);
+  assert.match(analyzeJson.error, /harian tercapai/i);
 } finally { globalThis.fetch = original; }
 console.log("AI global budget tests passed");

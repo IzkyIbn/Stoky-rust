@@ -14,12 +14,22 @@ object ReceiptParser {
     private val dmyDatePattern = Regex("""\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b""")
     private val totalPattern = Regex("""(?i)\b(?:grand\s*total|total\s*bayar|total|jumlah\s*bayar)\s*[:=]?\s*(?:Rp\.?\s*)?([\d.,]+)""")
     private val attachedPrice = Regex("""/(?=\d{1,3}\.\d{3}(?:\s|$))""")
+    private val sgFix = Regex("""\bSG\b""")
+    private val agFix = Regex("""\bAG\b""")
+    private val csFix = Regex("""\b([ACY])S(?=\d)""")
     private val assFix = Regex("""\b([AC])S[S5]\b""")
+    private val y0Fix = Regex("""\b([A-Z]\d)O(?=/|\s|$)""")
+    private val yoDigitFix = Regex("""\bY[O0](?=\d)""")
     private val xtFix = Regex("""\bxt\b""", RegexOption.IGNORE_CASE)
     private fun normalizeLine(raw: String): String = raw
         .replace("|", " ")
         .replace(attachedPrice, "/ ")
+        .replace(sgFix, "5G")
+        .replace(agFix, "4G")
+        .replace(csFix) { m -> "${m.groupValues[1]}5" }
         .replace(assFix) { m -> "${m.groupValues[1]}55" }
+        .replace(y0Fix) { m -> "${m.groupValues[1]}0" }
+        .replace(yoDigitFix, "Y0")
         .replace(xtFix, "1")
         .replace(Regex("""\s+"""), " ")
         .trim()
@@ -41,18 +51,24 @@ object ReceiptParser {
         val printedTotal = totalPattern.findAll(text).lastOrNull()?.groupValues?.get(1)?.let(::money)?.takeIf { it > 0 }
         return ReceiptHeader(invoice, date, printedTotal)
     }
-    fun parse(text: String): List<ReceiptDraft> = text.lineSequence().map(::normalizeLine)
-        .filter { it.isNotBlank() && !Regex("""^(sub\s*total|total|pajak|ongkir|diskon|jumlah bayar)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
-        .map { raw ->
-            val match = line.matchEntire(raw)
-            if (match == null) ReceiptDraft(raw, raw, null, null, warning = "Kolom belum dikenali")
-            else {
-                val (name, qty, price, subtotal) = match.destructured
-                val q = qty.toLongOrNull(); val p = money(price); val s = money(subtotal)
-                val valid = q != null && p != null && (s == null || runCatching { Math.multiplyExact(q, p) == s }.getOrDefault(false))
-                ReceiptDraft(raw, name.trim(), q, p, s, if (valid) "Periksa nama dan harga" else "Periksa selisih nominal")
-            }
-        }.take(200).toList()
+    fun parse(text: String): List<ReceiptDraft> {
+        val seen = mutableSetOf<String>()
+        return text.lineSequence().map(::normalizeLine)
+            .filter { it.isNotBlank() && !Regex("""^(sub\s*total|total|pajak|ongkir|diskon|jumlah bayar)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+            .map { raw ->
+                val match = line.matchEntire(raw)
+                val draft = if (match == null) ReceiptDraft(raw, raw, null, null, warning = "Kolom belum dikenali")
+                else {
+                    val (name, qty, price, subtotal) = match.destructured
+                    val q = qty.toLongOrNull(); val p = money(price); val s = money(subtotal)
+                    val valid = q != null && p != null && (s == null || runCatching { Math.multiplyExact(q, p) == s }.getOrDefault(false))
+                    ReceiptDraft(raw, name.trim(), q, p, s, if (valid) "Periksa nama dan harga" else "Periksa selisih nominal")
+                }
+                val dupKey = "${draft.name.lowercase().filter(Char::isLetterOrDigit)}:${draft.qty}:${draft.unitPrice}"
+                if (draft.qty != null && !seen.add(dupKey)) draft.copy(warning = "Kemungkinan baris duplikat")
+                else draft
+            }.take(200).toList()
+    }
 
     fun matches(raw: String, supplierId: String, products: List<Item>, aliases: List<SupplierAlias>): List<Match> {
         fun key(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
