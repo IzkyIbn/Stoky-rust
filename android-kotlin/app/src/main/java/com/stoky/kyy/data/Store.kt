@@ -41,7 +41,7 @@ fun decodeItems(array: JsonArray): List<Item> = array.map { element ->
 
 @Serializable
 data class NativeBackupExtension(
-    val version: Int = 2,
+    val version: Int = 3,
     val suppliers: List<Supplier> = emptyList(),
     val purchases: List<PurchaseRecord> = emptyList(),
     val purchaseLines: List<PurchaseLineRecord> = emptyList(),
@@ -148,6 +148,8 @@ fun encodeNativeBackup(
             purchaseLines = purchaseLines,
             stockMovements = stockMovements,
             serviceJobs = serviceJobs,
+            sales = sales,
+            saleLines = saleLines,
         ),
     )
     return JsonObject(root).toString()
