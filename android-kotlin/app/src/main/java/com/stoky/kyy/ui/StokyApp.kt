@@ -3,6 +3,7 @@ package com.stoky.kyy.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
@@ -18,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stoky.kyy.StokViewModel
 
-private val ICONS = listOf(Icons.Default.Home, Icons.Default.List, Icons.Default.ShoppingCart, Icons.Default.DateRange, Icons.Default.Settings)
+private val ICONS = listOf(Icons.Default.Home, Icons.Default.List, Icons.Default.ShoppingCart, Icons.Default.Build, Icons.Default.DateRange, Icons.Default.Settings)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,7 +34,7 @@ fun StokyApp(vm: StokViewModel = viewModel()) {
             bottomBar = {
                 NavigationBar {
                     val pcs = vm.cart.values.sum()
-                    listOf("Dasbor", "Stok", if (pcs > 0) "Kasir ($pcs)" else "Kasir", "Riwayat", "Atur").forEachIndexed { i, label ->
+                    listOf("Dasbor", "Stok", if (pcs > 0) "Kasir ($pcs)" else "Kasir", "Servis", "Riwayat", "Atur").forEachIndexed { i, label ->
                         NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(ICONS[i], contentDescription = null) }, label = { Text(label, maxLines = 1) }, modifier = Modifier.testTag("tab$i"))
                     }
                 }
@@ -51,7 +52,8 @@ fun StokyApp(vm: StokViewModel = viewModel()) {
                             0 -> DashboardScreen(vm)
                             1 -> StockScreen(vm)
                             2 -> CartScreen(vm)
-                            3 -> HistoryScreen(vm)
+                            3 -> ServiceScreen(vm)
+                            4 -> HistoryScreen(vm)
                             else -> SettingsScreen(vm)
                         }
                     }
