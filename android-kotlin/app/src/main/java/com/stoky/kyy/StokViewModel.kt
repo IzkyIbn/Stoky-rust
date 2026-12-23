@@ -55,9 +55,9 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 data = store.loadOrMigrate()
-                stockMovements = store.stockMovements(5000)
+                stockMovements = store.allStockMovements()
                 suppliers = store.suppliers()
-                purchases = store.purchases(5000)
+                purchases = store.allPurchases()
                 purchaseLines = store.allPurchaseLines()
             } catch (e: Exception) {
                 // JSON lama yang rusak tidak boleh diganti dengan data kosong.
@@ -100,16 +100,16 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                         purchase != null -> store.savePurchase(next, purchase, purchaseLines, supplier)
                         else -> store.save(next)
                     }
-                    stockMovements = store.stockMovements(5000)
+                    stockMovements = store.allStockMovements()
                     suppliers = store.suppliers()
-                    purchases = store.purchases(5000)
+                    purchases = store.allPurchases()
                     purchaseLines = store.allPurchaseLines()
                 } catch (e: Exception) {
                     locked = true
                     runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
-                    stockMovements = runCatching { store.stockMovements(5000) }.getOrDefault(stockMovements)
+                    stockMovements = runCatching { store.allStockMovements() }.getOrDefault(stockMovements)
                     suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)
-                    purchases = runCatching { store.purchases(5000) }.getOrDefault(purchases)
+                    purchases = runCatching { store.allPurchases() }.getOrDefault(purchases)
                     purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
                     message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
                 }
