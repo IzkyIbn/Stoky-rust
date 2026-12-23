@@ -79,7 +79,7 @@ class RoomStoreTest {
                 sku = "A", itemName = "LCD", quantity = 2, unitCost = 100, lineTotal = 200,
             )
             val received = sold.copy(
-                items = sold.items.map { if (it.id == "1") it.copy(qty = 6) else it },
+                items = sold.items.map { if (it.id == "1") it.copy(qty = 6, buyPrice = 100) else it },
                 logs = listOf(LogEntry("t4", "Pembelian LCD 2 pcs", "PURCHASE")) + sold.logs,
             )
             var invalidPurchaseRejected = false
