@@ -505,7 +505,7 @@ class RoomStore internal constructor(
                 }
                 require(lines.all { line ->
                     val item = after[line.itemId]
-                    item != null && item.sku == line.sku && item.name == line.itemName
+                    item != null && item.sku == line.sku && item.name == line.itemName && item.buyPrice == line.unitCost
                 }) { "Rincian pembelian mengacu ke barang yang tidak cocok." }
                 require(after.all { (id, item) ->
                     val oldQty = before[id]?.qty ?: 0L
