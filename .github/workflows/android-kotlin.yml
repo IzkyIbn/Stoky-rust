@@ -17,7 +17,7 @@ permissions:
 
 # Do not waste runners on obsolete commits from the same feature branch.
 concurrency:
-  group: android-kotlin-${{ github.event.pull_request.head.ref || github.ref }}
+  group: android-kotlin-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
