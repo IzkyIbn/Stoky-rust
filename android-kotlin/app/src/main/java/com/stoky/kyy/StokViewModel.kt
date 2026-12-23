@@ -50,6 +50,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var serviceJobSaving by mutableStateOf(false); private set
     private var pendingNativeBackup: NativeBackupExtension? = null
     var restoreIncludesNativeData by mutableStateOf(false); private set
+    var restoreIncludesServiceJobs by mutableStateOf(false); private set
     var purchaseSupplierName by mutableStateOf("")
     var purchaseInvoiceNumber by mutableStateOf("")
     var cart by mutableStateOf(mapOf<String, Long>()); private set
@@ -426,6 +427,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: Exception) {
         pendingNativeBackup = null
         restoreIncludesNativeData = false
+        restoreIncludesServiceJobs = false
         message = e.message
         null
     }
@@ -438,6 +440,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         if (commit(snapshot, nativeBackup = extension)) {
             pendingNativeBackup = null
             restoreIncludesNativeData = false
+            restoreIncludesServiceJobs = false
             cart = emptyMap()
             message = "Restore diproses: ${restored.items.size} barang"
         }
