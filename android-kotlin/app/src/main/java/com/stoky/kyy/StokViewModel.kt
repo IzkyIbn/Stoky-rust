@@ -105,7 +105,10 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         data = next
         viewModelScope.launch {
             writeMutex.withLock {
-                if (locked) return@withLock
+                if (locked) {
+                    onFailure?.invoke()
+                    return@withLock
+                }
                 try {
                     when {
                         nativeBackup != null -> store.restoreNativeBackup(next, nativeBackup)
