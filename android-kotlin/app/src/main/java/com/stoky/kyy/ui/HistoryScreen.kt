@@ -12,17 +12,62 @@ import com.stoky.kyy.StokViewModel
 @Composable
 fun HistoryScreen(vm: StokViewModel) {
     var query by remember { mutableStateOf("") }
-    val shown = vm.data.logs.filter { it.text.contains(query.trim(), ignoreCase = true) || it.kind.contains(query.trim(), ignoreCase = true) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Cari riwayat") }, singleLine = true)
-        if (shown.isEmpty()) Text("Belum ada riwayat.")
-        LazyColumn {
-            items(shown) {
-                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    Text(it.text)
-                    Text("${it.ts} · ${it.kind}", style = MaterialTheme.typography.bodySmall)
+    val q = query.trim()
+    val movements = vm.stockMovements.filter {
+        q.isEmpty() || listOf(it.itemName, it.sku, it.movementType, it.note, it.referenceId)
+            .any { value -> value.contains(q, ignoreCase = true) }
+    }
+    val logs = vm.data.logs.filter {
+        q.isEmpty() || it.text.contains(q, ignoreCase = true) || it.kind.contains(q, ignoreCase = true)
+    }
+
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(
+            query,
+            { query = it },
+            Modifier.fillMaxWidth(),
+            label = { Text("Cari riwayat") },
+            singleLine = true,
+        )
+        LazyColumn(Modifier.weight(1f)) {
+            item { Text("Pergerakan stok", style = MaterialTheme.typography.titleMedium) }
+            if (movements.isEmpty()) {
+                item { Text("Belum ada perubahan stok yang tercatat.") }
+            } else {
+                items(movements, key = { it.movementId }) { movement ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(movement.itemName, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                (if (movement.quantityDelta > 0) "+" else "") + movement.quantityDelta,
+                                color = if (movement.quantityDelta < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        Text(
+                            "${movement.sku} · ${movement.movementType} · ${movement.quantityBefore} → ${movement.quantityAfter}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text("${movement.timestamp} · ${movement.note}", style = MaterialTheme.typography.bodySmall)
+                        Text("Ref: ${movement.referenceId}", style = MaterialTheme.typography.labelSmall)
+                    }
+                    HorizontalDivider()
                 }
-                HorizontalDivider()
+            }
+            item {
+                Spacer(Modifier.height(12.dp))
+                Text("Log aktivitas", style = MaterialTheme.typography.titleMedium)
+            }
+            if (logs.isEmpty()) {
+                item { Text("Belum ada log aktivitas.") }
+            } else {
+                items(logs) { entry ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        Text(entry.text)
+                        Text("${entry.ts} · ${entry.kind}", style = MaterialTheme.typography.bodySmall)
+                    }
+                    HorizontalDivider()
+                }
             }
         }
     }
