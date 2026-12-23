@@ -286,7 +286,6 @@ class RoomStore internal constructor(
             }
             if (changedIds.isNotEmpty()) {
                 val latestLog = data.logs.firstOrNull()
-                val referenceId = UUID.randomUUID().toString()
                 val timestamp = latestLog?.ts ?: System.currentTimeMillis().toString()
                 val note = latestLog?.text ?: "Perubahan stok"
                 val loggedType = latestLog?.kind ?: "ADJUSTMENT"
