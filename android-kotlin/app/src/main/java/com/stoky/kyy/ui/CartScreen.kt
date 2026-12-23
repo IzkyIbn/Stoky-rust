@@ -83,7 +83,13 @@ fun CartScreen(vm: StokViewModel) {
         Button(
             { vm.checkout() },
             Modifier.fillMaxWidth(),
-            enabled = lines.isNotEmpty() && totalResult.isSuccess,
-        ) { Text(if (vm.cartOut) "Selesaikan Penjualan" else "Catat Pembelian & Terima Stok") }
+            enabled = lines.isNotEmpty() && totalResult.isSuccess && !vm.transactionSaving,
+        ) {
+            Text(
+                if (vm.transactionSaving) "Menyimpan transaksi…"
+                else if (vm.cartOut) "Selesaikan Penjualan"
+                else "Catat Pembelian & Terima Stok",
+            )
+        }
     }
 }
