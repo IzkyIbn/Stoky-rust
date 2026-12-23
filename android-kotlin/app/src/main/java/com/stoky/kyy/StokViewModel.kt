@@ -206,10 +206,12 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         val additions = mutableMapOf<String, Long>()
         val costs = mutableMapOf<String, Long>()
         lines.forEach { line ->
-            val id = runCatching { line.stockMatchId?.jsonPrimitive?.content }.getOrNull()
-            require(!id.isNullOrBlank() && id in byId) {
-                "Baris '${line.name}' belum cocok dengan barang stok. Cocokkan manual sebelum menambahkannya."
-            }
+            val idValue = runCatching { line.stockMatchId?.jsonPrimitive?.content }.getOrNull()
+                ?.takeIf { it.isNotBlank() }
+            val id = idValue ?: throw IllegalArgumentException(
+                "Baris '${line.name}' belum cocok dengan barang stok. Cocokkan manual sebelum menambahkannya.",
+            )
+            require(id in byId) { "Barang hasil OCR '${line.name}' tidak ditemukan di stok." }
             require(line.qty > 0 && line.buyPrice >= 0) { "Jumlah atau harga OCR untuk '${line.name}' tidak valid." }
             val existingCost = costs[id] ?: purchaseUnitCosts[id] ?: byId.getValue(id).buyPrice
             require(existingCost == line.buyPrice || (id !in costs && id !in purchaseUnitCosts)) {
