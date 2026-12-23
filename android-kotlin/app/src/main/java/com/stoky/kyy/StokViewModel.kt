@@ -16,6 +16,7 @@ import com.stoky.kyy.data.Supplier
 import com.stoky.kyy.data.PurchaseRecord
 import com.stoky.kyy.data.PurchaseLineRecord
 import com.stoky.kyy.data.ServiceJob
+import com.stoky.kyy.data.RecoveryJournalEntry
 import com.stoky.kyy.data.validateServiceJob
 import com.stoky.kyy.data.NativeBackupExtension
 import com.stoky.kyy.data.encodeNativeBackup
@@ -47,6 +48,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var purchases by mutableStateOf<List<PurchaseRecord>>(emptyList()); private set
     var purchaseLines by mutableStateOf<List<PurchaseLineRecord>>(emptyList()); private set
     var serviceJobs by mutableStateOf<List<ServiceJob>>(emptyList()); private set
+    var recoveryJournal by mutableStateOf<List<RecoveryJournalEntry>>(emptyList()); private set
     var serviceJobSaving by mutableStateOf(false); private set
     private var pendingNativeBackup: NativeBackupExtension? = null
     var restoreIncludesNativeData by mutableStateOf(false); private set
@@ -69,6 +71,12 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 purchases = store.allPurchases()
                 purchaseLines = store.allPurchaseLines()
                 serviceJobs = store.serviceJobs()
+                recoveryJournal = store.journalEntries()
+                val interrupted = recoveryJournal.count { it.status == "INTERRUPTED" }
+                val failed = recoveryJournal.count { it.status == "FAILED" }
+                if (interrupted > 0 || failed > 0) {
+                    message = "Jurnal pemulihan: $interrupted operasi terputus dan $failed operasi gagal. Periksa Pengaturan."
+                }
             } catch (e: Exception) {
                 // JSON lama yang rusak tidak boleh diganti dengan data kosong.
                 // Pengguna masih dapat memulihkan melalui fitur Restore Backup.
@@ -120,6 +128,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     purchases = store.allPurchases()
                     purchaseLines = store.allPurchaseLines()
                     serviceJobs = store.serviceJobs()
+                    recoveryJournal = store.journalEntries()
                     onSuccess?.invoke()
                 } catch (e: Exception) {
                     locked = true
@@ -129,6 +138,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     purchases = runCatching { store.allPurchases() }.getOrDefault(purchases)
                     purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
                     serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
+                    recoveryJournal = runCatching { store.journalEntries() }.getOrDefault(recoveryJournal)
                     message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
                     onFailure?.invoke()
                 }
@@ -222,6 +232,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     try {
                         store.saveServiceJob(job)
                         serviceJobs = store.serviceJobs()
+                        recoveryJournal = store.journalEntries()
                         message = "Tiket servis $ticket berhasil dibuat."
                         onSuccess?.invoke()
                     } catch (e: Exception) {
@@ -262,6 +273,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     runCatching {
                         store.updateServiceJob(updated)
                         serviceJobs = store.serviceJobs()
+                        recoveryJournal = store.journalEntries()
                         message = "Tiket ${updated.ticketNumber} diperbarui."
                         onSuccess?.invoke()
                     }.onFailure {
@@ -294,6 +306,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching {
                     store.saveSupplier(supplier)
                     suppliers = store.suppliers()
+                    recoveryJournal = store.journalEntries()
                     message = "Pemasok ${supplier.name} berhasil disimpan."
                     onSuccess?.invoke()
                 }.onFailure {
