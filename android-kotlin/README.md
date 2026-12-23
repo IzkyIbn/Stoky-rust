@@ -25,9 +25,13 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 
 ## Build dan pengujian
 
-Memerlukan JDK 17, Android SDK, dan Gradle 8.7. Dari root repository:
+Memerlukan JDK 17, Android SDK/NDK, Rust stable dengan target Android, dan Gradle 8.7. Inti Rust harus dibangun lebih dulu agar `libstoky_core.so` tersedia untuk semua ABI yang didukung:
 
 ```sh
+cargo install cargo-ndk --locked
+cd core-rs
+cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../android-kotlin/app/src/main/jniLibs build --release --features android
+cd ..
 gradle -p android-kotlin :app:testDebugUnitTest --no-daemon
 gradle -p android-kotlin :app:connectedDebugAndroidTest --no-daemon
 gradle -p android-kotlin :app:assembleDebug --no-daemon
@@ -35,7 +39,7 @@ gradle -p android-kotlin :app:assembleDebug --no-daemon
 
 Unit test memeriksa logika stok dan backup JSON. Instrumentation test memeriksa impor JSON lama ke Room, retensi file asli, rollback snapshot, file lama rusak, ledger stok, transaksi pembelian/pemasok atomik, tiket servis, backup/restore, pemulihan journal terputus, idempotensi transaksi, dan migrasi SQL versi 1 sampai 5.
 
-Workflow [Android Kotlin native validation](../.github/workflows/android-kotlin.yml) menjalankan unit test, build APK debug, dan Room instrumentation test pada emulator Android API 34 untuk PR serta push ke main yang mengubah modul ini.
+Workflow [Android Kotlin native validation](../.github/workflows/android-kotlin.yml) membangun Rust JNI library untuk tiga ABI, menjalankan unit test, build APK debug, dan Room instrumentation test pada emulator Android API 34 untuk PR serta push ke main yang mengubah modul native atau `core-rs`.
 
 APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa aplikasi yang terpasang. Konfigurasi release modul ini menggunakan `com.stoky.kyy`; aplikasi Capacitor yang saat ini didokumentasikan sebagai rilis memakai `com.stoky.r`. Jangan mengubah application ID atau mengganti jalur rilis sebelum strategi migrasi data dan identitas aplikasi disetujui serta diuji.
 
