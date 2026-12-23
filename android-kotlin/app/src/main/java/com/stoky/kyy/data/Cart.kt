@@ -34,3 +34,13 @@ fun applyCart(items: List<Item>, cart: Map<String, Long>, out: Boolean): List<It
         item.copy(qty = if (out) item.qty - amount else Math.addExact(item.qty, amount))
     }
 }
+
+
+/** Terapkan hasil hitung fisik sebagai batch tervalidasi; kuantitas lain tetap. */
+fun applyStockOpname(items: List<Item>, counts: Map<String, Long>): List<Item> {
+    require(counts.isNotEmpty()) { "Tidak ada jumlah stok yang dihitung." }
+    val byId = items.associateBy { it.id }
+    require(counts.keys.all { it in byId }) { "Ada barang yang sudah tidak tersedia." }
+    require(counts.values.all { it >= 0 }) { "Hasil hitung tidak boleh negatif." }
+    return items.map { item -> counts[item.id]?.let { item.copy(qty = it) } ?: item }
+}
