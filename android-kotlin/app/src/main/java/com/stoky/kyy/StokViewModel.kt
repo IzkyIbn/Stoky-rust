@@ -265,7 +265,13 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: Exception) { e.message ?: "Perubahan tiket tidak valid." }
     }
 
-    fun addSupplier(name: String, phone: String = "", address: String = "", notes: String = ""): String? {
+    fun addSupplier(
+        name: String,
+        phone: String = "",
+        address: String = "",
+        notes: String = "",
+        onSuccess: (() -> Unit)? = null,
+    ): String? {
         if (!ready) return "Data masih dimuat. Coba lagi sebentar."
         if (locked) return "Penulisan dikunci sampai data dipulihkan."
         val clean = name.trim()
@@ -278,7 +284,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching {
                     store.saveSupplier(supplier)
                     suppliers = store.suppliers()
-                    message = "Pemasok ${supplier.name} tersimpan."
+                    message = "Pemasok ${supplier.name} berhasil disimpan."
+                    onSuccess?.invoke()
                 }.onFailure {
                     locked = true
                     message = "Gagal menyimpan pemasok. Penulisan dikunci untuk melindungi data: ${it.message}"
