@@ -73,6 +73,12 @@ fun HistoryScreen(vm: StokViewModel) {
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Text("${purchase.createdAt} · ${purchase.note}", style = MaterialTheme.typography.bodySmall)
+                        vm.purchaseLines.filter { it.purchaseId == purchase.purchaseId }.forEach { line ->
+                            Text(
+                                "• ${line.itemName} (${line.sku}) · ${line.quantity} × ${rp(line.unitCost)} = ${rp(line.lineTotal)}",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                         Text("Ref: ${purchase.purchaseId}", style = MaterialTheme.typography.labelSmall)
                     }
                     HorizontalDivider()
