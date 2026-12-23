@@ -168,13 +168,24 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     fun setPurchaseInvoice(value: String) { purchaseInvoiceNumber = value }
 
     fun addSupplier(name: String, phone: String = "", address: String = "", notes: String = ""): String? {
+        if (!ready) return "Data masih dimuat. Coba lagi sebentar."
+        if (locked) return "Penulisan dikunci sampai data dipulihkan."
         val clean = name.trim()
         if (clean.isBlank()) return "Nama pemasok wajib diisi."
         if (suppliers.any { it.name.equals(clean, ignoreCase = true) }) return "Pemasok dengan nama itu sudah ada."
         val supplier = Supplier(UUID.randomUUID().toString(), clean, phone.trim(), address.trim(), notes.trim(), LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")))
         viewModelScope.launch {
-            runCatching { store.saveSupplier(supplier); suppliers = store.suppliers() }
-                .onFailure { message = "Gagal menyimpan pemasok: ${it.message}" }
+            writeMutex.withLock {
+                if (locked) return@withLock
+                runCatching {
+                    store.saveSupplier(supplier)
+                    suppliers = store.suppliers()
+                    message = "Pemasok ${supplier.name} tersimpan."
+                }.onFailure {
+                    locked = true
+                    message = "Gagal menyimpan pemasok. Penulisan dikunci untuk melindungi data: ${it.message}"
+                }
+            }
         }
         return null
     }
