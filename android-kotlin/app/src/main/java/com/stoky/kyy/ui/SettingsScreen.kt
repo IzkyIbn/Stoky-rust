@@ -31,6 +31,9 @@ fun SettingsScreen(vm: StokViewModel) {
 
     var rows by remember { mutableStateOf<JsonArray?>(null) }
     var mode by remember { mutableStateOf("MERGE") }
+    var supplierName by remember { mutableStateOf("") }
+    var supplierPhone by remember { mutableStateOf("") }
+    var supplierAddress by remember { mutableStateOf("") }
 
     fun readText(uri: Uri): String {
         val out = ByteArrayOutputStream()
@@ -80,6 +83,26 @@ fun SettingsScreen(vm: StokViewModel) {
         HorizontalDivider()
         Button({ importCsv.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }) { Text("Impor CSV") }
         OutlinedButton({ template.launch("template-stokhp.csv") }) { Text("Simpan template CSV") }
+        HorizontalDivider()
+        Text("Pemasok", style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(supplierName, { supplierName = it }, Modifier.fillMaxWidth(), label = { Text("Nama pemasok") }, singleLine = true)
+        OutlinedTextField(supplierPhone, { supplierPhone = it }, Modifier.fillMaxWidth(), label = { Text("Telepon") }, singleLine = true)
+        OutlinedTextField(supplierAddress, { supplierAddress = it }, Modifier.fillMaxWidth(), label = { Text("Alamat") })
+        Button({
+            val error = vm.addSupplier(supplierName, supplierPhone, supplierAddress)
+            if (error == null) { supplierName = ""; supplierPhone = ""; supplierAddress = "" }
+            else vm.message = error
+        }, enabled = supplierName.isNotBlank()) { Text("Tambah pemasok") }
+        if (vm.suppliers.isEmpty()) Text("Belum ada pemasok tersimpan.")
+        vm.suppliers.forEach { supplier ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text(supplier.name, style = MaterialTheme.typography.bodyLarge)
+                if (supplier.phone.isNotBlank() || supplier.address.isNotBlank()) {
+                    Text(listOf(supplier.phone, supplier.address).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            HorizontalDivider()
+        }
     }
     rows?.let { list ->
         AlertDialog(
