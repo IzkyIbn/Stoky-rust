@@ -39,6 +39,42 @@ fun decodeItems(array: JsonArray): List<Item> = array.map { element ->
     json.decodeFromJsonElement(Item.serializer(), JsonObject(obj))
 }
 
+@Serializable
+data class NativeBackupExtension(
+    val version: Int = 1,
+    val suppliers: List<Supplier> = emptyList(),
+    val purchases: List<PurchaseRecord> = emptyList(),
+    val purchaseLines: List<PurchaseLineRecord> = emptyList(),
+    val stockMovements: List<StockMovement> = emptyList(),
+)
+
+/** Backup tetap mempertahankan struktur Stoky lama dan menambahkan ekstensi native opsional. */
+fun encodeNativeBackup(
+    data: Data,
+    suppliers: List<Supplier>,
+    purchases: List<PurchaseRecord>,
+    purchaseLines: List<PurchaseLineRecord>,
+    stockMovements: List<StockMovement>,
+): String {
+    val root = json.parseToJsonElement(encodeBackup(data, withLogs = true)).jsonObject.toMutableMap()
+    root["nativeExtension"] = json.encodeToJsonElement(
+        NativeBackupExtension.serializer(),
+        NativeBackupExtension(
+            suppliers = suppliers,
+            purchases = purchases,
+            purchaseLines = purchaseLines,
+            stockMovements = stockMovements,
+        ),
+    )
+    return JsonObject(root).toString()
+}
+
+fun decodeNativeBackupExtension(text: String): NativeBackupExtension? {
+    val root = json.parseToJsonElement(text).jsonObject
+    val extension = root["nativeExtension"] ?: return null
+    return json.decodeFromJsonElement(NativeBackupExtension.serializer(), extension)
+}
+
 /** Format backup Stoky, sehingga berkasnya bisa dipulihkan kembali di aplikasi lama. */
 fun encodeBackup(data: Data, withLogs: Boolean = false): String = buildJsonObject {
     if (withLogs) put("logs", json.encodeToJsonElement(ListSerializer(LogEntry.serializer()), data.logs))
