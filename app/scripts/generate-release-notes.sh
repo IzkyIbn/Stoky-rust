@@ -27,7 +27,7 @@ cat > "$NOTES_FILE" <<NOTES
 ## Stoky ${VERSION_NAME}
 
 File untuk dipasang: \`${APK_FILE}\`  
-Package Android: \`com.stoky.kyy\`  
+Package Android: \`com.stoky.r\`
 Tanda tangan: release
 
 ### Yang baru

@@ -139,23 +139,24 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     assert.match(workflow, /cp "\$src" "\$TARGET_DIR\/"/);
     assert.match(workflow, /CsvExportPlugin\.java/);
   });
-  await test('identitas Android Stoky konsisten: label Stoky dan package com.stoky.kyy', () => {
+  await test('identitas Android Stoky konsisten: label Stoky dan package com.stoky.r', () => {
     const config = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
     const html = fs.readFileSync(path.join(root, 'www/index.html'), 'utf8');
     const gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
     const strings = fs.readFileSync(path.join(root, 'android/app/src/main/res/values/strings.xml'), 'utf8');
     const workflow = fs.readFileSync(path.join(root, '.github/workflows/build-apk.yml'), 'utf8');
-    assert.equal(config.appName, 'Stoky'); assert.equal(config.appId, 'com.stoky.kyy');
+    assert.equal(config.appName, 'Stoky'); assert.equal(config.appId, 'com.stoky.r');
     assert.match(html, /<title>Stoky — Manajemen Stok HP/);
     assert.match(html, /id="storeNameDisplay" class="brand-name">Toko Sparepart/);
-    assert.match(gradle, /namespace "com\.stoky\.kyy"/); assert.match(gradle, /applicationId "com\.stoky\.kyy"/);
+    assert.match(gradle, /namespace "com\.stoky\.kyy"/); assert.match(gradle, /applicationId "com\.stoky\.r"/);
     assert.match(strings, /<string name="app_name">Stoky<\/string>/);
-    assert.match(strings, /<string name="package_name">com\.stoky\.kyy<\/string>/);
+    assert.match(strings, /<string name="package_name">com\.stoky\.r<\/string>/);
+    assert.match(strings, /<string name="custom_url_scheme">com\.stoky\.r<\/string>/);
     for (const java of ['MainActivity.java','MlOcrPlugin.java','CsvExportPlugin.java']) {
       assert.match(fs.readFileSync(path.join(root, 'android-native', java), 'utf8'), /package com\.stoky\.kyy;/);
     }
     assert.match(workflow, /application-label:'Stoky'/);
-    assert.match(workflow, /package: name='com\.stoky\.kyy'/);
+    assert.match(workflow, /package: name='com\.stoky\.r'/);
     assert.match(workflow, /Validasi identitas aplikasi Stoky/);
   });
   await test('aksi Restore JSON rapi pada layar sempit dan landscape tetap dapat discroll', () => {
@@ -216,7 +217,7 @@ const qtyOf = r => r.items.reduce((s, i) => s + i.qty, 0);
     assert.match(round, /@drawable\/ic_launcher_monochrome/);
     for (const density of ['mdpi','hdpi','xhdpi','xxhdpi','xxxhdpi']) assert.ok(fs.existsSync(path.join(res, `mipmap-${density}/ic_launcher.png`)), `ikon ${density} hilang`);
     assert.equal(config.appName, 'Stoky');
-    assert.equal(config.appId, 'com.stoky.kyy');
+    assert.equal(config.appId, 'com.stoky.r');
     assert.match(workflow, /Verifikasi signature release, package, versi, izin, dan ikon APK/);
     assert.match(workflow, /android:roundIcon=/);
     assert.match(workflow, /bash scripts\/verify-apk-icon-resources\.sh/);

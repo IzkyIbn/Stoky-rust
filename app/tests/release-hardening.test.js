@@ -38,7 +38,7 @@ assert.match(workflow, /permissions:\n  contents: write/);
 assert.match(workflow, /VERSION_CODE=\$\(\(100005 \+ RUN_NUMBER\)\)/);
 assert.match(workflow, /assembleRelease/);
 assert.doesNotMatch(workflow, /assembleDebug|apk\/debug\/app-debug\.apk|StokHP-debug/);
-assert.match(workflow, /applicationId proyek berubah/);
+assert.match(workflow, /applicationId rilis harus com\.stoky\.r/);
 assert.match(workflow, /uses: actions\/upload-artifact@v7\.0\.0/);
 assert.match(workflow, /name: StokHP-\$\{\{ steps\.version\.outputs\.name \}\}/);
 assert.match(workflow, /retention-days: 14/);
@@ -76,11 +76,11 @@ const iconTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stoky-icon-resources-'));
 try {
   const resourcesFile = path.join(iconTmp, 'aapt-resources.txt');
   const names = ['mipmap/ic_launcher', 'mipmap/ic_launcher_round', 'drawable/ic_launcher_foreground', 'drawable/ic_launcher_monochrome', 'color/ic_launcher_background'];
-  fs.writeFileSync(resourcesFile, names.map((name, i) => `resource 0x7f0800${i} com.stoky.kyy:${name}: t=0x03`).join('\n') + '\n');
-  const pass = spawnSync(bash, [iconVerifyScript, resourcesFile, 'com.stoky.kyy'], { encoding: 'utf8' });
+  fs.writeFileSync(resourcesFile, names.map((name, i) => `resource 0x7f0800${i} com.stoky.r:${name}: t=0x03`).join('\n') + '\n');
+  const pass = spawnSync(bash, [iconVerifyScript, resourcesFile, 'com.stoky.r'], { encoding: 'utf8' });
   assert.equal(pass.status, 0, pass.stderr);
-  fs.writeFileSync(resourcesFile, 'resource 0x7f080001 com.stoky.kyy:mipmap/ic_launcher: t=0x03\n');
-  const fail = spawnSync(bash, [iconVerifyScript, resourcesFile, 'com.stoky.kyy'], { encoding: 'utf8' });
+  fs.writeFileSync(resourcesFile, 'resource 0x7f080001 com.stoky.r:mipmap/ic_launcher: t=0x03\n');
+  const fail = spawnSync(bash, [iconVerifyScript, resourcesFile, 'com.stoky.r'], { encoding: 'utf8' });
   assert.equal(fail.status, 1);
   assert.match(fail.stderr, /resource ikon APK tidak terpaket/);
 } finally { fs.rmSync(iconTmp, { recursive: true, force: true }); }

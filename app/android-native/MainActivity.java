@@ -35,7 +35,7 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * Foto nota dari kamera (input capture) dan berkas sementara disimpan di folder khusus aplikasi
-     * (Android/data/com.stoky.kyy/files/..). Berkas ".nomedia" membuat Galeri/MediaStore mengabaikan folder
+     * (Android/data/com.stoky.r/files/..). Berkas ".nomedia" membuat Galeri/MediaStore mengabaikan folder
      * itu beserta seluruh isinya. Hanya folder milik aplikasi yang ditandai; folder Pictures publik TIDAK disentuh
      * agar foto pribadi pengguna tetap tampil. Entri lama yang sudah terlanjur terindeks dipindai ulang agar hilang.
      */
