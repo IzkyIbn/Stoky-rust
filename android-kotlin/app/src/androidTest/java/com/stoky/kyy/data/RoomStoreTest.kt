@@ -193,6 +193,11 @@ class RoomStoreTest {
             assertEquals(sale, room.sales().first())
             assertEquals(saleLine, room.saleLines(saleId).first())
             assertEquals(2L, room.readSnapshot()!!.items.first { it.id == "2" }.qty)
+            val replayedSaleSnapshot = soldSnapshot.copy(
+                items = soldSnapshot.items.map { if (it.id == "2") it.copy(qty = 1) else it },
+            )
+            room.saveSale(replayedSaleSnapshot, sale, listOf(saleLine))
+            assertEquals("A committed sale ID must not decrement stock twice", 2L, room.readSnapshot()!!.items.first { it.id == "2" }.qty)
 
             val nativeBackup = NativeBackupExtension(
                 suppliers = room.suppliers(),
