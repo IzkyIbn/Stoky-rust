@@ -37,7 +37,7 @@ class RoomStoreTest {
         val db = database(context)
         try {
             val room = RoomStore(db, legacy)
-            assertEquals(original, room.loadOrMigrate())
+            assertEquals(sold, room.loadOrMigrate())
             assertTrue(file.exists())
 
             // A failed snapshot must roll back every table, not leave partial writes.
