@@ -38,7 +38,7 @@ gradle -p android-kotlin :app:connectedDebugAndroidTest --no-daemon
 gradle -p android-kotlin :app:assembleDebug --no-daemon
 ```
 
-Unit test memeriksa logika stok dan backup JSON. Instrumentation test memeriksa impor JSON lama ke Room, retensi file asli, rollback snapshot, file lama rusak, ledger stok, transaksi pembelian/pemasok atomik, tiket servis, backup/restore, pemulihan journal terputus, idempotensi transaksi, dan migrasi SQL versi 1 sampai 5.
+Unit test memeriksa logika stok dan backup JSON. Instrumentation test memeriksa impor JSON lama ke Room, retensi file asli, rollback snapshot, file lama rusak, ledger stok, transaksi pembelian/pemasok atomik, transaksi penjualan dan rincian struk, idempotensi replay penjualan, tiket servis, backup/restore termasuk roundtrip penjualan, pemulihan journal terputus, dan migrasi SQL versi 1 sampai 6.
 
 Workflow validasi Android masih tersimpan di repositori, tetapi GitHub Actions saat ini dinonaktifkan oleh pemilik proyek. Jangan mengaktifkan atau memicu workflow tanpa instruksi eksplisit. Build dan test revisi terbaru belum diverifikasi; jalankan perintah manual di atas pada lingkungan Android yang tersedia sebelum menyatakan validasi lulus.
 
@@ -48,7 +48,7 @@ APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa apli
 
 - Ledger stok native sudah direkam secara transaksional dan ditampilkan pada layar Riwayat; histori lama sebelum ledger tidak dapat direkonstruksi.
 - Direktori pemasok sederhana, pembelian multi-item, dan tiket servis HP tersedia. Kategori dapat ditambahkan lewat form produk, tetapi entitas kategori mandiri dengan edit/arsip dan subkategori belum tersedia; retur pembelian, hutang/jatuh tempo, pajak/ongkir/biaya tambahan, penerimaan parsial, serta edit/hapus transaksi pembelian belum tersedia.
-- Instrumentation test Room dijalankan oleh job emulator API 34; hasil revisi terbaru masih menunggu CI.
+- Instrumentation test Room mencakup emulator API 34 melalui konfigurasi build, tetapi belum dijalankan pada revisi terbaru karena GitHub Actions dinonaktifkan. Hasil build, unit test, dan instrumentation test revisi ini belum terverifikasi.
 - Modul native belum menjadi jalur build APK produksi utama.
 - OCR faktur native mengekstrak baris produk dan mencoba mencocokkan stok melalui parser Rust. Pengguna dapat memilih kandidat yang ambigu dan mengoreksi qty/harga sebelum konfirmasi; deteksi otomatis pemasok, tanggal, pajak, ongkir, total invoice, dan pembuatan produk baru belum tersedia.
 - Integrasi UI, OCR kamera, backup/restore, dan seluruh fitur produksi harus diverifikasi terhadap aplikasi Capacitor sebelum migrasi.
