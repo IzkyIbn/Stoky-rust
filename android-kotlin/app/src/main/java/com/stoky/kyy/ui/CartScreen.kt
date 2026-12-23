@@ -6,7 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -14,6 +14,7 @@ import com.stoky.kyy.StokViewModel
 
 @Composable
 fun CartScreen(vm: StokViewModel) {
+    var scanInvoice by remember { mutableStateOf(false) }
     val lines = vm.data.items.filter { it.id in vm.cart }
     val totalResult = runCatching {
         lines.fold(0L) { sum, item ->
@@ -40,6 +41,9 @@ fun CartScreen(vm: StokViewModel) {
                 label = { Text("Nomor faktur pemasok (opsional)") },
                 singleLine = true,
             )
+            OutlinedButton({ scanInvoice = true }, enabled = !vm.transactionSaving) {
+                Text("Pindai faktur dengan kamera")
+            }
             val supplierMatches = vm.suppliers.filter {
                 vm.purchaseSupplierName.isBlank() || it.name.contains(vm.purchaseSupplierName, ignoreCase = true)
             }.take(6)
@@ -91,5 +95,15 @@ fun CartScreen(vm: StokViewModel) {
                 else "Catat Pembelian & Terima Stok",
             )
         }
+    }
+    if (scanInvoice) {
+        InvoiceOcrDialog(
+            onDismiss = { scanInvoice = false },
+            onUseInvoiceNumber = {
+                vm.setPurchaseInvoice(it)
+                vm.message = "Nomor faktur hasil OCR dimasukkan. Periksa kembali sebelum menyimpan pembelian."
+                scanInvoice = false
+            },
+        )
     }
 }
