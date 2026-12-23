@@ -193,6 +193,10 @@ class RoomStoreTest {
             assertEquals(sale, room.sales().first())
             assertEquals(saleLine, room.saleLines(saleId).first())
             assertEquals(2L, room.readSnapshot()!!.items.first { it.id == "2" }.qty)
+            val saleMovement = room.stockMovements().first()
+            assertEquals(saleId, saleMovement.referenceId)
+            assertEquals("SALE", saleMovement.movementType)
+            assertEquals(-1L, saleMovement.quantityDelta)
             val replayedSaleSnapshot = soldSnapshot.copy(
                 items = soldSnapshot.items.map { if (it.id == "2") it.copy(qty = 1) else it },
             )
