@@ -366,6 +366,20 @@ class RoomStore internal constructor(
     suspend fun purchaseLines(purchaseId: String): List<PurchaseLineRecord> =
         database.stokyDao().getPurchaseLines(purchaseId)
 
+    suspend fun serviceJobs(): List<ServiceJob> = database.stokyDao().getServiceJobs()
+
+    suspend fun saveServiceJob(job: ServiceJob) {
+        validateServiceJob(job)
+        database.withTransaction { database.stokyDao().insertServiceJob(job) }
+    }
+
+    suspend fun updateServiceJob(job: ServiceJob) {
+        validateServiceJob(job)
+        database.withTransaction {
+            check(database.stokyDao().updateServiceJob(job) == 1) { "Tiket servis tidak ditemukan." }
+        }
+    }
+
     suspend fun saveSupplier(supplier: Supplier) {
         require(supplier.name.isNotBlank()) { "Nama pemasok wajib diisi." }
         database.withTransaction {
