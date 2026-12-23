@@ -194,8 +194,15 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setMode(out: Boolean) {
+        if (cartOut == out) return
         cartOut = out
-        if (out) purchaseUnitCosts = emptyMap()
+        cart = emptyMap()
+        purchaseUnitCosts = emptyMap()
+        message = if (out) {
+            "Mode penjualan aktif. Keranjang pembelian sebelumnya dikosongkan."
+        } else {
+            "Mode pembelian aktif. Keranjang penjualan sebelumnya dikosongkan."
+        }
     }
 
     /** Tambahkan hanya baris OCR yang sudah dicocokkan ke produk dan dipilih pengguna. */
