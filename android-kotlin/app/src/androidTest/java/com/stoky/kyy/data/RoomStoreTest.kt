@@ -117,11 +117,24 @@ class RoomStoreTest {
             assertEquals("p1", room.stockMovements().first().referenceId)
             assertEquals(received, room.loadOrMigrate())
 
+            val job = ServiceJob(
+                jobId = "job1", ticketNumber = "SRV-261223-001",
+                customerName = "Pelanggan A", customerPhone = "0812",
+                deviceBrand = "Samsung", deviceModel = "A52",
+                issueDescription = "Tidak bisa mengisi daya",
+                receivedAt = "2026-12-23 10:00:00", updatedAt = "2026-12-23 10:00:00",
+            )
+            room.saveServiceJob(job)
+            val readyJob = job.copy(status = "READY", finalCost = 150000, updatedAt = "2026-12-23 11:00:00")
+            room.updateServiceJob(readyJob)
+            assertEquals(readyJob, room.serviceJobs().first())
+
             val nativeBackup = NativeBackupExtension(
                 suppliers = room.suppliers(),
                 purchases = room.purchases(),
                 purchaseLines = room.allPurchaseLines(),
                 stockMovements = room.allStockMovements(),
+                serviceJobs = room.serviceJobs(),
             )
             var invalidRestoreRejected = false
             try {
@@ -131,7 +144,9 @@ class RoomStoreTest {
             }
             assertTrue("Invalid native backup relationships must be rejected", invalidRestoreRejected)
             assertEquals(purchase, room.purchases().first())
+            room.updateServiceJob(readyJob.copy(status = "CANCELLED"))
             room.restoreNativeBackup(received, nativeBackup)
+            assertEquals(readyJob, room.serviceJobs().first())
             assertEquals(purchase, room.purchases().first())
             assertEquals(line, room.purchaseLines("p1").first())
             assertEquals("p1", room.stockMovements().first().referenceId)
