@@ -130,14 +130,21 @@ class RoomStoreTest {
             val readyJob = job.copy(status = "READY", finalCost = 150000, updatedAt = "2026-12-23 11:00:00")
             room.updateServiceJob(readyJob)
             assertEquals(readyJob, room.serviceJobs().first())
+            val secondJob = job.copy(
+                jobId = "job2",
+                ticketNumber = "SRV-261223-002",
+                customerName = "Pelanggan B",
+            )
+            room.saveServiceJob(secondJob)
+            assertEquals(secondJob, room.serviceJobs().first())
             var duplicateTicketRejected = false
             try {
-                room.saveServiceJob(job.copy(jobId = "job2"))
+                room.saveServiceJob(job.copy(jobId = "job3"))
             } catch (_: Exception) {
                 duplicateTicketRejected = true
             }
             assertTrue("Ticket numbers must be unique", duplicateTicketRejected)
-            assertEquals(1, room.serviceJobs().size)
+            assertEquals(2, room.serviceJobs().size)
 
             val nativeBackup = NativeBackupExtension(
                 suppliers = room.suppliers(),
@@ -157,9 +164,10 @@ class RoomStoreTest {
             room.updateServiceJob(readyJob.copy(status = "CANCELLED"))
             // Version-1 native backups predate service jobs and must not erase them.
             room.restoreNativeBackup(received, nativeBackup.copy(version = 1, serviceJobs = emptyList()))
-            assertEquals("CANCELLED", room.serviceJobs().first().status)
+            assertEquals("CANCELLED", room.serviceJobs().last().status)
             room.restoreNativeBackup(received, nativeBackup)
-            assertEquals(readyJob, room.serviceJobs().first())
+            assertEquals(secondJob, room.serviceJobs().first())
+            assertEquals(readyJob, room.serviceJobs().last())
             assertEquals(purchase, room.purchases().first())
             assertEquals(line, room.purchaseLines("p1").first())
             assertEquals("p1", room.stockMovements().first().referenceId)
