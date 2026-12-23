@@ -21,8 +21,6 @@ import java.util.Locale
 
 fun rp(n: Long): String = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(n)
 
-private val CATS = listOf("LCD", "Baterai", "Fleksibel", "Papan Cas", "Tombol Luar", "Aksesoris", "Lainnya")
-
 @Composable
 private fun Chips(options: List<Pair<String, String?>>, selected: String?, onSelect: (String?) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -38,6 +36,12 @@ fun StockScreen(vm: StokViewModel) {
     var editing by remember { mutableStateOf<Item?>(null) }
     var deleting by remember { mutableStateOf<Item?>(null) }
     var opname by remember { mutableStateOf(false) }
+    val categories = remember(vm.data.items) {
+        (listOf("LCD", "Baterai", "Fleksibel", "Papan Cas", "Tombol Luar", "Aksesoris", "Lainnya") +
+            vm.data.items.map { it.category.trim() }.filter { it.isNotBlank() })
+            .distinctBy { it.lowercase() }
+            .sorted()
+    }
     val statuses = remember(vm.data) { vm.data.items.associate { it.id to vm.status(it) } }
     val shown = vm.data.items.filter {
         it.matches(query) && (category == null || it.category == category) && (status == null || statuses[it.id]?.name == status)
@@ -47,13 +51,13 @@ fun StockScreen(vm: StokViewModel) {
       item {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Cari nama, SKU, merek") }, singleLine = true)
-        Chips(listOf<Pair<String, String?>>("Semua" to null) + CATS.map { it to it }, category) { category = it }
+        Chips(listOf<Pair<String, String?>>("Semua" to null) + categories.map { it to it }, category) { category = it }
         Chips(listOf<Pair<String, String?>>("Semua status" to null) + StockStatus.entries.map { it.label to it.name }, status) { status = it }
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Text("${shown.size} dari ${vm.data.items.size} barang", Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton({ opname = true }, enabled = vm.data.items.isNotEmpty()) { Text("Stock Opname") }
-                Button({ editing = Item(id = "", sku = "", name = "", category = "LCD", qty = 1, minQty = vm.data.low.toLong(), safeQty = vm.data.safe.toLong()) }, Modifier.testTag("tambah")) { Text("Tambah") }
+                Button({ editing = Item(id = "", sku = "", name = "", category = "Lainnya", qty = 1, minQty = vm.data.low.toLong(), safeQty = vm.data.safe.toLong()) }, Modifier.testTag("tambah")) { Text("Tambah") }
             }
         }
         }
@@ -171,7 +175,7 @@ private fun ItemDialog(item: Item, onClose: () -> Unit, onSave: (Item) -> String
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 field("Nama", name) { name = it }
                 field("SKU (kosong = otomatis)", sku) { sku = it }
-                Chips(CATS.map { it to it }, category) { category = it ?: category }
+                field("Kategori (bisa buat baru)", category) { category = it }
                 field("Merek HP", phone) { phone = it }
                 field("Merek Part", part) { part = it }
                 field("Stok", qty, true) { qty = it }
