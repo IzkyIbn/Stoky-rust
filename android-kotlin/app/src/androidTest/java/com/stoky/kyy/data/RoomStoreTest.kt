@@ -39,6 +39,17 @@ class RoomStoreTest {
             val room = RoomStore(db, legacy)
             assertEquals(original, room.loadOrMigrate())
             assertTrue(file.exists())
+
+            // A failed snapshot must roll back every table, not leave partial writes.
+            var duplicateRejected = false
+            try {
+                room.save(original.copy(items = original.items + original.items.first()))
+            } catch (_: Exception) {
+                duplicateRejected = true
+            }
+            assertTrue("Duplicate item IDs must be rejected", duplicateRejected)
+            assertEquals(original, room.readSnapshot())
+
             // Subsequent loads read Room; edits to the legacy file are not re-imported.
             file.writeText("{corrupt-after-success")
             assertEquals(original, room.loadOrMigrate())
