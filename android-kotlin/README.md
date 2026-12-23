@@ -13,6 +13,8 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 - Impor satu kali dari `filesDir/stoky.json` ke Room saat database baru dibuat.
 - File JSON lama tidak dihapus atau diubah setelah impor. Jika file lama rusak, aplikasi mengunci penulisan agar tidak menimpa data; pengguna dapat memulihkan dari backup JSON.
 - Penulisan snapshot Room dan ledger pergerakan stok dilakukan dalam satu transaksi SQLite.
+- Recovery journal mencatat operasi sebagai PREPARED sebelum commit, lalu COMMITTED dalam transaksi yang sama dengan perubahan data; kegagalan dicatat FAILED dan operasi PREPARED yang tersisa saat startup ditandai INTERRUPTED. Ini mencegah pemutaran ulang transaksi yang sudah commit.
+- Jurnal pemulihan disimpan lokal sebagai diagnostik dan tidak ikut dalam format backup bisnis; backup tetap membawa stok, pemasok, pembelian, ledger, dan tiket servis.
 - Ledger `stock_movements` menyimpan delta, stok sebelum/sesudah, snapshot SKU/nama, tipe, harga satuan, waktu, catatan, dan referensi transaksi; perubahan kuantitas pada simpan barang, kasir/restock, impor, restore, dan penghapusan terdeteksi dari perbandingan snapshot.
 - Migrasi Room eksplisit versi 1 ke 2 menambahkan ledger, lalu versi 2 ke 3 menambahkan pemasok dan pembelian, dan versi 3 ke 4 menambahkan tiket servis beserta indeks tanpa destructive migration.
 - Pembelian/restock multi-item menyimpan perubahan stok, ledger, pemasok, faktur, total, dan rincian barang dalam satu transaksi SQLite. Data pembelian menyimpan snapshot SKU/nama/harga saat penerimaan.
@@ -45,6 +47,6 @@ APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa apli
 - Modul native belum menjadi jalur build APK produksi utama.
 - OCR faktur native saat ini membaca teks dan membantu mengisi nomor faktur setelah koreksi; ekstraksi otomatis pemasok, tabel item, kuantitas, pajak, dan total invoice belum tersedia.
 - Integrasi UI, OCR kamera, backup/restore, dan seluruh fitur produksi harus diverifikasi terhadap aplikasi Capacitor sebelum migrasi.
-- Skema Room saat ini versi 4; setiap perubahan skema berikutnya harus menyertakan migrasi eksplisit. Jangan memakai destructive migration.
+- Skema Room saat ini versi 5; setiap perubahan skema berikutnya harus menyertakan migrasi eksplisit. Jangan memakai destructive migration.
 
 Jangan menghapus modul atau data lama selama proses modernisasi sebelum jalur migrasi dan pemulihan berhasil diverifikasi.
