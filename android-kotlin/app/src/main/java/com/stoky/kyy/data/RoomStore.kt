@@ -419,8 +419,14 @@ class RoomStore internal constructor(
         recordMovements: Boolean,
         referenceId: String = UUID.randomUUID().toString(),
     ) {
+        require(data.low >= 0 && data.safe > data.low) {
+            "Pengaturan batas stok tidak valid."
+        }
         require(data.items.map { it.id }.distinct().size == data.items.size) {
             "Data barang memiliki ID duplikat; snapshot ditolak agar tidak ada barang tertimpa."
+        }
+        require(data.items.all { it.id.isNotBlank() && it.sku.isNotBlank() && it.name.isNotBlank() }) {
+            "Setiap barang harus memiliki ID, SKU, dan nama."
         }
         require(data.items.all { it.qty >= 0 && it.minQty >= 0 && it.safeQty > it.minQty && it.buyPrice >= 0 && it.sellPrice >= 0 }) {
             "Snapshot memiliki stok, batas stok, atau harga yang tidak valid."
