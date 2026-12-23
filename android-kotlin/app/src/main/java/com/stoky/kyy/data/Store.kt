@@ -47,10 +47,12 @@ data class NativeBackupExtension(
     val purchaseLines: List<PurchaseLineRecord> = emptyList(),
     val stockMovements: List<StockMovement> = emptyList(),
     val serviceJobs: List<ServiceJob> = emptyList(),
+    val sales: List<SaleRecord> = emptyList(),
+    val saleLines: List<SaleLineRecord> = emptyList(),
 )
 
 fun validateNativeBackupExtension(extension: NativeBackupExtension) {
-    require(extension.version in 1..2) { "Versi ekstensi backup native tidak didukung." }
+    require(extension.version in 1..3) { "Versi ekstensi backup native tidak didukung." }
     require(extension.suppliers.all { it.name.isNotBlank() }) { "Backup memiliki nama pemasok kosong." }
     require(extension.suppliers.map { it.supplierId }.distinct().size == extension.suppliers.size) {
         "Backup memiliki ID pemasok duplikat."
@@ -93,6 +95,25 @@ fun validateNativeBackupExtension(extension: NativeBackupExtension) {
     require(extension.serviceJobs.map { it.ticketNumber }.distinct().size == extension.serviceJobs.size) {
         "Backup memiliki nomor tiket servis duplikat."
     }
+    require(extension.sales.map { it.saleId }.distinct().size == extension.sales.size) { "Backup memiliki ID penjualan duplikat." }
+    require(extension.sales.map { it.receiptNumber }.distinct().size == extension.sales.size) { "Backup memiliki nomor struk duplikat." }
+    require(extension.saleLines.map { it.lineId }.distinct().size == extension.saleLines.size) { "Backup memiliki ID rincian penjualan duplikat." }
+    val saleIds = extension.sales.map { it.saleId }.toSet()
+    require(extension.saleLines.all { it.saleId in saleIds }) { "Backup memiliki rincian tanpa transaksi penjualan." }
+    require(extension.sales.all { sale ->
+        sale.subtotal >= 0 && sale.discount >= 0 && sale.totalAmount == Math.subtractExact(sale.subtotal, sale.discount) &&
+            sale.paidAmount >= sale.totalAmount && sale.changeAmount == Math.subtractExact(sale.paidAmount, sale.totalAmount) &&
+            sale.paymentMethod in setOf("CASH", "TRANSFER", "QRIS", "CARD") &&
+            (sale.paymentMethod == "CASH" || sale.changeAmount == 0L)
+    }) { "Backup memiliki pembayaran penjualan tidak valid." }
+    val saleLinesBySale = extension.saleLines.groupBy { it.saleId }
+    require(extension.sales.all { sale ->
+        val lines = saleLinesBySale[sale.saleId].orEmpty()
+        lines.isNotEmpty() && lines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) } == sale.subtotal
+    }) { "Subtotal penjualan di backup tidak cocok dengan rincian." }
+    require(extension.saleLines.all {
+        it.quantity > 0 && it.unitPrice >= 0 && it.lineTotal == Math.multiplyExact(it.quantity, it.unitPrice)
+    }) { "Backup memiliki rincian penjualan tidak valid." }
     extension.serviceJobs.forEach(::validateServiceJob)
 }
 
@@ -115,6 +136,8 @@ fun encodeNativeBackup(
     purchaseLines: List<PurchaseLineRecord>,
     stockMovements: List<StockMovement>,
     serviceJobs: List<ServiceJob> = emptyList(),
+    sales: List<SaleRecord> = emptyList(),
+    saleLines: List<SaleLineRecord> = emptyList(),
 ): String {
     val root = json.parseToJsonElement(encodeBackup(data, withLogs = true)).jsonObject.toMutableMap()
     root["nativeExtension"] = json.encodeToJsonElement(
