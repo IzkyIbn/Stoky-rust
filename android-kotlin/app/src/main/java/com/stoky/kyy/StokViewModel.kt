@@ -15,6 +15,8 @@ import com.stoky.kyy.data.StockMovement
 import com.stoky.kyy.data.Supplier
 import com.stoky.kyy.data.PurchaseRecord
 import com.stoky.kyy.data.PurchaseLineRecord
+import com.stoky.kyy.data.ServiceJob
+import com.stoky.kyy.data.validateServiceJob
 import com.stoky.kyy.data.NativeBackupExtension
 import com.stoky.kyy.data.encodeNativeBackup
 import com.stoky.kyy.data.decodeNativeBackupExtension
@@ -44,6 +46,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var suppliers by mutableStateOf<List<Supplier>>(emptyList()); private set
     var purchases by mutableStateOf<List<PurchaseRecord>>(emptyList()); private set
     var purchaseLines by mutableStateOf<List<PurchaseLineRecord>>(emptyList()); private set
+    var serviceJobs by mutableStateOf<List<ServiceJob>>(emptyList()); private set
     private var pendingNativeBackup: NativeBackupExtension? = null
     var restoreIncludesNativeData by mutableStateOf(false); private set
     var purchaseSupplierName by mutableStateOf("")
@@ -62,6 +65,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 suppliers = store.suppliers()
                 purchases = store.allPurchases()
                 purchaseLines = store.allPurchaseLines()
+                serviceJobs = store.serviceJobs()
             } catch (e: Exception) {
                 // JSON lama yang rusak tidak boleh diganti dengan data kosong.
                 // Pengguna masih dapat memulihkan melalui fitur Restore Backup.
@@ -108,6 +112,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     suppliers = store.suppliers()
                     purchases = store.allPurchases()
                     purchaseLines = store.allPurchaseLines()
+                    serviceJobs = store.serviceJobs()
                     onSuccess?.invoke()
                 } catch (e: Exception) {
                     locked = true
@@ -116,6 +121,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)
                     purchases = runCatching { store.allPurchases() }.getOrDefault(purchases)
                     purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
+                    serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
                     message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
                 }
             }
@@ -168,6 +174,87 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setPurchaseSupplier(value: String) { purchaseSupplierName = value }
     fun setPurchaseInvoice(value: String) { purchaseInvoiceNumber = value }
+
+    fun createServiceJob(
+        customerName: String,
+        customerPhone: String,
+        deviceBrand: String,
+        deviceModel: String,
+        issueDescription: String,
+        notes: String = "",
+    ): String? {
+        if (!ready) return "Data masih dimuat. Coba lagi sebentar."
+        if (locked) return "Penulisan dikunci sampai data dipulihkan."
+        val now = LocalDateTime.now()
+        val stamp = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        val ticket = "SRV-" + now.format(DateTimeFormatter.ofPattern("yyMMdd-HHmmss")) + "-" + UUID.randomUUID().toString().take(4).uppercase()
+        val job = ServiceJob(
+            jobId = UUID.randomUUID().toString(),
+            ticketNumber = ticket,
+            customerName = customerName.trim(),
+            customerPhone = customerPhone.trim(),
+            deviceBrand = deviceBrand.trim(),
+            deviceModel = deviceModel.trim(),
+            issueDescription = issueDescription.trim(),
+            receivedAt = stamp,
+            updatedAt = stamp,
+            notes = notes.trim(),
+        )
+        return try {
+            validateServiceJob(job)
+            viewModelScope.launch {
+                writeMutex.withLock {
+                    if (locked) return@withLock
+                    runCatching {
+                        store.saveServiceJob(job)
+                        serviceJobs = store.serviceJobs()
+                        message = "Tiket servis $ticket berhasil dibuat."
+                    }.onFailure {
+                        locked = true
+                        message = "Gagal menyimpan tiket servis. Penulisan dikunci untuk melindungi data: ${it.message}"
+                    }
+                }
+            }
+            null
+        } catch (e: Exception) { e.message ?: "Tiket servis tidak valid." }
+    }
+
+    fun updateServiceJob(
+        job: ServiceJob,
+        status: String,
+        technician: String = job.technicianName,
+        diagnosis: String = job.diagnosis,
+        estimatedCost: Long = job.estimatedCost,
+        finalCost: Long = job.finalCost,
+    ): String? {
+        if (!ready || locked) return "Data belum siap atau penulisan sedang dikunci."
+        val updated = job.copy(
+            status = status,
+            technicianName = technician.trim(),
+            diagnosis = diagnosis.trim(),
+            estimatedCost = estimatedCost,
+            finalCost = finalCost,
+            updatedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+        )
+        return try {
+            validateServiceJob(updated)
+            viewModelScope.launch {
+                writeMutex.withLock {
+                    if (locked) return@withLock
+                    runCatching {
+                        store.updateServiceJob(updated)
+                        serviceJobs = store.serviceJobs()
+                        message = "Tiket ${updated.ticketNumber} diperbarui."
+                    }.onFailure {
+                        locked = true
+                        serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
+                        message = "Gagal memperbarui tiket servis. Penulisan dikunci: ${it.message}"
+                    }
+                }
+            }
+            null
+        } catch (e: Exception) { e.message ?: "Perubahan tiket tidak valid." }
+    }
 
     fun addSupplier(name: String, phone: String = "", address: String = "", notes: String = ""): String? {
         if (!ready) return "Data masih dimuat. Coba lagi sebentar."
@@ -293,7 +380,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun csvTemplate(): String = "\uFEFF" + StokyCore.csvTemplate()
 
-    fun backupText(): String = encodeNativeBackup(data, suppliers, purchases, purchaseLines, stockMovements)
+    fun backupText(): String = encodeNativeBackup(data, suppliers, purchases, purchaseLines, stockMovements, serviceJobs)
 
     /** Membaca backup lewat inti Rust; belum mengubah apa pun sampai [apply] dipanggil. */
     fun readBackup(text: String): Data? = try {
