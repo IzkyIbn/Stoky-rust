@@ -174,7 +174,7 @@ class RoomStore internal constructor(
                 val referenceId = UUID.randomUUID().toString()
                 val timestamp = latestLog?.ts ?: System.currentTimeMillis().toString()
                 val note = latestLog?.text ?: "Perubahan stok"
-                val type = latestLog?.kind ?: "ADJUSTMENT"
+                val loggedType = latestLog?.kind ?: "ADJUSTMENT"
                 val movements = changedIds.map { id ->
                     val before = previousItems[id]
                     val after = nextItems[id]
@@ -182,13 +182,19 @@ class RoomStore internal constructor(
                     val newQty = after?.qty ?: 0L
                     val item = after ?: before!!
                     val delta = Math.subtractExact(newQty, oldQty)
+                    val movementType = when {
+                        before == null && loggedType !in setOf("IMPORT", "BACKUP") -> "OPENING_BALANCE"
+                        after == null -> "ITEM_REMOVED"
+                        loggedType == "EDIT" -> "ADJUSTMENT"
+                        else -> loggedType
+                    }
                     StockMovement(
                         movementId = UUID.randomUUID().toString(),
                         referenceId = referenceId,
                         itemId = id,
                         sku = item.sku,
                         itemName = item.name,
-                        movementType = type,
+                        movementType = movementType,
                         quantityDelta = delta,
                         quantityBefore = oldQty,
                         quantityAfter = newQty,
