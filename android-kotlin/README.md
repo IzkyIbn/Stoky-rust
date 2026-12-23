@@ -7,7 +7,7 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 - Entry point Android: `MainActivity`.
 - UI Jetpack Compose dengan Material 3.
 - Layar Dasbor, Stok, Kasir/Pembelian, Stock Opname batch, Servis HP, Riwayat, dan Pengaturan.
-- Pemindaian faktur dengan CameraX dan OCR ML Kit on-device; teks hasil OCR dapat dikoreksi sebelum baris pertama dipakai sebagai nomor faktur.
+- Pemindaian faktur dengan CameraX dan OCR ML Kit on-device; parser Rust mengekstrak baris, mencocokkan ke stok, menandai kandidat ambigu, dan menampilkan preview untuk koreksi jumlah/harga serta konfirmasi sebelum masuk ke keranjang pembelian.
 - ViewModel untuk state dan operasi inventaris.
 - Penyimpanan Room/SQLite dengan tabel barang, pengaturan toko, log, ledger stok, pemasok, pembelian, rincian pembelian, dan tiket servis.
 - Impor satu kali dari `filesDir/stoky.json` ke Room saat database baru dibuat.
@@ -49,7 +49,7 @@ APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa apli
 - Direktori pemasok sederhana, pembelian multi-item, dan tiket servis HP tersedia; retur pembelian, hutang/jatuh tempo, pajak/ongkir/biaya tambahan, penerimaan parsial, serta edit/hapus transaksi pembelian belum tersedia.
 - Instrumentation test Room dijalankan oleh job emulator API 34; hasil revisi terbaru masih menunggu CI.
 - Modul native belum menjadi jalur build APK produksi utama.
-- OCR faktur native saat ini membaca teks dan membantu mengisi nomor faktur setelah koreksi; ekstraksi otomatis pemasok, tabel item, kuantitas, pajak, dan total invoice belum tersedia.
+- OCR faktur native mengekstrak baris produk dan mencoba mencocokkan stok melalui parser Rust. Pengguna dapat memilih kandidat yang ambigu dan mengoreksi qty/harga sebelum konfirmasi; deteksi otomatis pemasok, tanggal, pajak, ongkir, total invoice, dan pembuatan produk baru belum tersedia.
 - Integrasi UI, OCR kamera, backup/restore, dan seluruh fitur produksi harus diverifikasi terhadap aplikasi Capacitor sebelum migrasi.
 - Skema Room saat ini versi 5; setiap perubahan skema berikutnya harus menyertakan migrasi eksplisit. Jangan memakai destructive migration.
 
