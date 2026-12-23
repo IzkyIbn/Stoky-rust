@@ -48,6 +48,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var stockMovements by mutableStateOf<List<StockMovement>>(emptyList()); private set
     var suppliers by mutableStateOf<List<Supplier>>(emptyList()); private set
     var purchases by mutableStateOf<List<PurchaseRecord>>(emptyList()); private set
+    var sales by mutableStateOf<List<SaleRecord>>(emptyList()); private set
+    var saleLines by mutableStateOf<List<SaleLineRecord>>(emptyList()); private set
     var purchaseLines by mutableStateOf<List<PurchaseLineRecord>>(emptyList()); private set
     var serviceJobs by mutableStateOf<List<ServiceJob>>(emptyList()); private set
     var recoveryJournal by mutableStateOf<List<RecoveryJournalEntry>>(emptyList()); private set
@@ -57,6 +59,9 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var restoreIncludesServiceJobs by mutableStateOf(false); private set
     var purchaseSupplierName by mutableStateOf("")
     var purchaseInvoiceNumber by mutableStateOf("")
+    var saleCustomerName by mutableStateOf("")
+    var salePaymentMethod by mutableStateOf("CASH"); private set
+    var saleCashReceived by mutableStateOf("")
     var cart by mutableStateOf(mapOf<String, Long>()); private set
     var purchaseUnitCosts by mutableStateOf<Map<String, Long>>(emptyMap()); private set
     var cartOut by mutableStateOf(true); private set
@@ -72,6 +77,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 stockMovements = store.allStockMovements()
                 suppliers = store.suppliers()
                 purchases = store.allPurchases()
+                sales = store.allSales()
+                saleLines = store.allSaleLines()
                 purchaseLines = store.allPurchaseLines()
                 serviceJobs = store.serviceJobs()
                 recoveryJournal = store.journalEntries()
@@ -100,6 +107,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         purchase: PurchaseRecord? = null,
         purchaseLines: List<PurchaseLineRecord> = emptyList(),
         supplier: Supplier? = null,
+        sale: SaleRecord? = null,
+        saleLines: List<SaleLineRecord> = emptyList(),
         nativeBackup: NativeBackupExtension? = null,
         onSuccess: (() -> Unit)? = null,
         onFailure: (() -> Unit)? = null,
@@ -131,11 +140,14 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                         when {
                             nativeBackup != null -> store.restoreNativeBackup(next, nativeBackup)
                             purchase != null -> store.savePurchase(next, purchase, purchaseLines, supplier)
+                            sale != null -> store.saveSale(next, sale, saleLines)
                             else -> store.save(next)
                         }
                         stockMovements = store.allStockMovements()
                         suppliers = store.suppliers()
                         purchases = store.allPurchases()
+                        sales = store.allSales()
+                        this@StokViewModel.saleLines = store.allSaleLines()
                         this@StokViewModel.purchaseLines = store.allPurchaseLines()
                         serviceJobs = store.serviceJobs()
                         recoveryJournal = store.journalEntries()
@@ -146,6 +158,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                         stockMovements = runCatching { store.allStockMovements() }.getOrDefault(stockMovements)
                         suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)
                         purchases = runCatching { store.allPurchases() }.getOrDefault(purchases)
+                        sales = runCatching { store.allSales() }.getOrDefault(sales)
+                        this@StokViewModel.saleLines = runCatching { store.allSaleLines() }.getOrDefault(this@StokViewModel.saleLines)
                         this@StokViewModel.purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(this@StokViewModel.purchaseLines)
                         serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
                         recoveryJournal = runCatching { store.journalEntries() }.getOrDefault(recoveryJournal)
@@ -257,6 +271,9 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setPurchaseSupplier(value: String) { purchaseSupplierName = value }
     fun setPurchaseInvoice(value: String) { purchaseInvoiceNumber = value }
+    fun setSaleCustomer(value: String) { saleCustomerName = value }
+    fun setSalePaymentMethod(value: String) { if (value in setOf("CASH", "TRANSFER", "QRIS", "CARD")) salePaymentMethod = value }
+    fun setSaleCashReceived(value: String) { saleCashReceived = value.filter { it.isDigit() } }
 
     fun createServiceJob(
         customerName: String,
@@ -403,7 +420,29 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             var purchase: PurchaseRecord? = null
             var purchaseLines = emptyList<PurchaseLineRecord>()
             var supplier: Supplier? = null
-            if (!cartOut) {
+            var sale: SaleRecord? = null
+            var saleDetailLines = emptyList<SaleLineRecord>()
+            if (cartOut) {
+                val saleId = UUID.randomUUID().toString()
+                val receipt = "TRX-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyMMdd-HHmmss")) + "-" + UUID.randomUUID().toString().take(4).uppercase()
+                saleDetailLines = cart.map { (id, quantity) ->
+                    val item = data.items.first { it.id == id }
+                    SaleLineRecord(
+                        lineId = UUID.randomUUID().toString(), saleId = saleId, itemId = item.id,
+                        sku = item.sku, itemName = item.name, quantity = quantity,
+                        unitPrice = item.sellPrice, lineTotal = Math.multiplyExact(quantity, item.sellPrice),
+                    )
+                }
+                val subtotal = saleDetailLines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) }
+                val paid = if (salePaymentMethod == "CASH") saleCashReceived.trim().toLongOrNull() ?: subtotal else subtotal
+                val change = Math.subtractExact(paid, subtotal)
+                sale = SaleRecord(
+                    saleId = saleId, receiptNumber = receipt, customerName = saleCustomerName.trim(),
+                    subtotal = subtotal, discount = 0L, totalAmount = subtotal,
+                    paymentMethod = salePaymentMethod, paidAmount = paid, changeAmount = change,
+                    createdAt = stamp, note = "Penjualan $pcs pcs",
+                )
+            } else {
                 val purchaseId = UUID.randomUUID().toString()
                 val cleanSupplier = purchaseSupplierName.trim()
                 val existingSupplier = suppliers.firstOrNull { it.name.equals(cleanSupplier, ignoreCase = true) }
@@ -452,13 +491,14 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             val accepted = commit(
-                next, purchase, purchaseLines, supplier,
+                next, purchase, purchaseLines, supplier, sale, saleDetailLines,
                 onSuccess = {
                     transactionSaving = false
                     message = if (cartOut) "Penjualan $pcs pcs berhasil disimpan" else "Pembelian ${purchase?.totalAmount ?: 0L} rupiah berhasil disimpan"
                     cart = emptyMap()
                     purchaseUnitCosts = emptyMap()
                     if (!cartOut) { purchaseInvoiceNumber = ""; purchaseSupplierName = "" }
+                    else { saleCustomerName = ""; saleCashReceived = "" }
                 },
                 onFailure = { transactionSaving = false },
             )
