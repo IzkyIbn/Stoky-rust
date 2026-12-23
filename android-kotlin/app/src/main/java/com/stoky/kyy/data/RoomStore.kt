@@ -311,6 +311,10 @@ class RoomStore internal constructor(
             "Backup memiliki ID ledger duplikat."
         }
         val purchaseIds = extension.purchases.map { it.purchaseId }.toSet()
+        val supplierIds = extension.suppliers.map { it.supplierId }.toSet()
+        require(extension.purchases.all { it.supplierId == null || it.supplierId in supplierIds }) {
+            "Backup memiliki pembelian dengan pemasok yang tidak ditemukan."
+        }
         require(extension.purchaseLines.all { it.purchaseId in purchaseIds }) {
             "Backup memiliki rincian tanpa transaksi pembelian."
         }
