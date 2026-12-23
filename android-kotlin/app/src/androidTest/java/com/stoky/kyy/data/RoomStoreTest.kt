@@ -106,6 +106,14 @@ class RoomStoreTest {
             assertEquals(purchase, room.purchases().first())
             assertEquals(line, room.purchaseLines("p1").first())
             assertEquals(supplier, room.suppliers().first())
+            var duplicateSupplierRejected = false
+            try {
+                room.saveSupplier(Supplier("s2", "pusat sparepart", createdAt = "2026-12-23 11:00:00"))
+            } catch (_: Exception) {
+                duplicateSupplierRejected = true
+            }
+            assertTrue("Supplier names must be unique ignoring case", duplicateSupplierRejected)
+            assertEquals(1, room.suppliers().size)
             assertEquals("p1", room.stockMovements().first().referenceId)
             assertEquals(received, room.loadOrMigrate())
 
