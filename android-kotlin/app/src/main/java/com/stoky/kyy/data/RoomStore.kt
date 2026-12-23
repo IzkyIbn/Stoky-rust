@@ -333,8 +333,58 @@ class RoomStore internal constructor(
                 if (dao.getSettings() == null) writeSnapshot(dao, legacy, recordMovements = false)
             }
         }
+        recoverPendingOperations()
         return readSnapshot() ?: Data()
     }
+
+    private suspend fun prepareJournal(operationId: String, operationType: String, summary: String): Boolean {
+        require(operationId.isNotBlank()) { "ID operasi wajib diisi." }
+        val dao = database.stokyDao()
+        val existing = dao.getJournalEntry(operationId)
+        if (existing != null) {
+            if (existing.status == "COMMITTED") return false
+            throw IllegalStateException("Operasi $operationId sudah tercatat dengan status ${existing.status}; gunakan ID operasi baru.")
+        }
+        val now = System.currentTimeMillis().toString()
+        dao.insertJournalEntry(
+            RecoveryJournalEntry(
+                journalId = UUID.randomUUID().toString(),
+                operationId = operationId,
+                operationType = operationType,
+                status = "PREPARED",
+                createdAt = now,
+                updatedAt = now,
+                summary = summary,
+            ),
+        )
+        return true
+    }
+
+    private suspend fun markJournalFailed(operationId: String, error: Throwable) {
+        val now = System.currentTimeMillis().toString()
+        runCatching {
+            database.withTransaction {
+                database.stokyDao().updateJournalStatus(
+                    operationId, "FAILED", now, error.message ?: "Operasi gagal sebelum commit.",
+                )
+            }
+        }
+    }
+
+    suspend fun recoverPendingOperations(): List<RecoveryJournalEntry> {
+        val dao = database.stokyDao()
+        val pending = dao.getPendingJournalEntries()
+        if (pending.isEmpty()) return emptyList()
+        val now = System.currentTimeMillis().toString()
+        val reason = "Aplikasi berhenti sebelum transaksi commit; perubahan data tidak diterapkan sebagian."
+        database.withTransaction {
+            pending.forEach { dao.updateJournalStatus(it.operationId, "INTERRUPTED", now, reason) }
+        }
+        return pending.map { it.copy(status = "INTERRUPTED", updatedAt = now, errorMessage = reason) }
+    }
+
+    suspend fun journalEntries(limit: Int = 200): List<RecoveryJournalEntry> =
+        database.stokyDao().getJournalEntries(limit.coerceIn(1, 1000))
 
     suspend fun readSnapshot(): Data? {
         val dao = database.stokyDao()
