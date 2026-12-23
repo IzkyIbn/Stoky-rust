@@ -20,6 +20,7 @@ import com.stoky.kyy.data.encodeNativeBackup
 import com.stoky.kyy.data.decodeNativeBackupExtension
 import com.stoky.kyy.data.validateNativeBackupExtension
 import com.stoky.kyy.data.applyCart
+import com.stoky.kyy.data.applyStockOpname
 import com.stoky.kyy.data.decodeItems
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -239,15 +240,13 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     /** Terapkan hasil hitung fisik sebagai satu penyesuaian stok yang terlacak. */
     fun applyStockOpname(counts: Map<String, Long>, note: String): String? = try {
         require(ready && !locked) { "Data belum siap atau sedang dikunci." }
-        require(counts.isNotEmpty()) { "Tidak ada jumlah stok yang dihitung." }
         val byId = data.items.associateBy { it.id }
-        require(counts.keys.all { it in byId }) { "Ada barang yang sudah tidak tersedia." }
-        require(counts.values.all { it >= 0 }) { "Hasil hitung tidak boleh negatif." }
+        val updatedItems = applyStockOpname(data.items, counts)
         val changed = counts.filter { (id, qty) -> byId.getValue(id).qty != qty }
         if (changed.isEmpty()) {
             "Tidak ada selisih stok. Data tidak diubah."
         } else {
-            val items = data.items.map { item -> changed[item.id]?.let { item.copy(qty = it) } ?: item }
+            val items = updatedItems
             val summary = changed.entries.joinToString(", ") { (id, qty) ->
                 val item = byId.getValue(id)
                 "${item.name}: ${item.qty}→$qty"
