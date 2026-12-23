@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * CameraX captures an invoice image; bundled on-device ML Kit OCR extracts text.
- * The user can correct the result before accepting the first non-empty line as invoice number.
+ * The complete OCR text is passed to the native receipt parser for line extraction and review.
  */
 @Composable
 fun InvoiceOcrDialog(
@@ -76,7 +76,7 @@ fun InvoiceOcrDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    "Ambil foto faktur. Teks dibaca di perangkat; periksa dan koreksi nomor faktur sebelum digunakan.",
+                    "Ambil foto faktur. Teks dibaca di perangkat, lalu baris barang dianalisis. Nomor faktur dan rincian dapat dikoreksi pada preview berikutnya.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (!hasPermission) {
@@ -89,7 +89,7 @@ fun InvoiceOcrDialog(
                         value = recognizedText,
                         onValueChange = { recognizedText = it },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 340.dp),
-                        label = { Text("Hasil OCR — koreksi menjadi nomor faktur") },
+                        label = { Text("Seluruh teks hasil OCR — periksa sebelum analisis") },
                         minLines = 5,
                     )
                     OutlinedButton(
