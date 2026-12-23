@@ -420,13 +420,32 @@ class RoomStore internal constructor(
 
     suspend fun saveServiceJob(job: ServiceJob) {
         validateServiceJob(job)
-        database.withTransaction { database.stokyDao().insertServiceJob(job) }
+        if (!prepareJournal(job.jobId, "SERVICE_CREATE", "Buat tiket ${job.ticketNumber}")) return
+        try {
+            database.withTransaction {
+                val dao = database.stokyDao()
+                dao.insertServiceJob(job)
+                dao.updateJournalStatus(job.jobId, "COMMITTED", System.currentTimeMillis().toString(), "")
+            }
+        } catch (e: Exception) {
+            markJournalFailed(job.jobId, e)
+            throw e
+        }
     }
 
     suspend fun updateServiceJob(job: ServiceJob) {
         validateServiceJob(job)
-        database.withTransaction {
-            check(database.stokyDao().updateServiceJob(job) == 1) { "Tiket servis tidak ditemukan." }
+        val operationId = "SERVICE-UPDATE:${job.jobId}:${job.updatedAt}"
+        if (!prepareJournal(operationId, "SERVICE_UPDATE", "Ubah tiket ${job.ticketNumber}")) return
+        try {
+            database.withTransaction {
+                val dao = database.stokyDao()
+                check(dao.updateServiceJob(job) == 1) { "Tiket servis tidak ditemukan." }
+                dao.updateJournalStatus(operationId, "COMMITTED", System.currentTimeMillis().toString(), "")
+            }
+        } catch (e: Exception) {
+            markJournalFailed(operationId, e)
+            throw e
         }
     }
 
