@@ -36,7 +36,7 @@ const fixModelTokens = s => String(s)
   .replace(/\bAG\b/g, '4G')
   .replace(/\b([ACY])S(?=\d)/g, '$15')               // CS5 -> C55, AS0 -> A50
   .replace(/\bAS(?=\s+20\d\d\b)/g, 'A5')             // "AS 2025" -> "A5 2025"
-  .replace(/\b([AC])[S5][S5]\b/g, '$155')            // ASS -> A55, CSS -> C55
+  .replace(/\b([AC])S[S5]\b/g, '$155')               // ASS -> A55, CSS -> C55; A5S tetap A5S
   .replace(/\bAS(?=[IX]\b)/g, 'A5')                  // ASI -> A5I, ASX -> A5X
   .replace(/\b([A-Z]\d)O(?=\/|\s|$)/g, '$10')        // Y2O -> Y20
   .replace(/\bY[O0]D(?=\d)/g, 'Y0')                  // Y0D2A -> Y02A
@@ -146,6 +146,7 @@ const parseReceiptBlock = (lines, idx) => {
   for (let i = 0; i < toks.length && !qty; i++) {
     const x = toks[i].match(/^[xX×](\d{1,2})$/);
     if (x) { qty = Number(x[1]); explicitX = true; drop.add(i); }
+    else if (/^x[t]$/.test(toks[i])) { qty = 1; explicitX = true; drop.add(i); }
     else if (/^[xX×]$/.test(toks[i]) && /^\d{1,2}$/.test(toks[i + 1] || '')) { qty = Number(toks[i + 1]); explicitX = true; drop.add(i); drop.add(i + 1); }
   }
   if (!qty && amtIdx.length) {
@@ -174,7 +175,7 @@ const parseReceiptBlock = (lines, idx) => {
 };
 
 const detectReceiptItems = (raw) => {
-  const rows = String(raw || '').split(/\r?\n/).map(x => x.replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const rows = String(raw || '').split(/\r?\n/).map(x => x.replace(/[|]/g, ' ').replace(/\/(?=\d{1,3}\.\d{3}(?:\s|$))/g, '/ ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   const blocks = []; let cur = null;
   for (const line of rows) {
     if (/^=====/.test(line)) { if (cur) blocks.push(cur); cur = null; continue; }
@@ -249,19 +250,43 @@ const finalizeReceiptGroups = (groups, knownNames) => {
   return { items: all, groups, summary: [`${all.length} baris barang`, `kuantitas ${totalQty}`, `jumlah harga ${rp(sumLines(all))}`, ...summary].join(' · ') };
 };
 
+// Foto yang bertumpuk membaca baris yang sama dua kali: akhir foto sebelumnya = awal foto berikutnya.
+const sameOverlapRow = (a, b) => diceSim(receiptStockNameKey(a.name), receiptStockNameKey(b.name)) >= 0.95
+  && (a.buy_price === b.buy_price || !a.buy_price || !b.buy_price);
+const overlapRows = (prev, next) => {
+  for (let k = Math.min(prev.length, next.length, 5); k > 0; k--) {
+    if (prev.slice(-k).every((row, i) => sameOverlapRow(row, next[i]))) return prev.slice(-k);
+  }
+  return [];
+};
+
 // Analisis satu paket foto (teks OCR): tiap nota (diakhiri foto yang memuat "Total") diperiksa sendiri-sendiri.
 const analyzeReceiptText = (raw, knownNames) => {
   const parts = String(raw || '').split(/^=====.*$/m).map(s => s.trim()).filter(Boolean);
   const photos = parts.length ? parts : [String(raw || '')];
-  const groups = []; let cur = [];
-  const flush = (total, qtyPrinted) => { groups.push({ items: cur, total, qtyPrinted }); cur = []; };
+  const groups = []; let cur = [], doubled = [], last = [], dropped = 0;
+  const flush = (total, qtyPrinted) => {
+    // Baris dobel hanya dibuang bila angka tercetak di nota membuktikannya.
+    if (doubled.length) {
+      const kept = cur.filter(row => !doubled.includes(row));
+      const qty = list => list.reduce((s, i) => s + i.qty, 0);
+      const proven = qtyPrinted ? qty(cur) !== qtyPrinted && qty(kept) === qtyPrinted : total > 0 && sumLines(cur) !== total && sumLines(kept) === total;
+      if (proven) { dropped += cur.length - kept.length; cur = kept; }
+    }
+    groups.push({ items: cur, total, qtyPrinted }); cur = []; doubled = []; last = [];
+  };
   photos.forEach(p => {
-    cur.push(...detectReceiptItems(p));
+    const found = detectReceiptItems(p);
+    doubled.push(...overlapRows(last, found));
+    last = found;
+    cur.push(...found);
     const totals = printedTotalsOf(p);
     if (totals.length) flush(totals.reduce((a, b) => a + b, 0), printedQtysOf(p).reduce((a, b) => a + b, 0));
   });
   if (cur.length) flush(0, 0);
-  return finalizeReceiptGroups(groups, knownNames);
+  const result = finalizeReceiptGroups(groups, knownNames);
+  if (dropped) result.summary += ` · ${dropped} baris dobel dari foto yang bertumpuk dibuang (cocok dengan nota)`;
+  return result;
 };
 
 // Kompatibilitas dengan pemanggil lama (07-ai.js): ringkasan pemeriksaan untuk teks + hasil parse.

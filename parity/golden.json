@@ -797,7 +797,7 @@
      },
      {
       "sku": "OCR-005",
-      "name": "LCD+TS OPPO A7/A55/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
+      "name": "LCD+TS OPPO A7/A5S/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
       "category": "LCD",
       "brand": "Oppo / Realme",
       "phone_brand": "Oppo / Realme",
@@ -1100,7 +1100,7 @@
        },
        {
         "sku": "OCR-005",
-        "name": "LCD+TS OPPO A7/A55/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
+        "name": "LCD+TS OPPO A7/A5S/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
         "category": "LCD",
         "brand": "Oppo / Realme",
         "phone_brand": "Oppo / Realme",
@@ -1412,7 +1412,7 @@
      },
      {
       "sku": "OCR-005",
-      "name": "LCD+TS OPPO A7/A55/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
+      "name": "LCD+TS OPPO A7/A5S/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
       "category": "LCD",
       "brand": "Oppo / Realme",
       "phone_brand": "Oppo / Realme",
@@ -1715,7 +1715,7 @@
        },
        {
         "sku": "OCR-005",
-        "name": "LCD+TS OPPO A7/A55/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
+        "name": "LCD+TS OPPO A7/A5S/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
         "category": "LCD",
         "brand": "Oppo / Realme",
         "phone_brand": "Oppo / Realme",
@@ -4846,7 +4846,7 @@
       },
       {
        "sku": "OCR-005",
-       "name": "LCD+TS OPPO A7/A55/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
+       "name": "LCD+TS OPPO A7/A5S/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
        "category": "LCD",
        "brand": "Oppo / Realme",
        "phone_brand": "Oppo / Realme",
@@ -5149,7 +5149,7 @@
         },
         {
          "sku": "OCR-005",
-         "name": "LCD+TS OPPO A7/A55/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
+         "name": "LCD+TS OPPO A7/A5S/A12/A11K/REALME 3 UNIV ORI SUPER/28953/42767",
          "category": "LCD",
          "brand": "Oppo / Realme",
          "phone_brand": "Oppo / Realme",
@@ -29137,6 +29137,662 @@
    "items": "{\"a\":1}",
    "settings": "",
    "err": true
+  }
+ ],
+ "receipt_overlap": [
+  {
+   "text": "===== FOTO 1: a.jpg =====\n1. LCD OPPO A5S/A12 MEETOO x1 5G/120.000\n2. LCD OPPO ASS CPH MEETOO xt Rp 50.000\n3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 Rp\n\n===== FOTO 2: b.jpg =====\n3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 x2 Rp 8.000\nTotal Kuantitas: 6 item\nTotal: Rp 188.000",
+   "ok": {
+    "items": [
+     {
+      "sku": "OCR-001",
+      "name": "LCD OPPO A5S/A12 MEETOO 5G/",
+      "category": "LCD",
+      "brand": "Oppo",
+      "phone_brand": "Oppo",
+      "part_brand": "Black Meetoo",
+      "qty": 1,
+      "buy_price": 120000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 120000,
+      "amounts": [
+       120000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-002",
+      "name": "LCD OPPO A55 CPH MEETOO",
+      "category": "LCD",
+      "brand": "Oppo",
+      "phone_brand": "Oppo",
+      "part_brand": "Black Meetoo",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 50000,
+      "amounts": [
+       50000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-001",
+      "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+      "category": "Lainnya",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 5000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 10000,
+      "amounts": [
+       10000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-002",
+      "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+      "category": "Fleksibel",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 4000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 8000,
+      "amounts": [
+       8000
+      ],
+      "codes": [],
+      "flag": ""
+     }
+    ],
+    "groups": [
+     {
+      "items": [
+       {
+        "sku": "OCR-001",
+        "name": "LCD OPPO A5S/A12 MEETOO 5G/",
+        "category": "LCD",
+        "brand": "Oppo",
+        "phone_brand": "Oppo",
+        "part_brand": "Black Meetoo",
+        "qty": 1,
+        "buy_price": 120000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 120000,
+        "amounts": [
+         120000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-002",
+        "name": "LCD OPPO A55 CPH MEETOO",
+        "category": "LCD",
+        "brand": "Oppo",
+        "phone_brand": "Oppo",
+        "part_brand": "Black Meetoo",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 50000,
+        "amounts": [
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-001",
+        "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+        "category": "Lainnya",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 5000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 10000,
+        "amounts": [
+         10000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-002",
+        "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+        "category": "Fleksibel",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 4000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 8000,
+        "amounts": [
+         8000
+        ],
+        "codes": [],
+        "flag": ""
+       }
+      ],
+      "total": 188000,
+      "qtyPrinted": 6
+     }
+    ],
+    "summary": "4 baris barang · kuantitas 6 · jumlah harga Rp 188.000 · total cocok Rp 188.000 ✓ · total kuantitas sesuai; periksa tiap baris · 2 baris dobel dari foto yang bertumpuk dibuang (cocok dengan nota)"
+   }
+  },
+  {
+   "text": "===== FOTO 1: a.jpg =====\n1. LCD OPPO A5S/A12 MEETOO x1 5G/120.000\n2. LCD OPPO ASS CPH MEETOO xt Rp 50.000\n3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 Rp\n\n===== FOTO 2: b.jpg =====\n3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 x2 Rp 8.000\nTotal Kuantitas: 10 item\nTotal: Rp 188.000",
+   "ok": {
+    "items": [
+     {
+      "sku": "OCR-001",
+      "name": "LCD OPPO A5S/A12 MEETOO 5G/",
+      "category": "LCD",
+      "brand": "Oppo",
+      "phone_brand": "Oppo",
+      "part_brand": "Black Meetoo",
+      "qty": 1,
+      "buy_price": 120000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 120000,
+      "amounts": [
+       120000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-002",
+      "name": "LCD OPPO A55 CPH MEETOO",
+      "category": "LCD",
+      "brand": "Oppo",
+      "phone_brand": "Oppo",
+      "part_brand": "Black Meetoo",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 50000,
+      "amounts": [
+       50000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-003",
+      "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+      "category": "Lainnya",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 5000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 10000,
+      "amounts": [
+       10000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-004",
+      "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+      "category": "Fleksibel",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 0,
+      "sell_price": 0,
+      "verified": false,
+      "mode": "single",
+      "line_total": 0,
+      "amounts": [],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-001",
+      "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+      "category": "Lainnya",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 5000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 10000,
+      "amounts": [
+       10000
+      ],
+      "codes": [],
+      "flag": "sama dengan baris 3: mungkin ganda"
+     },
+     {
+      "sku": "OCR-002",
+      "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+      "category": "Fleksibel",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 4000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 8000,
+      "amounts": [
+       8000
+      ],
+      "codes": [],
+      "flag": "sama dengan baris 4: mungkin ganda"
+     }
+    ],
+    "groups": [
+     {
+      "items": [
+       {
+        "sku": "OCR-001",
+        "name": "LCD OPPO A5S/A12 MEETOO 5G/",
+        "category": "LCD",
+        "brand": "Oppo",
+        "phone_brand": "Oppo",
+        "part_brand": "Black Meetoo",
+        "qty": 1,
+        "buy_price": 120000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 120000,
+        "amounts": [
+         120000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-002",
+        "name": "LCD OPPO A55 CPH MEETOO",
+        "category": "LCD",
+        "brand": "Oppo",
+        "phone_brand": "Oppo",
+        "part_brand": "Black Meetoo",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 50000,
+        "amounts": [
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-003",
+        "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+        "category": "Lainnya",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 5000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 10000,
+        "amounts": [
+         10000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-004",
+        "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+        "category": "Fleksibel",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 0,
+        "sell_price": 0,
+        "verified": false,
+        "mode": "single",
+        "line_total": 0,
+        "amounts": [],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-001",
+        "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+        "category": "Lainnya",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 5000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 10000,
+        "amounts": [
+         10000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-002",
+        "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+        "category": "Fleksibel",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 4000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 8000,
+        "amounts": [
+         8000
+        ],
+        "codes": [],
+        "flag": ""
+       }
+      ],
+      "total": 188000,
+      "qtyPrinted": 10
+     }
+    ],
+    "summary": "6 baris barang · kuantitas 9 · jumlah harga Rp 198.000 · PERIKSA: total nota Rp 188.000, hasil baca Rp 198.000, selisih Rp 10.000 · PERIKSA: nota mencantumkan 10 item, terbaca 9 · PERIKSA: 2 baris sama dengan baris lain (nota yang sama terpilih dua kali? Jika ya, hapus salah satunya agar stok tidak dobel) · 1 baris harganya belum terbukti (satuan × qty ≠ subtotal), cek manual · 1 baris tanpa harga"
+   }
+  },
+  {
+   "text": "===== FOTO 1: a.jpg =====\n3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 x2 Rp 8.000\nTotal Kuantitas: 6 item\nTotal: Rp 188.000\n\n===== FOTO 2: b.jpg =====\n1. LCD OPPO A5S/A12 MEETOO x1 5G/120.000\n2. LCD OPPO ASS CPH MEETOO xt Rp 50.000\n3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 Rp",
+   "ok": {
+    "items": [
+     {
+      "sku": "OCR-001",
+      "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+      "category": "Lainnya",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 5000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 10000,
+      "amounts": [
+       10000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-002",
+      "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+      "category": "Fleksibel",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 4000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 8000,
+      "amounts": [
+       8000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-001",
+      "name": "LCD OPPO A5S/A12 MEETOO 5G/",
+      "category": "LCD",
+      "brand": "Oppo",
+      "phone_brand": "Oppo",
+      "part_brand": "Black Meetoo",
+      "qty": 1,
+      "buy_price": 120000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 120000,
+      "amounts": [
+       120000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-002",
+      "name": "LCD OPPO A55 CPH MEETOO",
+      "category": "LCD",
+      "brand": "Oppo",
+      "phone_brand": "Oppo",
+      "part_brand": "Black Meetoo",
+      "qty": 1,
+      "buy_price": 50000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 50000,
+      "amounts": [
+       50000
+      ],
+      "codes": [],
+      "flag": ""
+     },
+     {
+      "sku": "OCR-003",
+      "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+      "category": "Lainnya",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 2,
+      "buy_price": 5000,
+      "sell_price": 0,
+      "verified": true,
+      "mode": "line",
+      "line_total": 10000,
+      "amounts": [
+       10000
+      ],
+      "codes": [],
+      "flag": "sama dengan baris 1: mungkin ganda"
+     },
+     {
+      "sku": "OCR-004",
+      "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+      "category": "Fleksibel",
+      "brand": "Xiaomi",
+      "phone_brand": "Xiaomi",
+      "part_brand": "",
+      "qty": 1,
+      "buy_price": 0,
+      "sell_price": 0,
+      "verified": false,
+      "mode": "single",
+      "line_total": 0,
+      "amounts": [],
+      "codes": [],
+      "flag": "sama dengan baris 2: mungkin ganda"
+     }
+    ],
+    "groups": [
+     {
+      "items": [
+       {
+        "sku": "OCR-001",
+        "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+        "category": "Lainnya",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 5000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 10000,
+        "amounts": [
+         10000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-002",
+        "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+        "category": "Fleksibel",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 4000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 8000,
+        "amounts": [
+         8000
+        ],
+        "codes": [],
+        "flag": ""
+       }
+      ],
+      "total": 188000,
+      "qtyPrinted": 6
+     },
+     {
+      "items": [
+       {
+        "sku": "OCR-001",
+        "name": "LCD OPPO A5S/A12 MEETOO 5G/",
+        "category": "LCD",
+        "brand": "Oppo",
+        "phone_brand": "Oppo",
+        "part_brand": "Black Meetoo",
+        "qty": 1,
+        "buy_price": 120000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 120000,
+        "amounts": [
+         120000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-002",
+        "name": "LCD OPPO A55 CPH MEETOO",
+        "category": "LCD",
+        "brand": "Oppo",
+        "phone_brand": "Oppo",
+        "part_brand": "Black Meetoo",
+        "qty": 1,
+        "buy_price": 50000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 50000,
+        "amounts": [
+         50000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-003",
+        "name": "TOMBOL VOL XIAOMI REDMI 10 BLUE",
+        "category": "Lainnya",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 2,
+        "buy_price": 5000,
+        "sell_price": 0,
+        "verified": true,
+        "mode": "line",
+        "line_total": 10000,
+        "amounts": [
+         10000
+        ],
+        "codes": [],
+        "flag": ""
+       },
+       {
+        "sku": "OCR-004",
+        "name": "FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436",
+        "category": "Fleksibel",
+        "brand": "Xiaomi",
+        "phone_brand": "Xiaomi",
+        "part_brand": "",
+        "qty": 1,
+        "buy_price": 0,
+        "sell_price": 0,
+        "verified": false,
+        "mode": "single",
+        "line_total": 0,
+        "amounts": [],
+        "codes": [],
+        "flag": ""
+       }
+      ],
+      "total": 0,
+      "qtyPrinted": 0
+     }
+    ],
+    "summary": "6 baris barang · kuantitas 9 · jumlah harga Rp 198.000 · Nota 1: PERIKSA: total nota Rp 188.000, hasil baca Rp 18.000, selisih Rp 170.000 · Nota 1: PERIKSA: nota mencantumkan 6 item, terbaca 4 · PERIKSA: 2 baris sama dengan baris lain (nota yang sama terpilih dua kali? Jika ya, hapus salah satunya agar stok tidak dobel) · 1 baris harganya belum terbukti (satuan × qty ≠ subtotal), cek manual · 1 baris tanpa harga"
+   }
   }
  ],
  "known": [

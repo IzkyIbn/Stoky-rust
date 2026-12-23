@@ -422,3 +422,12 @@ fn js_whitespace_and_non_finite_numbers_match_json() {
     assert_eq!(got["ok"]["items"][0]["buy_price"], json!(0));
     assert_eq!(got["ok"]["items"][0]["sell_price"], json!(0));
 }
+
+#[test]
+fn receipt_overlap_matches_js() {
+    let g = golden();
+    for (i, c) in g["receipt_overlap"].as_array().unwrap().iter().enumerate() {
+        let got = run(&api::analyze_receipt(c["text"].as_str().unwrap(), "[]"));
+        eq(&got, &expected(c), &format!("tumpuk {i}"));
+    }
+}

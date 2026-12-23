@@ -49,6 +49,8 @@ re!(KEY_SPLIT, r"\b([A-Z]{1,3})[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x
 re!(KEY_NON, r"[^A-Z0-9]+");
 re!(X_ONE, r"^[xX×](\d{1,2})$");
 re!(X_ALONE, r"^[xX×]$");
+re!(X_MISREAD, r"^x[t]$");
+re!(GLUED_AMOUNT, r"/(?=\d{1,3}\.\d{3}(?:\s|$))");
 re!(NUM12, r"^\d{1,2}$");
 re!(RP_ONLY, r"(?i)^(?:Rp|Ro|Fp|Re|Bp)$");
 re!(CONT, r"^[^A-Za-z0-9]*\d{1,2}\s+(?!Rp|R[op0]\b)(?=\S)");
@@ -179,7 +181,7 @@ static FIXES: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
         (rx(r"\bAG\b"), "4G"),
         (rx(r"\b([ACY])S(?=\d)"), "${1}5"),
         (rx(r"\bAS(?=\s+20\d\d\b)"), "A5"),
-        (rx(r"\b([AC])[S5][S5]\b"), "${1}55"),
+        (rx(r"\b([AC])S[S5]\b"), "${1}55"),
         (rx(r"\bAS(?=[IX]\b)"), "A5"),
         (rx(r"\b([A-Z]\d)O(?=/|\s|$)"), "${1}0"),
         (rx(r"\bY[O0]D(?=\d)"), "Y0"),
@@ -413,6 +415,10 @@ pub fn parse_receipt_block(lines: &[String], idx: usize) -> Line {
             qty = c.get(1).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0);
             explicit_x = true;
             drop.insert(i);
+        } else if is(&X_MISREAD, &toks[i]) {
+            qty = 1;
+            explicit_x = true;
+            drop.insert(i);
         } else if is(&X_ALONE, &toks[i]) && toks.get(i + 1).map(|n| is(&NUM12, n)).unwrap_or(false) {
             qty = toks[i + 1].parse::<i64>().unwrap_or(0);
             explicit_x = true;
@@ -513,7 +519,7 @@ pub fn parse_receipt_block(lines: &[String], idx: usize) -> Line {
 pub fn detect_receipt_items(raw: &str) -> Vec<Line> {
     let rows: Vec<String> = raw
         .split('\n')
-        .map(|x| rep(&WS, &x.replace('|', " "), " ").js_trim().to_string())
+        .map(|x| rep(&WS, &rep(&GLUED_AMOUNT, &x.replace('|', " "), "/ "), " ").js_trim().to_string())
         .filter(|x| !x.is_empty())
         .collect();
     let mut blocks: Vec<Vec<String>> = Vec::new();
@@ -697,6 +703,38 @@ pub fn finalize_groups(mut groups: Vec<Group>, known: &Value) -> Analysis {
     Analysis { items: all, dropped_rows: None, groups, summary: parts.join(" · ") }
 }
 
+fn same_overlap_row(a: &Line, b: &Line) -> bool {
+    dice_sim(&stock_name_key(&a.name), &stock_name_key(&b.name)) >= 0.95 && (a.buy_price == b.buy_price || a.buy_price == 0 || b.buy_price == 0)
+}
+
+/// Jumlah baris di akhir `prev` yang sama dengan awal `next` (foto bertumpuk).
+fn overlap_len(prev: &[Line], next: &[Line]) -> usize {
+    (1..=prev.len().min(next.len()).min(5))
+        .rev()
+        .find(|&k| prev[prev.len() - k..].iter().zip(next).all(|(a, b)| same_overlap_row(a, b)))
+        .unwrap_or(0)
+}
+
+/// Baris dobel hanya dibuang bila angka tercetak di nota membuktikannya.
+fn drop_doubled(cur: Vec<Line>, doubled: &[usize], total: i64, qty_printed: i64, dropped: &mut usize) -> Vec<Line> {
+    if doubled.is_empty() {
+        return cur;
+    }
+    let kept: Vec<Line> = cur.iter().enumerate().filter(|(i, _)| !doubled.contains(i)).map(|(_, l)| l.clone()).collect();
+    let qty = |list: &[Line]| list.iter().map(|i| i.qty).sum::<i64>();
+    let proven = if qty_printed != 0 {
+        qty(&cur) != qty_printed && qty(&kept) == qty_printed
+    } else {
+        total > 0 && sum_lines(&cur) != total && sum_lines(&kept) == total
+    };
+    if proven {
+        *dropped += cur.len() - kept.len();
+        kept
+    } else {
+        cur
+    }
+}
+
 pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
     // pisahkan per foto pada baris "=====..."
     let mut parts: Vec<String> = Vec::new();
@@ -716,17 +754,33 @@ pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
     }
     let mut groups: Vec<Group> = Vec::new();
     let mut cur: Vec<Line> = Vec::new();
+    let mut doubled: Vec<usize> = Vec::new();
+    let mut last_len = 0usize;
+    let mut dropped = 0usize;
     for p in &photos {
-        cur.extend(detect_receipt_items(p));
+        let found = detect_receipt_items(p);
+        let k = overlap_len(&cur[cur.len() - last_len..], &found);
+        doubled.extend(cur.len() - k..cur.len());
+        last_len = found.len();
+        cur.extend(found);
         let totals = printed_totals(p);
         if !totals.is_empty() {
-            groups.push(Group { items: std::mem::take(&mut cur), total: totals.iter().sum(), qty_printed: printed_qtys(p).iter().sum(), duplicate_kept: None });
+            let (total, qty_printed) = (totals.iter().sum(), printed_qtys(p).iter().sum());
+            let items = drop_doubled(std::mem::take(&mut cur), &doubled, total, qty_printed, &mut dropped);
+            groups.push(Group { items, total, qty_printed, duplicate_kept: None });
+            doubled.clear();
+            last_len = 0;
         }
     }
     if !cur.is_empty() {
-        groups.push(Group { items: cur, total: 0, qty_printed: 0, duplicate_kept: None });
+        let items = drop_doubled(cur, &doubled, 0, 0, &mut dropped);
+        groups.push(Group { items, total: 0, qty_printed: 0, duplicate_kept: None });
     }
-    finalize_groups(groups, known)
+    let mut res = finalize_groups(groups, known);
+    if dropped > 0 {
+        res.summary = format!("{} · {dropped} baris dobel dari foto yang bertumpuk dibuang (cocok dengan nota)", res.summary);
+    }
+    res
 }
 
 #[derive(Serialize)]

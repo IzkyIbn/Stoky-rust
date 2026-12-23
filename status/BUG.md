@@ -38,6 +38,16 @@ Belum ada yang diuji di HP sungguhan.
 | U-02 | Low | Geser antar tab tidak halus. | Konten mengikuti jari, animasi masuk baru. |
 | U-03 | Medium | Baca nota AI ditolak: token. | Token diterima pada CI. Fallback Workers AI berhasil di emulator. Pemeriksaan merek dapat gagal saat kuota Gemini habis. |
 
+## Perbaikan B-10 sampai B-12 (issue #40)
+
+| ID | Tingkat | Masalah | Diuji |
+|---|---|---|---|
+| B-10 | High | OCR mengubah tipe `A5S` menjadi `A55`. | Paritas JS dan Rust |
+| B-11 | Medium | Harga yang menempel pada tulisan (`5G/120.000`) tidak terbaca. | Paritas JS dan Rust |
+| B-12 | Medium | Baris di tepi foto bertumpuk terbaca dua kali. Dibuang hanya bila angka nota membuktikan. | Paritas JS dan Rust |
+
+Belum: salah baca huruf pada tipe (misalnya `V11`, `N17`) tetap harus dicek pengguna.
+
 ## Belum dipastikan
 
 | ID | Masalah |

@@ -262,6 +262,13 @@ g.health = [0, 1, 2, 3, 4, 5, 6, 7].map(n => {
     let isList = false; try { isList = Array.isArray(JSON.parse(items)); } catch (_) {}
     const r = isList ? t.load() : null; return { items, settings: settings || '', ...(r ? { ok: J(r) } : { err: true }) }; });
 }
+// Harga menempel pada nama, "xt", tipe A5S, dan foto yang bertumpuk.
+{
+  const p1 = '1. LCD OPPO A5S/A12 MEETOO x1 5G/120.000\n2. LCD OPPO ASS CPH MEETOO xt Rp 50.000\n3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 Rp';
+  const p2 = '3. TOMBOL VOL XIAOMI REDMI 10 BLUE x2 Rp 10.000\n4. FLEX VOL XIAOMI REDMI 9A/REDMI 10C//24436 x2 Rp 8.000\nTotal Kuantitas: 6 item\nTotal: Rp 188.000';
+  const photos = (a, b) => `===== FOTO 1: a.jpg =====\n${a}\n\n===== FOTO 2: b.jpg =====\n${b}`;
+  g.receipt_overlap = [photos(p1, p2), photos(p1, p2.replace('6 item', '10 item')), photos(p2, p1)].map(text => ({ text, ...attempt(() => X.analyzeReceiptText(text, [])) }));
+}
 g.known = known;
 fs.writeFileSync(path.join(__dirname, 'golden.json'), JSON.stringify(g, null, 1));
 console.log('golden.json:', Object.entries(g).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : 1}`).join(' '));
