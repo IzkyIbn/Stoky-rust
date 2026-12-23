@@ -81,7 +81,7 @@ data class PurchaseLineRecord(
 )
 
 /** Immutable audit record for one product's quantity change. */
-@Entity(tableName = "service_jobs", indices = [Index("ticketNumber"), Index("customerPhone"), Index("status"), Index("receivedAt")])
+@Entity(tableName = "service_jobs", indices = [Index(value = ["ticketNumber"], unique = true), Index("customerPhone"), Index("status"), Index("receivedAt")])
 @Serializable
 data class ServiceJob(
     @PrimaryKey val jobId: String,
@@ -212,7 +212,7 @@ interface StokyDao {
     suspend fun insertServiceJob(job: ServiceJob)
 
     @androidx.room.Update
-    suspend fun updateServiceJob(job: ServiceJob)
+    suspend fun updateServiceJob(job: ServiceJob): Int
 
     @Query("DELETE FROM service_jobs")
     suspend fun clearServiceJobs()
@@ -249,7 +249,7 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
 private val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS service_jobs (jobId TEXT NOT NULL, ticketNumber TEXT NOT NULL, customerName TEXT NOT NULL, customerPhone TEXT NOT NULL, deviceBrand TEXT NOT NULL, deviceModel TEXT NOT NULL, issueDescription TEXT NOT NULL, diagnosis TEXT NOT NULL, status TEXT NOT NULL, technicianName TEXT NOT NULL, estimatedCost INTEGER NOT NULL, finalCost INTEGER NOT NULL, receivedAt TEXT NOT NULL, updatedAt TEXT NOT NULL, notes TEXT NOT NULL, PRIMARY KEY(jobId))")
-        db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_ticketNumber ON service_jobs(ticketNumber)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_service_jobs_ticketNumber ON service_jobs(ticketNumber)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_customerPhone ON service_jobs(customerPhone)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_status ON service_jobs(status)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_service_jobs_receivedAt ON service_jobs(receivedAt)")
