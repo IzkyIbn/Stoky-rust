@@ -175,12 +175,33 @@ class RoomStoreTest {
             assertTrue("Ticket numbers must be unique", duplicateTicketRejected)
             assertEquals(2, room.serviceJobs().size)
 
+            val saleId = "sale-1"
+            val sale = SaleRecord(
+                saleId = saleId, receiptNumber = "TRX-TEST-001", customerName = "Pelanggan A",
+                subtotal = 0, discount = 0, totalAmount = 0, paymentMethod = "CASH",
+                paidAmount = 0, changeAmount = 0, createdAt = "23/12/26 12.00",
+            )
+            val saleLine = SaleLineRecord(
+                lineId = "sl-1", saleId = saleId, itemId = "2", sku = "B",
+                itemName = "Baterai", quantity = 1, unitPrice = 0, lineTotal = 0,
+            )
+            val soldSnapshot = received.copy(
+                items = received.items.map { if (it.id == "2") it.copy(qty = 2) else it },
+                logs = listOf(LogEntry("t5", "Jual 1 Baterai", "SALE")) + received.logs,
+            )
+            room.saveSale(soldSnapshot, sale, listOf(saleLine))
+            assertEquals(sale, room.sales().first())
+            assertEquals(saleLine, room.saleLines(saleId).first())
+            assertEquals(2L, room.readSnapshot()!!.items.first { it.id == "2" }.qty)
+
             val nativeBackup = NativeBackupExtension(
                 suppliers = room.suppliers(),
                 purchases = room.purchases(),
                 purchaseLines = room.allPurchaseLines(),
                 stockMovements = room.allStockMovements(),
                 serviceJobs = room.serviceJobs(),
+                sales = room.allSales(),
+                saleLines = room.allSaleLines(),
             )
             var invalidRestoreRejected = false
             try {
@@ -190,6 +211,7 @@ class RoomStoreTest {
             }
             assertTrue("Invalid native backup relationships must be rejected", invalidRestoreRejected)
             assertEquals(purchase, room.purchases().first())
+            assertEquals(sale, room.sales().first())
             room.updateServiceJob(readyJob.copy(status = "CANCELLED"))
             // Version-1 native backups predate service jobs and must not erase them.
             room.restoreNativeBackup(received, nativeBackup.copy(version = 1, serviceJobs = emptyList()))
@@ -197,6 +219,8 @@ class RoomStoreTest {
             room.restoreNativeBackup(received, nativeBackup)
             assertEquals(secondJob, room.serviceJobs().first())
             assertEquals(readyJob, room.serviceJobs().last())
+            assertEquals(sale, room.sales().first())
+            assertEquals(saleLine, room.saleLines(saleId).first())
             assertEquals(purchase, room.purchases().first())
             assertEquals(line, room.purchaseLines("p1").first())
             assertEquals("p1", room.stockMovements().first().referenceId)
@@ -229,8 +253,9 @@ class RoomStoreTest {
             MIGRATION_2_3.migrate(db)
             MIGRATION_3_4.migrate(db)
             MIGRATION_4_5.migrate(db)
+            MIGRATION_5_6.migrate(db)
 
-            val expectedTables = setOf("legacy_data", "stock_movements", "suppliers", "purchases", "purchase_lines", "service_jobs", "recovery_journal")
+            val expectedTables = setOf("legacy_data", "stock_movements", "suppliers", "purchases", "purchase_lines", "service_jobs", "recovery_journal", "sales", "sale_lines")
             val cursor = db.query("SELECT name FROM sqlite_master WHERE type = 'table'")
             val actualTables = mutableSetOf<String>()
             cursor.use { while (it.moveToNext()) actualTables += it.getString(0) }
