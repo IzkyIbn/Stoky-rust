@@ -15,6 +15,9 @@ import com.stoky.kyy.data.StockMovement
 import com.stoky.kyy.data.Supplier
 import com.stoky.kyy.data.PurchaseRecord
 import com.stoky.kyy.data.PurchaseLineRecord
+import com.stoky.kyy.data.NativeBackupExtension
+import com.stoky.kyy.data.encodeNativeBackup
+import com.stoky.kyy.data.decodeNativeBackupExtension
 import com.stoky.kyy.data.applyCart
 import com.stoky.kyy.data.decodeItems
 import com.stoky.kyy.data.encodeBackup
@@ -39,6 +42,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var stockMovements by mutableStateOf<List<StockMovement>>(emptyList()); private set
     var suppliers by mutableStateOf<List<Supplier>>(emptyList()); private set
     var purchases by mutableStateOf<List<PurchaseRecord>>(emptyList()); private set
+    var purchaseLines by mutableStateOf<List<PurchaseLineRecord>>(emptyList()); private set
+    private var pendingNativeBackup: NativeBackupExtension? = null
     var purchaseSupplierName by mutableStateOf("")
     var purchaseInvoiceNumber by mutableStateOf("")
     var cart by mutableStateOf(mapOf<String, Long>()); private set
@@ -54,6 +59,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 stockMovements = store.stockMovements()
                 suppliers = store.suppliers()
                 purchases = store.purchases()
+                purchaseLines = store.allPurchaseLines()
             } catch (e: Exception) {
                 // JSON lama yang rusak tidak boleh diganti dengan data kosong.
                 // Pengguna masih dapat memulihkan melalui fitur Restore Backup.
@@ -93,11 +99,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     else store.savePurchase(next, purchase, purchaseLines, supplier)
                     stockMovements = store.stockMovements()
                     suppliers = store.suppliers()
-                    purchases = store.purchases()
+                    purchases = store.purchases()\n                    purchaseLines = store.allPurchaseLines()
                 } catch (e: Exception) {
                     locked = true
                     runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
-                    stockMovements = runCatching { store.stockMovements() }.getOrDefault(stockMovements)
+                    stockMovements = runCatching { store.stockMovements() }.getOrDefault(stockMovements)\n                    suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)\n                    purchases = runCatching { store.purchases() }.getOrDefault(purchases)\n                    purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
                     message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
                 }
             }
@@ -240,7 +246,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
 
     fun csvTemplate(): String = "\uFEFF" + StokyCore.csvTemplate()
 
-    fun backupText(): String = encodeBackup(data)
+    fun backupText(): String = encodeNativeBackup(data, suppliers, purchases, purchaseLines, stockMovements)
 
     /** Membaca backup lewat inti Rust; belum mengubah apa pun sampai [apply] dipanggil. */
     fun readBackup(text: String): Data? = try {
