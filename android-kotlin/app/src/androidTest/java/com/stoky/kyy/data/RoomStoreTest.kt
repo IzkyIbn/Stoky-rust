@@ -3,11 +3,10 @@ package com.stoky.kyy.data
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 import java.io.File
 
 class RoomStoreTest {
@@ -39,7 +38,7 @@ class RoomStoreTest {
         try {
             val room = RoomStore(db, legacy)
             assertEquals(original, room.loadOrMigrate())
-            assertTrue(file.exists(), "Legacy JSON must remain available after import")
+            assertTrue(file.exists())
             // Subsequent loads read Room; edits to the legacy file are not re-imported.
             file.writeText("{corrupt-after-success")
             assertEquals(original, room.loadOrMigrate())
@@ -57,7 +56,13 @@ class RoomStoreTest {
         val db = database(context)
         try {
             val room = RoomStore(db, Store(file))
-            assertFailsWith<Exception> { room.loadOrMigrate() }
+            var failed = false
+            try {
+                room.loadOrMigrate()
+            } catch (_: Exception) {
+                failed = true
+            }
+            assertTrue("Corrupt legacy JSON must stop migration", failed)
             assertEquals(null, db.stokyDao().getSettings())
             assertTrue(file.exists())
         } finally {
