@@ -39,6 +39,41 @@ fun CartScreen(vm: StokViewModel) {
             FilterChip(vm.cartOut, { vm.setMode(true) }, { Text("Keluar / Jual") })
             FilterChip(!vm.cartOut, { vm.setMode(false) }, { Text("Masuk / Pembelian") })
         }
+        if (vm.cartOut) {
+            OutlinedTextField(
+                vm.saleCustomerName,
+                vm::setSaleCustomer,
+                Modifier.fillMaxWidth(),
+                label = { Text("Nama pelanggan (opsional)") },
+                singleLine = true,
+            )
+            Text("Metode pembayaran", style = MaterialTheme.typography.labelLarge)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("CASH" to "Tunai", "TRANSFER" to "Transfer", "QRIS" to "QRIS", "CARD" to "Kartu").forEach { (value, label) ->
+                    FilterChip(
+                        selected = vm.salePaymentMethod == value,
+                        onClick = { vm.setSalePaymentMethod(value) },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            if (vm.salePaymentMethod == "CASH") {
+                OutlinedTextField(
+                    vm.saleCashReceived,
+                    vm::setSaleCashReceived,
+                    Modifier.fillMaxWidth(),
+                    label = { Text("Uang diterima (kosong = uang pas)") },
+                    singleLine = true,
+                )
+                val total = totalResult.getOrNull() ?: 0L
+                val paid = vm.saleCashReceived.toLongOrNull() ?: total
+                Text(
+                    if (paid >= total) "Kembalian: ${rp(paid - total)}" else "Kurang bayar: ${rp(total - paid)}",
+                    color = if (paid >= total) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
         if (!vm.cartOut) {
             OutlinedTextField(
                 vm.purchaseSupplierName,
@@ -103,7 +138,7 @@ fun CartScreen(vm: StokViewModel) {
         Button(
             { vm.checkout() },
             Modifier.fillMaxWidth(),
-            enabled = lines.isNotEmpty() && totalResult.isSuccess && !vm.transactionSaving,
+            enabled = lines.isNotEmpty() && totalResult.isSuccess && !vm.transactionSaving && (!vm.cartOut || vm.salePaymentMethod != "CASH" || (vm.saleCashReceived.toLongOrNull() ?: totalResult.getOrNull() ?: 0L) >= (totalResult.getOrNull() ?: Long.MAX_VALUE)),
         ) {
             Text(
                 if (vm.transactionSaving) "Menyimpan transaksi…"
