@@ -35,7 +35,7 @@ APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa apli
 
 ## Batasan yang masih terbuka
 
-- Ledger stok native sudah direkam secara transaksional, tetapi layar Riwayat belum menampilkan rincian ledger; histori lama sebelum ledger tidak dapat direkonstruksi.
+- Ledger stok native sudah direkam secara transaksional dan ditampilkan pada layar Riwayat; histori lama sebelum ledger tidak dapat direkonstruksi.
 - Instrumentation test Room sudah disiapkan, tetapi harus dijalankan di emulator/device.
 - Modul native belum menjadi jalur build APK produksi utama.
 - Integrasi UI, OCR kamera, backup/restore, dan seluruh fitur produksi harus diverifikasi terhadap aplikasi Capacitor sebelum migrasi.
