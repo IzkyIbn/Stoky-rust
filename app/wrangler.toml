@@ -14,3 +14,14 @@ enabled = true
 
 [observability.traces]
 enabled = true
+
+[vars]
+AI_DAILY_CALL_LIMIT = "100"
+
+[[durable_objects.bindings]]
+name = "AI_BUDGET"
+class_name = "AiDailyBudget"
+
+[[migrations]]
+tag = "ai-budget-v1"
+new_sqlite_classes = ["AiDailyBudget"]

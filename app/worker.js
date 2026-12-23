@@ -36,6 +36,28 @@ const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 const GEMINI_LAST_RESORT = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const DEFAULT_LLAMA = "@cf/meta/llama-3.2-11b-vision-instruct";
 const MAX_IMAGES = 10, MAX_NAME = 1000, MAX_MODELS_TRIED = 4, GEMINI_TIMEOUT_MS = 70000;
+const MAX_REQUEST_BYTES = 20 * 1024 * 1024;
+
+async function readBoundedJson(request) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("Body kosong");
+  const chunks = []; let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        throw new RangeError("Permintaan terlalu besar");
+      }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size); let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
 // Banyak kunci: batas jumlah kunci yang dipindai, jumlah kunci yang dicoba per foto, batas panggilan AI per permintaan, dan
 // batas jumlah foto yang diproses sekaligus. 40 panggilan sengaja dipilih agar tetap di bawah batas 50 panggilan-keluar
 // paket gratis Cloudflare (setiap panggilan bisa mengulang sekali bila server Google sibuk).
@@ -324,8 +346,40 @@ function retryAfterMsOf(res) {
   return 0;
 }
 
+/** Satu objek mengatur jumlah panggilan penyedia untuk seluruh instance Worker. */
+export class AiDailyBudget {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async fetch(request) {
+    if (request.method !== "POST") return new Response(null, { status: 405 });
+    const raw = String(this.env.AI_DAILY_CALL_LIMIT ?? "");
+    const limit = Number(raw);
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000000)
+      return new Response(null, { status: 503 });
+    const day = new Date().toISOString().slice(0, 10);
+    const granted = await this.ctx.storage.transaction(async txn => {
+      const saved = await txn.get("daily");
+      const count = saved?.day === day ? saved.count : 0;
+      if (!Number.isSafeInteger(count) || count < 0 || count >= limit) return false;
+      await txn.put("daily", { day, count: count + 1 });
+      return true;
+    });
+    return new Response(null, { status: granted ? 204 : 429 });
+  }
+}
+
+async function reserveAiCall(env) {
+  if (!env?.AI_BUDGET) throw new GeminiError("Kuota global AI belum dikonfigurasi.", "budget");
+  let response;
+  try {
+    const stub = env.AI_BUDGET.get(env.AI_BUDGET.idFromName("global-ai-v1"));
+    response = await stub.fetch("https://budget.internal/reserve", { method: "POST" });
+  } catch (_) { throw new GeminiError("Penyimpanan kuota AI tidak tersedia.", "budget"); }
+  if (response.status === 429) throw new GeminiError("Batas panggilan AI harian tercapai.", "budget");
+  if (!response.ok) throw new GeminiError("Penyimpanan kuota AI tidak tersedia.", "budget");
+}
 async function geminiFetch(env, key, path, init = {}, tally) {
   if (tally && tally.n >= tally.max) throw new GeminiError(`Batas ${tally.max} panggilan AI per permintaan tercapai.`, "budget");
+  await reserveAiCall(env);
   if (tally) tally.n++;
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), GEMINI_TIMEOUT_MS);
   let res, bodyText;
@@ -434,10 +488,13 @@ function modelText(r) {
 }
 const isLicenseError = e => /5016|agree|license|acceptable use/i.test(String(e?.message || e));
 async function runLlama(env, model, input) {
+  await reserveAiCall(env);
   try { return await env.AI.run(model, input); }
   catch (e) {
     if (!/llama-3\.2/.test(model) || !isLicenseError(e)) throw e;
+    await reserveAiCall(env);
     try { await env.AI.run(model, { prompt: "agree" }); } catch (_) { /* mungkin sudah disetujui */ }
+    await reserveAiCall(env);
     return await env.AI.run(model, input);
   }
 }
@@ -670,8 +727,19 @@ function dedupeOverlappingRows(photos) {
 
 async function handle(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  // Firebase Web API key mengidentifikasi proyek dan memang bersifat publik.
+  if (request.method === "GET" && new URL(request.url).pathname === "/client-config") {
+    return reply({ projectId: "stoky-ff1be", firebaseApiKey: FIREBASE_AUTH_API_KEY });
+  }
   const keys = collectApiKeys(env);
   if (request.method === "GET") {
+    // Health checks are public and never contact an AI provider.
+    if (!request.headers.has("Authorization")) {
+      return reply({ ok: true, worker: "StokHP", version: VERSION, aiBinding: !!env.AI, features: ["read", "verify"] });
+    }
+    const uid = await verifyFirebaseIdToken(request);
+    if (!uid) return reply({ ok: false, error: "Sesi autentikasi AI tidak valid." }, 401);
+    if (!allowAuthenticatedRequest(uid)) return reply({ ok: false, error: "Batas pemakaian AI sementara tercapai." }, 429);
     const out = { ok: true, worker: "StokHP", version: VERSION, aiBinding: !!env.AI, model: env.AI_MODEL || DEFAULT_LLAMA, features: ["read", "verify"], gemini: { configured: keys.length > 0 } };
     if (keys.length) {
       out.gemini.keys = keysSummary(keys);               // jumlah kunci siap + yang sedang cooldown (nilai kunci tidak pernah ditampilkan)
@@ -691,14 +759,21 @@ async function handle(request, env) {
     return reply(out);
   }
   if (request.method !== "POST") return reply({ ok: false, error: "Gunakan POST dari aplikasi StokHP (atau GET untuk tes)." }, 405);
+  const length = request.headers.get("Content-Length");
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_REQUEST_BYTES))
+    return reply({ ok: false, error: "Permintaan terlalu besar atau ukuran tidak valid." }, 413);
   const uid = await verifyFirebaseIdToken(request);
   if (!uid) return reply({ ok: false, error: "Sesi autentikasi AI tidak valid. Periksa koneksi dan coba lagi." }, 401);
   if (!allowAuthenticatedRequest(uid)) return reply({ ok: false, error: "Batas pemakaian AI sementara tercapai. Coba lagi nanti." }, 429);
   if (!keys.length && !env.AI) return reply({ ok: false, error: "Belum ada pembaca AI. Tambahkan Secret GEMINI_API_KEY (kunci gratis dari aistudio.google.com), atau GEMINI_API_KEY1, GEMINI_API_KEY2, ... bila punya beberapa kunci, di Settings > Variables and Secrets; atau pasang binding Workers AI bernama AI." }, 500);
 
   let body;
-  try { body = await request.json(); }
-  catch (_) { return reply({ ok: false, error: "Isi permintaan bukan JSON yang valid. Perbarui aplikasi StokHP ke versi terbaru." }, 400); }
+  try { body = await readBoundedJson(request); }
+  catch (error) {
+    if (error instanceof RangeError) return reply({ ok: false, error: "Permintaan terlalu besar." }, 413);
+    return reply({ ok: false, error: "Isi permintaan bukan JSON yang valid. Perbarui aplikasi StokHP ke versi terbaru." }, 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ ok: false, error: "Body tidak valid." }, 400);
 
   if (body && body.action === "verify") return handleVerify(body, env);
 
