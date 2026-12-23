@@ -74,6 +74,35 @@ data class PurchaseRecord(
     val note: String = "",
 )
 
+@Entity(tableName = "sales", indices = [Index("createdAt"), Index(value = ["receiptNumber"], unique = true)])
+@Serializable
+data class SaleRecord(
+    @PrimaryKey val saleId: String,
+    val receiptNumber: String,
+    val customerName: String,
+    val subtotal: Long,
+    val discount: Long,
+    val totalAmount: Long,
+    val paymentMethod: String,
+    val paidAmount: Long,
+    val changeAmount: Long,
+    val createdAt: String,
+    val note: String = "",
+)
+
+@Entity(tableName = "sale_lines", foreignKeys = [ForeignKey(entity = SaleRecord::class, parentColumns = ["saleId"], childColumns = ["saleId"], onDelete = ForeignKey.CASCADE)], indices = [Index("saleId"), Index("itemId")])
+@Serializable
+data class SaleLineRecord(
+    @PrimaryKey val lineId: String,
+    val saleId: String,
+    val itemId: String,
+    val sku: String,
+    val itemName: String,
+    val quantity: Long,
+    val unitPrice: Long,
+    val lineTotal: Long,
+)
+
 @Entity(
     tableName = "purchase_lines",
     foreignKeys = [ForeignKey(
@@ -221,6 +250,19 @@ interface StokyDao {
     @Insert
     suspend fun insertPurchaseLines(lines: List<PurchaseLineRecord>)
 
+    @Query("SELECT * FROM sales ORDER BY rowid DESC LIMIT :limit")
+    suspend fun getSales(limit: Int = 500): List<SaleRecord>
+    @Query("SELECT * FROM sales ORDER BY rowid DESC")
+    suspend fun getAllSales(): List<SaleRecord>
+    @Query("SELECT * FROM sale_lines ORDER BY rowid")
+    suspend fun getAllSaleLines(): List<SaleLineRecord>
+    @Query("SELECT * FROM sale_lines WHERE saleId = :saleId ORDER BY rowid")
+    suspend fun getSaleLines(saleId: String): List<SaleLineRecord>
+    @Insert suspend fun insertSale(sale: SaleRecord)
+    @Insert suspend fun insertSaleLines(lines: List<SaleLineRecord>)
+    @Query("DELETE FROM sale_lines") suspend fun clearSaleLines()
+    @Query("DELETE FROM sales") suspend fun clearSales()
+
     @Query("SELECT * FROM service_jobs ORDER BY rowid DESC")
     suspend fun getServiceJobs(): List<ServiceJob>
 
@@ -253,8 +295,8 @@ interface StokyDao {
 }
 
 @Database(
-    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class, Supplier::class, PurchaseRecord::class, PurchaseLineRecord::class, ServiceJob::class, RecoveryJournalEntry::class],
-    version = 5,
+    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class, Supplier::class, PurchaseRecord::class, PurchaseLineRecord::class, SaleRecord::class, SaleLineRecord::class, ServiceJob::class, RecoveryJournalEntry::class],
+    version = 6,
     exportSchema = true,
 )
 abstract class StokyDatabase : RoomDatabase() {
@@ -309,13 +351,24 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS sales (saleId TEXT NOT NULL, receiptNumber TEXT NOT NULL, customerName TEXT NOT NULL, subtotal INTEGER NOT NULL, discount INTEGER NOT NULL, totalAmount INTEGER NOT NULL, paymentMethod TEXT NOT NULL, paidAmount INTEGER NOT NULL, changeAmount INTEGER NOT NULL, createdAt TEXT NOT NULL, note TEXT NOT NULL, PRIMARY KEY(saleId))")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_sales_createdAt ON sales(createdAt)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_sales_receiptNumber ON sales(receiptNumber)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS sale_lines (lineId TEXT NOT NULL, saleId TEXT NOT NULL, itemId TEXT NOT NULL, sku TEXT NOT NULL, itemName TEXT NOT NULL, quantity INTEGER NOT NULL, unitPrice INTEGER NOT NULL, lineTotal INTEGER NOT NULL, PRIMARY KEY(lineId), FOREIGN KEY(saleId) REFERENCES sales(saleId) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_sale_lines_saleId ON sale_lines(saleId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_sale_lines_itemId ON sale_lines(itemId)")
+    }
+}
+
 class RoomStore internal constructor(
     private val database: StokyDatabase,
     private val legacyStore: Store?,
 ) {
     constructor(context: Context) : this(
         Room.databaseBuilder(context.applicationContext, StokyDatabase::class.java, "stoky-room.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
             .build(),
         Store(File(context.filesDir, "stoky.json")),
     )
@@ -415,6 +468,11 @@ class RoomStore internal constructor(
 
     suspend fun purchaseLines(purchaseId: String): List<PurchaseLineRecord> =
         database.stokyDao().getPurchaseLines(purchaseId)
+
+    suspend fun sales(limit: Int = 500): List<SaleRecord> = database.stokyDao().getSales(limit.coerceIn(1, 5000))
+    suspend fun allSales(): List<SaleRecord> = database.stokyDao().getAllSales()
+    suspend fun allSaleLines(): List<SaleLineRecord> = database.stokyDao().getAllSaleLines()
+    suspend fun saleLines(saleId: String): List<SaleLineRecord> = database.stokyDao().getSaleLines(saleId)
 
     suspend fun serviceJobs(): List<ServiceJob> = database.stokyDao().getServiceJobs()
 
@@ -546,6 +604,42 @@ class RoomStore internal constructor(
             }
         } catch (e: Exception) {
             markJournalFailed(purchase.purchaseId, e)
+            throw e
+        }
+    }
+
+    /** Simpan penjualan, rincian, perubahan stok, ledger, dan jurnal secara atomik. */
+    suspend fun saveSale(data: Data, sale: SaleRecord, lines: List<SaleLineRecord>) {
+        require(sale.saleId.isNotBlank() && sale.receiptNumber.isNotBlank()) { "ID dan nomor struk wajib diisi." }
+        require(sale.discount >= 0 && sale.subtotal >= 0 && sale.totalAmount >= 0 && sale.paidAmount >= 0 && sale.changeAmount >= 0) { "Nilai pembayaran tidak valid." }
+        require(sale.totalAmount == Math.subtractExact(sale.subtotal, sale.discount)) { "Total penjualan tidak cocok dengan subtotal dan diskon." }
+        require(sale.paidAmount >= sale.totalAmount && sale.changeAmount == Math.subtractExact(sale.paidAmount, sale.totalAmount)) { "Pembayaran belum mencukupi atau kembalian tidak cocok." }
+        require(sale.paymentMethod in setOf("CASH", "TRANSFER", "QRIS", "CARD")) { "Metode pembayaran tidak dikenal." }
+        require(sale.paymentMethod == "CASH" || sale.changeAmount == 0L) { "Pembayaran non-tunai tidak boleh memiliki kembalian." }
+        require(lines.isNotEmpty() && lines.map { it.lineId }.distinct().size == lines.size) { "Rincian penjualan kosong atau memiliki ID duplikat." }
+        require(lines.all { it.saleId == sale.saleId && it.quantity > 0 && it.unitPrice >= 0 && it.lineTotal == Math.multiplyExact(it.quantity, it.unitPrice) }) { "Rincian penjualan tidak valid." }
+        require(lines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) } == sale.subtotal) { "Subtotal tidak cocok dengan rincian penjualan." }
+        if (!prepareJournal(sale.saleId, "SALE_CHECKOUT", "Penjualan " + sale.receiptNumber)) return
+        try {
+            database.withTransaction {
+                val dao = database.stokyDao()
+                val before = dao.getItems().associateBy { it.id }
+                val after = data.items.associateBy { it.id }
+                require(after.size == data.items.size && after.keys == before.keys) { "Penjualan tidak boleh menambah, menghapus, atau menduplikasi barang." }
+                val sold = lines.groupBy { it.itemId }.mapValues { (_, rows) -> rows.fold(0L) { total, row -> Math.addExact(total, row.quantity) } }
+                require(lines.all { line ->
+                    val item = before[line.itemId]
+                    item != null && item.sku == line.sku && item.name == line.itemName && item.sellPrice == line.unitPrice
+                }) { "Rincian penjualan mengacu ke barang atau harga yang tidak cocok." }
+                require(after.all { (id, item) -> Math.subtractExact(before.getValue(id).qty, item.qty) == (sold[id] ?: 0L) }) { "Perubahan stok tidak cocok dengan jumlah pada rincian penjualan." }
+                require(dao.getAllSales().none { it.receiptNumber.equals(sale.receiptNumber, ignoreCase = true) }) { "Nomor struk " + sale.receiptNumber + " sudah digunakan." }
+                writeSnapshot(dao, data, recordMovements = true, referenceId = sale.saleId)
+                dao.insertSale(sale)
+                dao.insertSaleLines(lines)
+                dao.updateJournalStatus(sale.saleId, "COMMITTED", System.currentTimeMillis().toString(), "")
+            }
+        } catch (e: Exception) {
+            markJournalFailed(sale.saleId, e)
             throw e
         }
     }
