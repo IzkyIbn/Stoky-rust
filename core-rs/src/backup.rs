@@ -1,3 +1,4 @@
+use crate::jsnum::JsTrim;
 use crate::config::rx;
 use crate::jsnum::{field_number, is_integer, js_str, json_num, number};
 use crate::stock::StockSettings;
@@ -38,7 +39,7 @@ pub fn valid_stock_settings(v: Option<&Value>) -> Option<StockSettings> {
 
 fn text(v: Option<&Value>, max: usize) -> String {
     match v {
-        Some(x @ Value::String(_)) | Some(x @ Value::Number(_)) => js_str(x).trim().chars().take(max).collect(),
+        Some(x @ Value::String(_)) | Some(x @ Value::Number(_)) => js_str(x).js_trim().chars().take(max).collect(),
         _ => String::new(),
     }
 }
@@ -61,7 +62,23 @@ fn base36(mut n: u128) -> String {
     out.iter().rev().collect()
 }
 
-fn normalize_item(raw: &Value, defaults: StockSettings, used: &mut HashSet<String>) -> Option<Value> {
+fn sku_seq(v: Option<&Value>) -> u64 {
+    let s = match v {
+        Some(x @ Value::String(_)) | Some(x @ Value::Number(_)) => js_str(x),
+        _ => return 0,
+    };
+    let t = s.js_trim();
+    let head = t.trim_end_matches(|c: char| c.is_ascii_digit());
+    // Dibatasi agar angka raksasa tidak meluap saat ditambah satu.
+    t[head.len()..].parse::<u64>().unwrap_or(0).min(1_000_000_000_000)
+}
+
+struct SkuState {
+    cursor: u64,
+    used: HashSet<String>,
+}
+
+fn normalize_item(raw: &Value, defaults: StockSettings, used: &mut HashSet<String>, state: &mut SkuState) -> Option<Value> {
     let obj = raw.as_object()?;
     let name = text(obj.get("name"), 200);
     if name.is_empty() {
@@ -85,14 +102,18 @@ fn normalize_item(raw: &Value, defaults: StockSettings, used: &mut HashSet<Strin
     let min_qty: i64 = if is_integer(mn) && mn >= 0.0 { mn as i64 } else { defaults.low };
     let safe_qty: i64 = if is_integer(sf) && sf > min_qty as f64 { sf as i64 } else { defaults.safe.max(min_qty + 1) };
     let brand = text(obj.get("brand"), 60);
-    let tail: String = {
-        let chars: Vec<char> = id.chars().collect();
-        chars[chars.len().saturating_sub(4)..].iter().collect()
-    };
-    let sku = {
-        let s = text(obj.get("sku"), 60);
-        if s.is_empty() { format!("SKU-{}", tail) } else { s }
-    };
+    let mut sku = text(obj.get("sku"), 60);
+    if sku.is_empty() || state.used.contains(&sku.to_uppercase()) {
+        loop {
+            state.cursor += 1;
+            sku = format!("SKU-{:03}", state.cursor);
+            if !state.used.contains(&sku) {
+                break;
+            }
+        }
+    }
+    state.used.insert(sku.to_uppercase());
+    state.cursor = state.cursor.max(sku_seq(Some(&json!(sku))));
     let category = {
         let c = text(obj.get("category"), 40);
         if c.is_empty() { "Lainnya".to_string() } else { c }
@@ -130,8 +151,10 @@ pub fn parse_backup_text(text_in: &str, defaults: StockSettings) -> Result<Value
     let list = list.ok_or_else(|| "Format backup tidak dikenali: daftar barang tidak ditemukan.".to_string())?;
     let mut used = HashSet::new();
     let mut items = Vec::new();
+    let cursor = list.iter().map(|r| sku_seq(r.get("sku"))).max().unwrap_or(0);
+    let mut state = SkuState { cursor, used: HashSet::new() };
     for r in list {
-        if let Some(it) = normalize_item(r, defaults, &mut used) {
+        if let Some(it) = normalize_item(r, defaults, &mut used, &mut state) {
             items.push(it);
         }
     }

@@ -4,43 +4,289 @@ jobs:
   golden-js:            # kebenaran dasar: kode JS asli menghasilkan golden.json yang sama
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with: { node-version: 20 }
-      - run: node parity/generate-golden.js && git diff --exit-code -- parity/golden.json || echo "golden berubah (id acak diabaikan)"
+      - name: Acuan paritas harus sama dengan berkas aplikasi
+        run: for f in parity/legacy-js/*.js; do a="app/www/js/$(basename "$f")"; if [ -f "$a" ]; then diff -q "$f" "$a" || exit 1; fi; done
+      - run: node parity/generate-golden.js && git diff --exit-code -- parity/golden.json
   python:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with: { python-version: '3.12' }
       - run: cd core-py && python -m unittest discover -s tests -v
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with: { python-version: '3.12' }
       - run: cd backend-py && python -m unittest discover -s tests -v
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: core-rs }
       - run: cd core-rs && cargo test --release
       - run: cd core-rs && cargo clippy --release -- -D warnings || true
+  browser-monkey:       # UI acak deterministik pada lebar ponsel 320–412 px
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with: { python-version: '3.12' }
+      - name: Pasang Playwright dan Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Jalankan server statis
+        working-directory: app
+        run: |
+          python -m http.server 8765 --directory www > /tmp/stoky-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/stoky-http.log
+          exit 1
+      - name: Uji monkey pada lebar ponsel
+        working-directory: app
+        run: |
+          python tests/e2e/monkey.py 320
+          python tests/e2e/monkey.py 360
+          python tests/e2e/monkey.py 390
+          python tests/e2e/monkey.py 412
+
   android-libs:         # bangun libstoky_core.so untuk 3 ABI
     runs-on: ubuntu-latest
     needs: rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: 'aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android' }
       - run: cargo install cargo-ndk --locked
       - run: |
           cd core-rs
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../android-kotlin/app/src/main/jniLibs build --release --features android
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with: { name: jniLibs, path: android-kotlin/app/src/main/jniLibs }
+
+  android-core-test:    # tes paritas Rust dijalankan di dalam emulator Android
+    runs-on: ubuntu-latest
+    needs: rust
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: 'x86_64-linux-android' }
+      - name: Bangun berkas tes untuk Android
+        run: |
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang"
+          cd core-rs
+          trap 'python3 -c "print(\"::error::\" + open(\"build.log\").read()[-3000:].replace(\"%\",\"%25\").replace(chr(10),\"%0A\"))"' ERR
+          cargo test --release --target x86_64-linux-android --test parity --no-run --message-format=json-render-diagnostics > msgs.json 2> build.log
+          bin=$(python3 -c "import json; print([m['executable'] for m in map(json.loads, open('msgs.json')) if m.get('executable') and m['target']['name']=='parity'][0])" 2>> build.log)
+          cp "$bin" ../parity-android
+      - name: Aktifkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            adb push parity /data/local/tmp/parity
+            adb push parity-android /data/local/tmp/parity-test
+            adb shell "chmod 755 /data/local/tmp/parity-test && STOKY_PARITY=/data/local/tmp/parity /data/local/tmp/parity-test"
+
+  android-apk:          # APK uji: UI asli Stoky (Capacitor) + inti Rust
+    runs-on: ubuntu-latest
+    needs: android-libs
+    permissions:
+      contents: write   # hanya untuk menyimpan potret layar ke branch ci-screenshots
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with: { name: jniLibs, path: app/android/app/src/main/jniLibs }
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - name: Tes JavaScript asli dan sinkron Capacitor
+        working-directory: app
+        run: |
+          npm ci
+          npm test
+          cp -R android-native/res/. android/app/src/main/res/
+          npx cap sync android
+          cp android-native/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/
+      # Kunci debug tetap antar build, agar APK uji baru bisa menimpa yang lama (M-04). Tidak disimpan di repo.
+      - uses: actions/cache@v5
+        with: { path: ~/.android/debug.keystore, key: stoky-debug-keystore-v1 }
+      - name: Buat kunci debug bila cache kosong
+        run: |
+          mkdir -p ~/.android
+          test -f ~/.android/debug.keystore || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Pastikan keystore debug dapat dibaca
+        run: keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey >/dev/null
+      - run: cd app/android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Cocokkan sidik jari APK dengan keystore persisten
+        run: |
+          signer="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner"
+          keystore_cert="$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | sha256sum | awk '{print $1}')"
+          apk_cert="$("$signer" verify --print-certs app/android/app/build/outputs/apk/debug/app-debug.apk | awk '/certificate SHA-256 digest:/ {print $NF; exit}')"
+          test -n "$keystore_cert" && test "$keystore_cert" = "$apk_cert" || { echo "::error::APK tidak ditandatangani dengan keystore debug persisten"; exit 1; }
+          echo "::notice::Sidik APK uji SHA-256: $apk_cert"
+      - uses: actions/upload-artifact@v7.0.2
+        with: { name: stoky-uji-apk, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Aktifkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          working-directory: app/android
+          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon
+      - name: Simpan potret layar
+        if: always() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir shots
+          find app/android/app/build/outputs \( -name '[1-9]-*.png' -o -name 'hasil-*.txt' -o -name '9-ocr.json' \) -exec cp {} shots/ \;
+          ls shots/*.png || exit 0
+          cd shots && git init -q && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "potret ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-screenshots
+      - name: Tampilkan tes emulator yang gagal
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as E
+          for f in glob.glob('app/android/app/build/outputs/androidTest-results/**/*.xml', recursive=True):
+              for case in E.parse(f).getroot().iter('testcase'):
+                  for bad in list(case.findall('failure')) + list(case.findall('error')):
+                      text = (bad.get('message') or bad.text or '')[:1500]
+                      print('::error::' + case.get('name') + ': ' + text.replace('%', '%25').replace('\n', '%0A'))
+          PY
+
+  android-release-check:   # build rilis bertanda tangan (R8) + uji buka; APK sengaja TIDAK diunggah (repo publik)
+    runs-on: ubuntu-latest
+    needs: [android-libs, rust, golden-js, backend]
+    if: github.event_name == 'push'
+    permissions:
+      contents: write   # hanya dipakai langkah draft rilis (tag rilis-*)
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with: { name: jniLibs, path: app/android/app/src/main/jniLibs }
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - name: Siapkan kunci rilis
+        working-directory: app
+        env:
+          STOKY_KEYSTORE_BASE64: ${{ secrets.STOKY_KEYSTORE_BASE64 }}
+          STOKY_KEYSTORE_PASSWORD: ${{ secrets.STOKY_KEYSTORE_PASSWORD }}
+          STOKY_KEY_ALIAS: ${{ secrets.STOKY_KEY_ALIAS }}
+          STOKY_KEY_PASSWORD: ${{ secrets.STOKY_KEY_PASSWORD }}
+        run: bash scripts/prepare-release-signing.sh
+      - name: Versi rilis (hanya tag rilis-*)
+        if: startsWith(github.ref, 'refs/tags/rilis-')
+        working-directory: app
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode $((200000 + GITHUB_RUN_NUMBER))/; s/versionName \"[^\"]+\"/versionName \"${GITHUB_REF_NAME#rilis-}\"/" android/app/build.gradle
+      - name: Build rilis dan periksa tanda tangan
+        working-directory: app
+        env:
+          STOKY_KEYSTORE_PASSWORD: ${{ secrets.STOKY_KEYSTORE_PASSWORD }}
+          STOKY_KEY_ALIAS: ${{ secrets.STOKY_KEY_ALIAS }}
+          STOKY_KEY_PASSWORD: ${{ secrets.STOKY_KEY_PASSWORD }}
+        run: |
+          npm ci
+          cp -R android-native/res/. android/app/src/main/res/
+          npx cap sync android
+          cp android-native/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify app/build/outputs/apk/release/app-release.apk
+          unzip -o -q app/build/outputs/apk/release/app-release.apk 'classes*.dex' -d /tmp/dex
+          grep -a -q 'com/stoky/kyy/core/StokyCore' /tmp/dex/classes*.dex
+          grep -a -q 'nativeTransact' /tmp/dex/classes*.dex
+      - name: Aktifkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          working-directory: app/android
+          script: bash ../scripts/smoke-release.sh
+      # Draft rilis menunggu tinjauan checklist perangkat/data nyata pada issue #30.
+      - name: Draft rilis
+        if: startsWith(github.ref, 'refs/tags/rilis-')
+        uses: softprops/action-gh-release@v3.1.0
+        with:
+          draft: true
+          generate_release_notes: true
+          body: |
+            ## Catatan migrasi
+            - Buat Backup JSON sebelum memasang versi ini.
+            - Tanda tangan APK release berbeda dari Stoky lama; bila Android menolak pembaruan langsung, ekspor Backup JSON, copot aplikasi lama, pasang APK ini, lalu pulihkan Backup JSON.
+            - Log aktivitas tidak termasuk dalam Backup JSON.
+            ## Catatan OCR dan AI
+            - Periksa nama barang, jumlah, harga, dan total nota sebelum menyimpan hasil OCR/AI. Baris yang ditandai perlu diperiksa manual.
+            - Bila kuota pemeriksaan Gemini habis, baca nota masih dapat memakai Workers AI fallback, tetapi pemeriksaan merek/tipe dapat tidak tersedia.
+            ## Keamanan
+            - Permintaan AI memakai Firebase Anonymous Auth ID token berumur pendek. Rate limit saat ini per UID dan per instance; tinjau batas abuse sebelum distribusi publik luas.
+          name: Stoky ${{ github.ref_name }}
+          files: app/android/app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
+
+  hp-asli:   # Firebase Test Lab (perangkat fisik). Opt-in lewat pesan commit [hp] pada push branch.
+    runs-on: ubuntu-latest
+    needs: android-libs
+    if: github.event_name == 'push' && github.ref_type == 'branch' && contains(github.event.head_commit.message, '[hp]')
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+    steps:
+      - name: Pastikan kunci Test Lab ada
+        run: test -n "$FIREBASE_SA" || { echo "::error::Secret FIREBASE_SA belum diisi"; exit 1; }
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with: { name: jniLibs, path: app/android/app/src/main/jniLibs }
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - name: Siapkan keystore debug untuk Firebase Test Lab
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+      - name: Build APK uji dan APK tes
+        working-directory: app
+        run: |
+          npm ci
+          cp -R android-native/res/. android/app/src/main/res/
+          npx cap sync android
+          cp android-native/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-v24/
+          cd android && chmod +x gradlew && ./gradlew assembleDebug assembleDebugAndroidTest --no-daemon
+      - uses: google-github-actions/auth@v2
+        with: { credentials_json: "${{ secrets.FIREBASE_SA }}" }
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Jalankan di Pixel fisik
+        working-directory: app/android/app/build/outputs/apk
+        run: |
+          gcloud firebase test android run --type instrumentation \
+            --app debug/app-debug.apk --test androidTest/debug/app-debug-androidTest.apk \
+            --device model=oriole,version=33 --timeout 15m \
+            --project "$(echo "$FIREBASE_SA" | python3 -c 'import json,sys;print(json.load(sys.stdin)["project_id"])')"

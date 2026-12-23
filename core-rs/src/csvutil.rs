@@ -1,3 +1,4 @@
+use crate::jsnum::JsTrim;
 use crate::config::{is, rx};
 use fancy_regex::Regex;
 use std::sync::LazyLock;
@@ -24,21 +25,22 @@ pub fn parse_csv_rows(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, S
             i += 1;
             continue;
         }
-        if ch == '"' && value.is_empty() {
+        if ch == '"' && value.js_trim().is_empty() {
+            value.clear();
             quoted = true;
             i += 1;
             continue;
         }
         if ch == delimiter {
-            row.push(value.trim().to_string());
+            row.push(value.js_trim().to_string());
             value.clear();
             i += 1;
             continue;
         }
         if ch == '\n' || ch == '\r' {
-            row.push(value.trim().to_string());
+            row.push(value.js_trim().to_string());
             value.clear();
-            if row.iter().any(|c| !c.trim().is_empty()) {
+            if row.iter().any(|c| !c.js_trim().is_empty()) {
                 rows.push(std::mem::take(&mut row));
             } else {
                 row.clear();
@@ -55,8 +57,8 @@ pub fn parse_csv_rows(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, S
     if quoted {
         return Err("CSV tidak valid: tanda kutip belum ditutup.".to_string());
     }
-    row.push(value.trim().to_string());
-    if row.iter().any(|c| !c.trim().is_empty()) {
+    row.push(value.js_trim().to_string());
+    if row.iter().any(|c| !c.js_trim().is_empty()) {
         rows.push(row);
     }
     Ok(rows)
@@ -93,7 +95,7 @@ static TAIL: LazyLock<Regex> = LazyLock::new(|| rx(r"[. -]+$"));
 static RESERVED: LazyLock<Regex> = LazyLock::new(|| rx(r"(?i)^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$"));
 
 pub fn sanitize_csv_filename(name: Option<&str>) -> String {
-    let base = name.unwrap_or("").trim().to_string();
+    let base = name.unwrap_or("").js_trim().to_string();
     let base = CSV_EXT.replace(&base, "").to_string();
     let base = BAD.replace_all(&base, "-").to_string();
     let base = WS.replace_all(&base, "-").to_string();

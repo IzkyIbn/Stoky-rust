@@ -358,7 +358,7 @@ def finalize_groups(groups, known):
             summary.append(label + (f"total cocok {jsnum.rp(g['total'])} ✓" if s == g["total"] else
                 f"PERIKSA: total nota {jsnum.rp(g['total'])}, hasil baca {jsnum.rp(s)}, selisih {jsnum.rp(abs(g['total'] - s))}"))
         if g["qtyPrinted"]:
-            summary.append(label + ("kuantitas cocok ✓" if q == g["qtyPrinted"] else
+            summary.append(label + ("total kuantitas sesuai; periksa tiap baris" if q == g["qtyPrinted"] else
                 f"PERIKSA: nota mencantumkan {g['qtyPrinted']} item, terbaca {q}"))
         summary.extend(label + n for n in rec["notes"])
         all_items = all_items + g["items"]
@@ -482,6 +482,10 @@ def ai_row_to_item(r, idx):
         flags.append("nama mungkin terpotong: tidak diakhiri mutu (MEETOO / ORI SUPER)")
     if r.get("name_unsure"):
         flags.append("AI ragu pada tulisan nama, cek dengan foto")
+    if r.get("price_unsure"):
+        flags.append("harga belum pasti, cek dengan foto")
+    if not unit and not total:
+        flags.append("harga belum terbaca (0), isi manual atau cek dengan foto")
     brand = " / ".join(phone_brands_in(name))
     sp = split_receipt_name(name)
     return {"sku": f"AI-{idx + 1:03d}", "name": name, "category": detect_category("", name), "brand": brand,
@@ -490,21 +494,53 @@ def ai_row_to_item(r, idx):
             "amounts": amounts, "codes": sp["codes"], "flag": "; ".join(flags)}
 
 
+def _ai_row_key(it):
+    name = re.sub(r"[^a-z0-9]+", " ", it["name"].lower()).strip()
+    return (name, max(1, it["qty"]), max(0, it["buy_price"]), max(0, it["line_total"]))
+
+
+def _rows_qty(rows):
+    return sum(max(1, it["qty"]) for it in rows)
+
+
 def analyze_ai_photos(photos, known):
-    groups, cur, n = [], [], 0
+    groups, cur, raw, n, dropped, kept_keys = [], [], [], 0, 0, []
     for p in (photos if isinstance(photos, list) else []):
         p = p if isinstance(p, dict) else {}
+        # Baris sama pada foto yang bertumpuk dibuang, hanya terhadap foto tepat sebelumnya.
+        budget = {}
+        for k in kept_keys:
+            budget[k] = budget.get(k, 0) + 1
+        kept = []
         for r in (p.get("items") if isinstance(p.get("items"), list) else []):
             it = ai_row_to_item(r, n)
-            if it:
-                cur.append(it)
-                n += 1
+            if not it:
+                continue
+            n += 1
+            raw.append(it)
+            key = _ai_row_key(it)
+            if budget.get(key, 0) > 0:
+                budget[key] -= 1
+                continue
+            kept.append(it)
+        cur.extend(kept)
+        kept_keys = [_ai_row_key(it) for it in kept]
         total = to_int(p.get("printedTotal"))
         if total:
-            groups.append({"items": cur, "total": total, "qtyPrinted": to_int(p.get("printedQty"))})
-            cur = []
+            qty_printed = to_int(p.get("printedQty"))
+            bare = len(raw) - len(cur)
+            undo = bare > 0 and qty_printed > 0 and _rows_qty(raw) == qty_printed and _rows_qty(cur) != qty_printed
+            groups.append({"items": raw if undo else cur, "total": total, "qtyPrinted": qty_printed, "duplicateKept": undo})
+            dropped += 0 if undo else bare
+            cur, raw, kept_keys = [], [], []
     if cur:
         groups.append({"items": cur, "total": 0, "qtyPrinted": 0})
+    kept_notice = any(g.get("duplicateKept") for g in groups)
     res = finalize_groups(groups, known)
     res["items"] = [{**it, "sku": f"AI-{i + 1:03d}"} for i, it in enumerate(res["items"])]
+    res["droppedRows"] = dropped
+    if dropped:
+        res["summary"] += f" · {dropped} baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel)"
+    if kept_notice:
+        res["summary"] += " · PERIKSA: baris kembar antar foto tidak dibuang karena jumlahnya sudah cocok dengan nota"
     return res

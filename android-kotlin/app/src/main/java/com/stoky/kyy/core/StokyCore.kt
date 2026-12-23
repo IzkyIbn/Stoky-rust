@@ -28,6 +28,11 @@ object StokyCore {
     @JvmStatic private external fun nativeStatusOf(item: String, low: Int, safe: Int): String
     @JvmStatic private external fun nativeVersion(unused: String): String
 
+    @JvmStatic private external fun nativeResolveSku(others: String, typed: String, current: String): String
+
+    @JvmStatic private external fun nativeImportCsv(text: String, options: String): String
+    @JvmStatic private external fun nativeMergeImport(items: String, rows: String, options: String): String
+
     class CoreException(message: String) : Exception(message)
 
     private fun unwrap(reply: String): JsonElement {
@@ -35,6 +40,17 @@ object StokyCore {
         obj["err"]?.let { throw CoreException((it as JsonPrimitive).content) }
         return obj["ok"] ?: throw CoreException("Balasan inti tidak valid")
     }
+
+    fun resolveSku(otherSkus: List<String>, typed: String, current: String): String {
+        val others = JsonArray(otherSkus.map { JsonPrimitive(it) }).toString()
+        return (unwrap(nativeResolveSku(others, typed, current)) as JsonPrimitive).content
+    }
+
+    fun importCsv(text: String, low: Int, safe: Int): JsonArray =
+        unwrap(nativeImportCsv(text, "{\"low\":$low,\"safe\":$safe}")) as JsonArray
+
+    fun mergeImport(items: JsonArray, rows: JsonArray, mode: String, low: Int, safe: Int, idBase: Long): JsonObject =
+        unwrap(nativeMergeImport(items.toString(), rows.toString(), "{\"mode\":\"$mode\",\"low\":$low,\"safe\":$safe,\"idBase\":$idBase}")).jsonObject
 
     fun version(): String = nativeVersion("")
     fun csvTemplate(): String = nativeCsvTemplate("")

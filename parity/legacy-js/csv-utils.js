@@ -10,7 +10,7 @@
             else value += ch;
             continue;
           }
-          if (ch === '"' && value.length === 0) { quoted = true; continue; }
+          if (ch === '"' && value.trim() === '') { value = ''; quoted = true; continue; }
           if (ch === delimiter) { row.push(value.trim()); value = ''; continue; }
           if (ch === '\n' || ch === '\r') {
             row.push(value.trim()); value = '';

@@ -1,0 +1,48 @@
+/* Lapisan tampilan modern. Hanya gaya dan gerak; logika tidak disentuh. */
+:root{--spring:cubic-bezier(.2,.9,.25,1.2);--ease:cubic-bezier(.2,.8,.2,1);--ink:#101a3a}
+/* C-01: cincin hias yang tampil sebagai lengkungan gelap di WebView */
+.dash-strip::after{content:none}
+
+/* Kartu nilai aset menjadi fokus Home */
+.kpi-tile:has(#kpiAsset){grid-column:1/-1;order:-1;position:relative;overflow:hidden;color:#fff;border:0;border-radius:22px;padding:20px;
+  background:linear-gradient(135deg,var(--ink),#23357a 58%,#3f63e8);box-shadow:0 16px 34px -16px rgba(47,74,190,.75)}
+.kpi-tile:has(#kpiAsset) :is(.kpi-lbl,.kpi-sub){color:#c9d5ff}
+.kpi-tile:has(#kpiAsset) #kpiAsset{color:#fff;font-size:34px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* kilau sekali saat dibuka, seperti layar HP baru menyala */
+.kpi-tile:has(#kpiAsset)::after{content:"";position:absolute;inset:-40% auto -40% -45%;width:32%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:sheen 1.3s .35s var(--ease) both;pointer-events:none}
+@keyframes sheen{to{left:135%}}
+
+/* Bilah navigasi: penanda meluncur ke tab aktif */
+.bottom-nav{isolation:isolate;border-radius:24px}
+.nav-pill{position:absolute;z-index:-1;left:0;border-radius:18px;background:linear-gradient(135deg,#2f4fd6,#4f78ff);
+  box-shadow:0 8px 18px -8px rgba(65,105,245,.8);transition:transform .42s var(--spring),width .3s var(--ease)}
+.bottom-nav.has-pill .m-tab.active{background:transparent;border-color:transparent;box-shadow:none;color:#fff}
+.bottom-nav .m-tab svg{transition:transform .35s var(--spring)}
+.bottom-nav .m-tab.active svg{transform:translateY(-2px) scale(1.14)}
+
+/* Sentuhan terasa */
+:is(.btn,.ico-btn,.step-btn,.filter-option,.stock-filter,.kpi-tile,.m-tab){transition:transform .18s var(--spring),background-color .2s,box-shadow .2s,border-color .2s}
+:is(.btn,.ico-btn,.step-btn,.filter-option,.stock-filter,.kpi-tile):not(:disabled):active{transform:scale(.94)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:is(.btn,.stock-filter,.filter-option){border-radius:999px}
+
+/* Batang kesehatan stok tumbuh */
+:is(#segOk,#segLow,#segOut,.bar-fill){transition:width .8s var(--ease)}
+.bar-fill{transform-origin:left;animation:grow .7s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}}
+
+/* Dialog naik dari bawah di HP */
+@media (max-width:700px){
+  .backdrop{align-items:flex-end;padding:0}
+  .backdrop .modal{width:100%;max-width:none;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom,0)}
+  .backdrop.open .modal{animation:sheet .45s var(--ease) both}
+}
+@keyframes sheet{from{transform:translateY(100%)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+.kpi-tile:has(#kpiAsset) #kpiAsset{color:#fff!important}
+.kpi-tile:has(#kpiLow){grid-column:1/-1}
+.gl{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}

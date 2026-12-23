@@ -1,4 +1,5 @@
 //! Port parser nota (06a) dan jalur AI (06b). Murni, tanpa I/O; paritas diuji terhadap kode JS asli.
+use crate::jsnum::JsTrim;
 use crate::category::detect_category;
 use crate::config::{is, part_brands_in, phone_brands_in, rx};
 use crate::jsnum::{js_round, number, rp, truthy};
@@ -9,7 +10,7 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
-const KEYWORDS: &str = "LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD|BATERAI|BATRE|BATTERY|FLEX|FLEXIBLE|PAPAN|TOMBOL|KONEKTOR|KAMERA|SPEAKER|BUZZER|MIC|HOUSING|BACKDOOR|TUTUP|ANTENA|SENSOR|KACA|CASING|FRAME|SOKET|VIBRATOR|CHARGER|KABEL";
+const KEYWORDS: &str = "LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD|BATERAI|BATRE|BATTERY|FLEX|FLEXIBLE|FLEXI|PAPAN|TOMBOL|KONEKTOR|KAMERA|SPEAKER|BUZZER|MIC|HOUSING|BACKDOOR|TUTUP|ANTENA|SENSOR|KACA|CASING|FRAME|SOKET|VIBRATOR|CHARGER|KABEL";
 
 static START: LazyLock<Regex> = LazyLock::new(|| rx(&format!(r"(?i)^[^A-Za-z0-9]*(?:(\d{{1,2}})[^A-Za-z0-9]*)?({})(?![A-Za-z])", KEYWORDS)));
 static SKIP: LazyLock<Regex> = LazyLock::new(|| {
@@ -39,12 +40,12 @@ re!(ORI_NOISE, r"(?i)\b(ORI|OG)(?:\s+(?:[:;!|,=.]+|[A-Za-z]{1,2}\d{0,3}\.?|\d{1,
 re!(NOISE1, r"\s+[:;!|,=]+(?=\s|$)");
 re!(NOISE2, r"\s\d{1,3}\.(?=\s|$)");
 re!(LCDTS, r"(?i)^(?:LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD)[^A-Za-z]*[T7]S\b");
-re!(EDGE, r"^[\s|,:;.\-=]+|[\s|,:;.\-=]+$");
+re!(EDGE, r"^[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+|[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+$");
 re!(BLACK, r"(?i)\bBLACK\b");
 re!(QUAL, r"(?i)MEETOO|ORI\s+SUPER|OG\s+SUPER|ORI\s+120\s*%");
 re!(CODES, r"/(\d{4,6})");
 re!(KEY_LCDTS, r"\bLCD\s*\+?\s*TS\b");
-re!(KEY_SPLIT, r"\b([A-Z]{1,3})[\s-]+([A-Z0-9]*\d[A-Z0-9]*)\b");
+re!(KEY_SPLIT, r"\b([A-Z]{1,3})[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}-]+([A-Z0-9]*\d[A-Z0-9]*)\b");
 re!(KEY_NON, r"[^A-Z0-9]+");
 re!(X_ONE, r"^[xX×](\d{1,2})$");
 re!(X_ALONE, r"^[xX×]$");
@@ -59,8 +60,8 @@ re!(AI_NUM, r"^\d{1,3}\s*[.)]\s+(?=\S)");
 re!(AI_X, r"(?i)\s+x\s?\d{1,2}$");
 re!(AI_RP, r"(?i)\s+Rp\.?\s*[\d.,]+$");
 re!(AI_LCDTS, r"(?i)^LCD\s*\+?\s*TS\b");
-re!(AI_TAIL, r"[\s|,:;.\-=]+$");
-re!(AI_HEAD, r"^[\s|,:;.\-=]+");
+re!(AI_TAIL, r"[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+$");
+re!(AI_HEAD, r"^[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}|,:;.\-=]+");
 re!(AI_QEND, r"(?i)(?:MEETOO|ORI\s+SUPER|OG\s+SUPER|ORI\s+120\s*%[^/]*)(?:\s*/\s*\d+)*\s*$");
 re!(AI_LCDTS_START, r"(?i)^LCD\+TS\b");
 
@@ -123,11 +124,15 @@ pub struct Group {
     pub items: Vec<Line>,
     pub total: i64,
     pub qty_printed: i64,
+    #[serde(rename = "duplicateKept", default, skip_serializing_if = "Option::is_none")]
+    pub duplicate_kept: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Analysis {
     pub items: Vec<Line>,
+    #[serde(rename = "droppedRows", default, skip_serializing_if = "Option::is_none")]
+    pub dropped_rows: Option<usize>,
     pub groups: Vec<Group>,
     pub summary: String,
 }
@@ -204,7 +209,7 @@ pub fn clean_receipt_name(raw: &str) -> String {
         }
     }
     name = rep(&LCDTS, &name, "LCD+TS");
-    name = rep(&EDGE, &name, "").trim().to_string();
+    name = rep(&EDGE, &name, "").js_trim().to_string();
     rep(&WS, &fix_model_tokens(&normalize_quality(&name)), " ")
 }
 
@@ -218,8 +223,8 @@ pub struct Split {
 
 pub fn split_receipt_name(name: &str) -> Split {
     let (head, tail) = match first(&BLACK, name) {
-        Some(m) => (name[..m.start()].trim().to_string(), name[m.start()..].to_string()),
-        None => (name.trim().to_string(), String::new()),
+        Some(m) => (name[..m.start()].js_trim().to_string(), name[m.start()..].to_string()),
+        None => (name.js_trim().to_string(), String::new()),
     };
     let qual = first(&QUAL, &tail).map(|m| rep(&WS, &m.as_str().to_uppercase(), " ")).unwrap_or_default();
     let codes = CODES
@@ -249,10 +254,10 @@ pub fn dice_sim(a: &str, b: &str) -> f64 {
 
 pub fn stock_name_key(name: &str) -> String {
     let nfkd: String = name.nfkd().filter(|c| !('\u{0300}'..='\u{036f}').contains(c)).collect();
-    let s = nfkd.to_uppercase().trim().to_string();
+    let s = nfkd.to_uppercase().js_trim().to_string();
     let s = rep(&KEY_LCDTS, &s, "LCDTS");
     let s = rep(&KEY_SPLIT, &s, "${1}${2}");
-    rep(&WS, &rep(&KEY_NON, &s, " "), " ").trim().to_string()
+    rep(&WS, &rep(&KEY_NON, &s, " "), " ").js_trim().to_string()
 }
 
 // ------------------------------------------------------------------ pencocokan stok
@@ -508,7 +513,7 @@ pub fn parse_receipt_block(lines: &[String], idx: usize) -> Line {
 pub fn detect_receipt_items(raw: &str) -> Vec<Line> {
     let rows: Vec<String> = raw
         .split('\n')
-        .map(|x| rep(&WS, &x.replace('|', " "), " ").trim().to_string())
+        .map(|x| rep(&WS, &x.replace('|', " "), " ").js_trim().to_string())
         .filter(|x| !x.is_empty())
         .collect();
     let mut blocks: Vec<Vec<String>> = Vec::new();
@@ -639,7 +644,7 @@ pub fn finalize_groups(mut groups: Vec<Group>, known: &Value) -> Analysis {
         }
         if g.qty_printed != 0 {
             summary.push(if q == g.qty_printed {
-                format!("{}kuantitas cocok ✓", label)
+                format!("{}total kuantitas sesuai; periksa tiap baris", label)
             } else {
                 format!("{}PERIKSA: nota mencantumkan {} item, terbaca {}", label, g.qty_printed, q)
             });
@@ -689,7 +694,7 @@ pub fn finalize_groups(mut groups: Vec<Group>, known: &Value) -> Analysis {
         format!("jumlah harga {}", rp(sum_lines(&all) as f64)),
     ];
     parts.extend(summary);
-    Analysis { items: all, groups, summary: parts.join(" · ") }
+    Analysis { items: all, dropped_rows: None, groups, summary: parts.join(" · ") }
 }
 
 pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
@@ -705,7 +710,7 @@ pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
         }
     }
     parts.push(buf.join("\n"));
-    let mut photos: Vec<String> = parts.iter().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+    let mut photos: Vec<String> = parts.iter().map(|s| s.js_trim().to_string()).filter(|s| !s.is_empty()).collect();
     if photos.is_empty() {
         photos.push(raw.to_string());
     }
@@ -715,11 +720,11 @@ pub fn analyze_receipt_text(raw: &str, known: &Value) -> Analysis {
         cur.extend(detect_receipt_items(p));
         let totals = printed_totals(p);
         if !totals.is_empty() {
-            groups.push(Group { items: std::mem::take(&mut cur), total: totals.iter().sum(), qty_printed: printed_qtys(p).iter().sum() });
+            groups.push(Group { items: std::mem::take(&mut cur), total: totals.iter().sum(), qty_printed: printed_qtys(p).iter().sum(), duplicate_kept: None });
         }
     }
     if !cur.is_empty() {
-        groups.push(Group { items: cur, total: 0, qty_printed: 0 });
+        groups.push(Group { items: cur, total: 0, qty_printed: 0, duplicate_kept: None });
     }
     finalize_groups(groups, known)
 }
@@ -733,7 +738,7 @@ pub struct Candidate {
 }
 
 pub fn score_ocr_candidate(text: &str, known: &Value, engine_confidence: f64) -> Candidate {
-    let source = text.trim().to_string();
+    let source = text.js_trim().to_string();
     let a = analyze_receipt_text(&source, known);
     let mut score = (source.chars().count().min(1200) as f64) * 0.015;
     for it in &a.items {
@@ -771,11 +776,11 @@ pub fn score_ocr_candidate(text: &str, known: &Value, engine_confidence: f64) ->
 pub fn clean_ai_name(raw: Option<&str>) -> String {
     let mut s = raw.unwrap_or("").to_string();
     s = rep(&AI_ODD, &s, " ");
-    s = rep(&WS, &s, " ").trim().to_string();
+    s = rep(&WS, &s, " ").js_trim().to_string();
     s = rep(&AI_NUM, &s, "");
     for _ in 0..3 {
         s = rep(&AI_X, &s, "");
-        s = rep(&AI_RP, &s, "").trim().to_string();
+        s = rep(&AI_RP, &s, "").js_trim().to_string();
     }
     s = rep(&AI_LCDTS, &s, "LCD+TS");
     s = rep(&AI_TAIL, &s, "");
@@ -837,6 +842,12 @@ pub fn ai_row_to_item(r: &Value, idx: usize) -> Option<Line> {
     if truthy(r.get("name_unsure")) {
         flags.push("AI ragu pada tulisan nama, cek dengan foto".into());
     }
+    if truthy(r.get("price_unsure")) {
+        flags.push("harga belum pasti, cek dengan foto".into());
+    }
+    if unit == 0 && total == 0 {
+        flags.push("harga belum terbaca (0), isi manual atau cek dengan foto".into());
+    }
     let brand = phone_brands_in(&name).join(" / ");
     let sp = split_receipt_name(&name);
     Some(Line {
@@ -859,32 +870,76 @@ pub fn ai_row_to_item(r: &Value, idx: usize) -> Option<Line> {
     })
 }
 
+fn ai_row_key(it: &Line) -> (String, i64, i64, i64) {
+    let mut name = String::new();
+    for c in it.name.to_lowercase().chars() {
+        if c.is_ascii_lowercase() || c.is_ascii_digit() {
+            name.push(c);
+        } else if !name.ends_with(' ') {
+            name.push(' ');
+        }
+    }
+    (name.js_trim().to_string(), it.qty.max(1), it.buy_price.max(0), it.line_total.max(0))
+}
+
+fn rows_qty(rows: &[Line]) -> i64 {
+    rows.iter().map(|i| i.qty.max(1)).sum()
+}
+
 pub fn analyze_ai_photos(photos: &Value, known: &Value) -> Analysis {
     let mut groups: Vec<Group> = Vec::new();
     let mut cur: Vec<Line> = Vec::new();
+    let mut raw: Vec<Line> = Vec::new();
+    let mut kept_keys: Vec<(String, i64, i64, i64)> = Vec::new();
+    let mut dropped = 0usize;
     let mut n = 0usize;
     if let Some(arr) = photos.as_array() {
         for p in arr {
+            // Baris sama pada foto yang bertumpuk dibuang, hanya terhadap foto tepat sebelumnya.
+            let mut budget = std::mem::take(&mut kept_keys);
             if let Some(rows) = p.get("items").and_then(|v| v.as_array()) {
                 for r in rows {
-                    if let Some(it) = ai_row_to_item(r, n) {
-                        cur.push(it);
-                        n += 1;
+                    let Some(it) = ai_row_to_item(r, n) else { continue };
+                    n += 1;
+                    raw.push(it.clone());
+                    let key = ai_row_key(&it);
+                    if let Some(pos) = budget.iter().position(|k| *k == key) {
+                        budget.remove(pos);
+                        continue;
                     }
+                    kept_keys.push(key);
+                    cur.push(it);
                 }
             }
             let total = to_int(p.get("printedTotal"));
             if total != 0 {
-                groups.push(Group { items: std::mem::take(&mut cur), total, qty_printed: to_int(p.get("printedQty")) });
+                let qty_printed = to_int(p.get("printedQty"));
+                let bare = raw.len() - cur.len();
+                let undo = bare > 0 && qty_printed > 0 && rows_qty(&raw) == qty_printed && rows_qty(&cur) != qty_printed;
+                let all = std::mem::take(&mut raw);
+                let kept = std::mem::take(&mut cur);
+                groups.push(Group { items: if undo { all } else { kept }, total, qty_printed, duplicate_kept: Some(undo) });
+                if !undo {
+                    dropped += bare;
+                }
+                kept_keys.clear();
             }
         }
     }
     if !cur.is_empty() {
-        groups.push(Group { items: cur, total: 0, qty_printed: 0 });
+        groups.push(Group { items: cur, total: 0, qty_printed: 0, duplicate_kept: None });
     }
+    let kept_notice = groups.iter().any(|g| g.duplicate_kept == Some(true));
     let mut res = finalize_groups(groups, known);
     for (i, it) in res.items.iter_mut().enumerate() {
         it.sku = format!("AI-{:03}", i + 1);
+    }
+    res.dropped_rows = Some(dropped);
+    if dropped > 0 {
+        res.summary = format!("{} · {} baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel)", res.summary, dropped);
+    }
+    if kept_notice {
+        res.summary = format!("{} · PERIKSA: baris kembar antar foto tidak dibuang karena jumlahnya sudah cocok dengan nota", res.summary);
     }
     res
 }

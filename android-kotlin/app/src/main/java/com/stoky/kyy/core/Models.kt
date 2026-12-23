@@ -39,4 +39,7 @@ data class ReceiptLine(
 data class ReceiptGroup(val items: List<ReceiptLine>, val total: Long, val qtyPrinted: Long)
 
 @Serializable
-data class ReceiptAnalysis(val items: List<ReceiptLine>, val groups: List<ReceiptGroup>, val summary: String)
+data class ReceiptAnalysis(
+    val items: List<ReceiptLine>, val groups: List<ReceiptGroup>, val summary: String,
+    val droppedRows: Int = 0,
+)

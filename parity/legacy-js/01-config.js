@@ -11,23 +11,36 @@
       const STOCK_SETTINGS_DEFAULT = { low: 3, safe: 6 };
 
       // Alamat Worker AI dipasang tetap di sini: pengguna tidak perlu mengisi pengaturan apa pun.
-      // AI_APP_TOKEN hanya perlu diisi bila suatu hari Secret APP_TOKEN diaktifkan di Worker (saat ini tidak dipakai).
       const AI_ENDPOINT = 'https://divine-river-db90.ibnusholeh152.workers.dev/analyze';
-      const AI_APP_TOKEN = '';
+      // Firebase Web API key adalah konfigurasi publik. Worker tetap memvalidasi ID token Firebase
+      // berumur pendek sebelum menggunakan kuota AI; API key ini bukan rahasia atau kontrol akses.
+      const FIREBASE_PROJECT_ID = 'stoky-ff1be';
+      const FIREBASE_AUTH_API_KEY = 'AIzaSyBt_TYYKbqP5f1DuetGBOj30uUa5NpdNro';
 
       const CATS = ['LCD', 'Baterai', 'Fleksibel', 'Papan Cas', 'Tombol Luar', 'Aksesoris', 'Lainnya'];
       // Merek HP kompatibilitas dipisahkan dari merek/pabrikan sparepart.
       const PHONE_BRAND_ALIASES = [
         ['Oppo', /\boppo\b/i], ['Vivo', /\bvivo\b/i], ['Realme', /real\s*me|relme|relmer/i],
-        ['Xiaomi', /xiaomi|redmi|poco/i], ['Samsung', /samsung|galaxy/i], ['Infinix', /infinix/i],
-        ['iPhone', /iphone|apple/i], ['Tecno', /\btecno\b/i], ['itel', /\bitel\b/i],
-        ['Huawei', /huawei|honor/i], ['Asus', /\basus\b|zenfone|rog phone/i], ['Lenovo', /lenovo|legion phone/i],
-        ['Motorola', /motorola|moto\s*[gex]/i], ['Nokia', /\bnokia\b/i], ['Sony', /sony|xperia/i], ['Google Pixel', /google pixel|pixel\s*[0-9]/i]
+        ['Xiaomi', /xiaomi|redmi|\bpoco\b|pocophone/i], ['Samsung', /samsung|galaxy/i], ['Infinix', /infinix/i],
+        ['iPhone', /iphone|\bapple\b/i], ['Tecno', /\btecno\b/i], ['itel', /\bitel\b/i],
+        ['Huawei', /huawei|honor/i], ['Asus', /\basus\b|zenfone|rog phone/i], ['Lenovo', /lenovo|\blegion\b|legion duel/i],
+        ['Motorola', /motorola|\bmoto\b|moto\s*[gexz]\s*\d/i], ['Nokia', /\bnokia\b/i], ['Sony', /sony|xperia/i], ['Google Pixel', /google pixel|pixel\s*[0-9]/i]
       ];
       const PART_BRAND_ALIASES = [
         ['Black Meetoo', /black\s*meetoo|\bmeetoo\b/i], ['ORI Super', /\bori\s*super\b/i], ['ORI 120%', /\bori\s*120\s*%/i]
       ];
       const BRANDS = PHONE_BRAND_ALIASES.map(([brand]) => brand);
+      // Pencocokan merek tidak boleh peduli huruf besar/kecil. Pengguna wajar menulis "itel", "Itel", atau
+      // "ITEL", dan filter merek tetap harus menemukan barangnya. Ejaan yang ditampilkan selalu mengikuti
+      // daftar resmi di atas, sedangkan merek di luar daftar dibiarkan apa adanya.
+      const brandKey = value => String(value == null ? '' : value).trim().toLocaleLowerCase('id-ID');
+      const BRAND_LOOKUP = new Map(PHONE_BRAND_ALIASES.map(([brand]) => [brandKey(brand), brand]));
+      const PART_BRAND_LOOKUP = new Map(PART_BRAND_ALIASES.map(([brand]) => [brandKey(brand), brand]));
+      const canonicalBrand = (value, part) => {
+        const raw = String(value == null ? '' : value).trim();
+        if (!raw) return '';
+        return (part ? PART_BRAND_LOOKUP : BRAND_LOOKUP).get(brandKey(raw)) || raw;
+      };
       const SEED = [
         { id: '1', sku: 'LCD-101', name: 'LCD Oppo A57 / A17 / A77s', category: 'LCD', brand: 'Oppo', qty: 8, min_qty: 3, buy_price: 135000, sell_price: 220000, notes: 'OG' },
         { id: '2', sku: 'LCD-102', name: 'LCD Vivo Y03 / Y17s / Y18', category: 'LCD', brand: 'Vivo', qty: 2, min_qty: 3, buy_price: 120000, sell_price: 200000, notes: 'Incell' },

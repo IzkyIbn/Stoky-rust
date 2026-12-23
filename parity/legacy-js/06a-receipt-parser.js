@@ -5,7 +5,7 @@
 // Selain mem-parsing, modul ini: memperbaiki salah baca OCR yang aman, mencocokkan dengan nama yang sudah
 // ada di stok, memeriksa hitungan per nota (bukan global), dan memberi tanda pada baris yang meragukan.
 
-const RECEIPT_KEYWORDS = 'LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD|BATERAI|BATRE|BATTERY|FLEX|FLEXIBLE|PAPAN|TOMBOL|KONEKTOR|KAMERA|SPEAKER|BUZZER|MIC|HOUSING|BACKDOOR|TUTUP|ANTENA|SENSOR|KACA|CASING|FRAME|SOKET|VIBRATOR|CHARGER|KABEL';
+const RECEIPT_KEYWORDS = 'LCD|1CD|LC0|LCO|ICD|UCD|LED|LGD|BATERAI|BATRE|BATTERY|FLEX|FLEXIBLE|FLEXI|PAPAN|TOMBOL|KONEKTOR|KAMERA|SPEAKER|BUZZER|MIC|HOUSING|BACKDOOR|TUTUP|ANTENA|SENSOR|KACA|CASING|FRAME|SOKET|VIBRATOR|CHARGER|KABEL';
 const RECEIPT_START = new RegExp('^[^A-Za-z0-9]*(?:(\\d{1,2})[^A-Za-z0-9]*)?(' + RECEIPT_KEYWORDS + ')(?![A-Za-z])', 'i');
 const RECEIPT_SKIP = /^[^A-Za-z0-9]*(tot\w*|subtotal|grand|jumlah|tunai|cash|kembali|diskon|ppn|pembayaran|terima kasih|daftar item|no\s+item|item\s|qty|harga)/i;
 const RECEIPT_TERM = /\bBLACK(?:\s+BLACK)?(?:\s+UNIVERSAL)?\s+(?:ORI(?:\s+SUPER)?|OG\s+SUPER|MEETOO)(?:\s*\/\s*\d+(?:\s*\/\s*\d+)*)?/i;
@@ -225,7 +225,7 @@ const finalizeReceiptGroups = (groups, knownNames) => {
     const label = groups.filter(x => x.items.length).length > 1 ? `Nota ${gi + 1}: ` : '';
     const sum = sumLines(g.items), q = g.items.reduce((s, i) => s + i.qty, 0);
     if (g.total) summary.push(`${label}${sum === g.total ? `total cocok ${rp(g.total)} ✓` : `PERIKSA: total nota ${rp(g.total)}, hasil baca ${rp(sum)}, selisih ${rp(Math.abs(g.total - sum))}`}`);
-    if (g.qtyPrinted) summary.push(`${label}${q === g.qtyPrinted ? 'kuantitas cocok ✓' : `PERIKSA: nota mencantumkan ${g.qtyPrinted} item, terbaca ${q}`}`);
+    if (g.qtyPrinted) summary.push(`${label}${q === g.qtyPrinted ? 'total kuantitas sesuai; periksa tiap baris' : `PERIKSA: nota mencantumkan ${g.qtyPrinted} item, terbaca ${q}`}`);
     rec.notes.forEach(n => summary.push(`${label}${n}`));
     all = all.concat(g.items);
   });
@@ -268,7 +268,7 @@ const analyzeReceiptText = (raw, knownNames) => {
 const getReceiptCheck = (raw, parsed) => {
   const text = String(raw || ''); const totalQty = parsed.reduce((s, i) => s + (Number(i.qty) || 0), 0);
   const checks = [`${parsed.length} baris barang`, `kuantitas ${totalQty}`, `jumlah harga ${rp(sumLines(parsed))}`];
-  const pq = printedQtysOf(text); if (pq.length) { const q = pq.reduce((a, b) => a + b, 0); checks.push(q === totalQty ? 'kuantitas cocok' : `PERIKSA: nota mencantumkan ${q} item`); }
+  const pq = printedQtysOf(text); if (pq.length) { const q = pq.reduce((a, b) => a + b, 0); checks.push(q === totalQty ? 'total kuantitas sesuai; periksa tiap baris' : `PERIKSA: nota mencantumkan ${q} item`); }
   const pt = printedTotalsOf(text); if (pt.length) { const t = pt.reduce((a, b) => a + b, 0), s = sumLines(parsed); checks.push(t === s ? 'total cocok dengan nota ✓' : `PERIKSA: total nota ${rp(t)}, selisih ${rp(Math.abs(t - s))}`); }
   const noPrice = parsed.filter(i => !i.buy_price).length; if (noPrice) checks.push(`${noPrice} baris tanpa harga`);
   return checks.join(' · ');

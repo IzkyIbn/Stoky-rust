@@ -1,0 +1,81 @@
+﻿SKU,Nama,Kategori,Merek HP,Merek Part,Stok,Menipis ≤,Aman ≥,Modal,Jual
+SKU-001,Fleksibel Redmi 10,Fleksibel,Redmi,,3,2,6,40500,80900
+SKU-002,LCD Oppo A5S,LCD,Oppo,,4,2,6,41000,81800
+SKU-003,LCD Vivo Y12,LCD,Vivo,Black Meetoo,5,2,6,41500,82700
+SKU-004,Baterai Xiaomi Redmi 9A,Baterai,Xiaomi,,6,2,6,42000,83600
+SKU-005,LCD Realme C15,LCD,Realme,,2,2,6,42500,84500
+SKU-006,Touchscreen Samsung A12,LCD,Samsung,Black Meetoo,3,2,6,43000,85400
+SKU-007,LCD Oppo A3S,LCD,Oppo,,4,2,6,43500,86300
+SKU-008,Baterai Vivo Y15,Baterai,Vivo,,5,2,6,44000,87200
+SKU-009,LCD Xiaomi Redmi 8,LCD,Xiaomi,Black Meetoo,6,2,6,44500,88100
+SKU-010,Fleksibel Vivo Y91,Fleksibel,Vivo,,2,2,6,45000,89000
+SKU-011,Fleksibel Redmi 10,Fleksibel,Redmi,,3,2,6,45500,89900
+SKU-012,LCD Oppo A5S,LCD,Oppo,Black Meetoo,4,2,6,46000,90800
+SKU-013,LCD Vivo Y12,LCD,Vivo,,5,2,6,46500,91700
+SKU-014,Baterai Xiaomi Redmi 9A,Baterai,Xiaomi,,6,2,6,47000,92600
+SKU-015,LCD Realme C15,LCD,Realme,Black Meetoo,2,2,6,47500,93500
+SKU-016,Touchscreen Samsung A12,LCD,Samsung,,3,2,6,48000,94400
+SKU-017,LCD Oppo A3S,LCD,Oppo,,4,2,6,48500,95300
+SKU-018,Baterai Vivo Y15,Baterai,Vivo,Black Meetoo,5,2,6,49000,96200
+SKU-019,LCD Xiaomi Redmi 8,LCD,Xiaomi,,6,2,6,49500,97100
+SKU-020,Fleksibel Vivo Y91,Fleksibel,Vivo,,2,2,6,50000,98000
+SKU-021,Fleksibel Redmi 10,Fleksibel,Redmi,Black Meetoo,3,2,6,50500,98900
+SKU-022,LCD Oppo A5S,LCD,Oppo,,4,2,6,51000,99800
+SKU-023,LCD Vivo Y12,LCD,Vivo,,5,2,6,51500,100700
+SKU-024,Baterai Xiaomi Redmi 9A,Baterai,Xiaomi,Black Meetoo,6,2,6,52000,101600
+SKU-025,LCD Realme C15,LCD,Realme,,2,2,6,52500,102500
+SKU-026,Touchscreen Samsung A12,LCD,Samsung,,3,2,6,53000,103400
+SKU-027,LCD Oppo A3S,LCD,Oppo,Black Meetoo,4,2,6,53500,104300
+SKU-028,Baterai Vivo Y15,Baterai,Vivo,,5,2,6,54000,105200
+SKU-029,LCD Xiaomi Redmi 8,LCD,Xiaomi,,6,2,6,54500,106100
+SKU-030,Fleksibel Vivo Y91,Fleksibel,Vivo,Black Meetoo,2,2,6,55000,107000
+SKU-031,Fleksibel Redmi 10,Fleksibel,Redmi,,3,2,6,55500,107900
+SKU-032,LCD Oppo A5S,LCD,Oppo,,4,2,6,56000,108800
+SKU-033,LCD Vivo Y12,LCD,Vivo,Black Meetoo,5,2,6,56500,109700
+SKU-034,Baterai Xiaomi Redmi 9A,Baterai,Xiaomi,,6,2,6,57000,110600
+SKU-035,LCD Realme C15,LCD,Realme,,2,2,6,57500,111500
+SKU-036,Touchscreen Samsung A12,LCD,Samsung,Black Meetoo,3,2,6,58000,112400
+SKU-037,LCD Oppo A3S,LCD,Oppo,,4,2,6,58500,113300
+SKU-038,Baterai Vivo Y15,Baterai,Vivo,,5,2,6,59000,114200
+SKU-039,LCD Xiaomi Redmi 8,LCD,Xiaomi,Black Meetoo,6,2,6,59500,115100
+SKU-040,Fleksibel Vivo Y91,Fleksibel,Vivo,,2,2,6,60000,116000
+SKU-041,Fleksibel Redmi 10,Fleksibel,Redmi,,3,2,6,60500,116900
+SKU-042,LCD Oppo A5S,LCD,Oppo,Black Meetoo,4,2,6,61000,117800
+SKU-043,LCD Vivo Y12,LCD,Vivo,,5,2,6,61500,118700
+SKU-044,Fleksibel Vivo Y91,Fleksibel,Vivo,,1,2,6,0,90000
+SKU-045,Fleksibel Redmi 10,Fleksibel,Xiaomi,,2,2,6,0,110000
+SKU-070,Fleksibel Vivo Y91,Fleksibel,Vivo,,3,2,6,4000,90000
+SKU-071,Fleksibel Redmi 10,Fleksibel,Xiaomi,,4,2,6,5000,110000
+SKU-001,LCD Nota Baru 1,LCD,Oppo,,2,2,6,55000,99000
+SKU-002,LCD Nota Baru 2,LCD,Oppo,,2,2,6,55000,99000
+SKU-003,LCD Nota Baru 3,LCD,Oppo,,2,2,6,55000,99000
+SKU-004,LCD Nota Baru 4,LCD,Oppo,,2,2,6,55000,99000
+SKU-005,LCD Nota Baru 5,LCD,Oppo,,2,2,6,55000,99000
+SKU-006,LCD Nota Baru 6,LCD,Oppo,,2,2,6,55000,99000
+SKU-007,LCD Nota Baru 7,LCD,Oppo,,2,2,6,55000,99000
+SKU-008,LCD Nota Baru 8,LCD,Oppo,,2,2,6,55000,99000
+SKU-009,LCD Nota Baru 9,LCD,Oppo,,2,2,6,55000,99000
+SKU-010,LCD Nota Baru 10,LCD,Oppo,,2,2,6,55000,99000
+SKU-011,LCD Nota Baru 11,LCD,Oppo,,2,2,6,55000,99000
+SKU-012,LCD Nota Baru 12,LCD,Oppo,,2,2,6,55000,99000
+SKU-013,LCD Nota Baru 13,LCD,Oppo,,2,2,6,55000,99000
+SKU-014,LCD Nota Baru 14,LCD,Oppo,,2,2,6,55000,99000
+SKU-015,LCD Nota Baru 15,LCD,Oppo,,2,2,6,55000,99000
+SKU-016,LCD Nota Baru 16,LCD,Oppo,,2,2,6,55000,99000
+SKU-017,LCD Nota Baru 17,LCD,Oppo,,2,2,6,55000,99000
+SKU-018,LCD Nota Baru 18,LCD,Oppo,,2,2,6,55000,99000
+SKU-019,LCD Nota Baru 19,LCD,Oppo,,2,2,6,55000,99000
+SKU-020,LCD Nota Baru 20,LCD,Oppo,,2,2,6,55000,99000
+SKU-021,LCD Nota Baru 21,LCD,Oppo,,2,2,6,55000,99000
+SKU-022,LCD Nota Baru 22,LCD,Oppo,,2,2,6,55000,99000
+SKU-023,LCD Nota Baru 23,LCD,Oppo,,2,2,6,55000,99000
+SKU-024,LCD Nota Baru 24,LCD,Oppo,,2,2,6,55000,99000
+SKU-025,LCD Nota Baru 25,LCD,Oppo,,2,2,6,55000,99000
+SKU-026,LCD Nota Baru 26,LCD,Oppo,,2,2,6,55000,99000
+SKU-027,LCD Nota Baru 27,LCD,Oppo,,2,2,6,55000,99000
+SKU-028,LCD Nota Baru 28,LCD,Oppo,,2,2,6,55000,99000
+SKU-029,LCD Nota Baru 29,LCD,Oppo,,2,2,6,55000,99000
+SKU-030,LCD Nota Baru 30,LCD,Oppo,,2,2,6,55000,99000
+SKU-031,LCD Nota Baru 31,LCD,Oppo,,2,2,6,55000,99000
+SKU-032,LCD Nota Baru 32,LCD,Oppo,,2,2,6,55000,99000
+SKU-033,LCD Nota Baru 33,LCD,Oppo,,2,2,6,55000,99000

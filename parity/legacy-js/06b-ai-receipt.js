@@ -17,6 +17,17 @@ const cleanAiName = raw => {
 
 const toInt = v => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
 
+// Kunci baris dipakai untuk mengenali baris yang sama terbaca dua kali dari foto yang bertumpuk:
+// nama yang sudah dinormalkan + qty + harga satuan + jumlah baris. Harga ikut dibandingkan supaya baris
+// yang kebetulan bernama sama tetapi beda harga tidak ikut dibuang.
+const aiRowKey = it => [
+  String((it && it.name) || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(),
+  Math.max(1, Number(it && it.qty) || 1),
+  Math.max(0, Number(it && it.buy_price) || 0),
+  Math.max(0, Number(it && it.line_total) || 0)
+].join('|');
+const aiRowsQty = rows => rows.reduce((sum, it) => sum + Math.max(1, Number(it && it.qty) || 1), 0);
+
 // Satu baris dari Worker ({ name, qty, buy_price, line_total, price_kind }) -> baris pratinjau.
 const aiRowToItem = (r, idx) => {
   const name = cleanAiName(r && r.name);
@@ -31,6 +42,8 @@ const aiRowToItem = (r, idx) => {
   const flags = [];
   if (/^LCD\+TS\b/i.test(name) && !AI_QUALITY_END.test(name)) flags.push('nama mungkin terpotong: tidak diakhiri mutu (MEETOO / ORI SUPER)');
   if (r && r.name_unsure) flags.push('AI ragu pada tulisan nama, cek dengan foto');
+  if (r && r.price_unsure) flags.push('harga belum pasti, cek dengan foto');
+  if (!unit && !total) flags.push('harga belum terbaca (0), isi manual atau cek dengan foto');
   const brand = PHONE_BRAND_ALIASES.filter(([, re]) => re.test(name)).map(([b]) => b).join(' / ');
   const part_brand = PART_BRAND_ALIASES.filter(([, re]) => re.test(name)).map(([b]) => b).join(' / ');
   const sp = splitReceiptName(name);
@@ -40,14 +53,42 @@ const aiRowToItem = (r, idx) => {
 // photos = [{ printedTotal, printedQty, items: [...] }] sesuai urutan foto. Satu nota bisa terbagi di beberapa foto:
 // baris dikumpulkan sampai ada foto yang memuat "Total", lalu nota itu diperiksa sendiri (sama seperti jalur OCR).
 const analyzeAiPhotos = (photos, knownNames) => {
-  const groups = []; let cur = []; let n = 0;
+  const groups = []; let cur = [], raw = [], n = 0, droppedRows = 0, keptKeys = 0;
   (Array.isArray(photos) ? photos : []).forEach(p => {
-    (p && Array.isArray(p.items) ? p.items : []).forEach(r => { const it = aiRowToItem(r, n); if (it) { cur.push(it); n++; } });
+    const list = p && Array.isArray(p.items) ? p.items : [];
+    // Foto yang bertumpuk (bagian nota ikut terfoto dua kali) membuat baris yang sama terbaca dua kali sehingga total
+    // jadi dobel. Baris yang sama pada foto berikutnya dibuang, tetapi hanya terhadap foto TEPAT SEBELUMNYA dalam nota
+    // yang sama (nota dipisah oleh foto yang memuat "Total") dan memakai jatah jumlah baris, supaya baris sah yang
+    // kebetulan identik tidak hilang.
+    const budget = new Map();
+    if (keptKeys) keptKeys.forEach(k => budget.set(k, (budget.get(k) || 0) + 1));
+    const kept = [];
+    list.forEach(r => {
+      const it = aiRowToItem(r, n); if (!it) return;
+      n++; raw.push(it);
+      const key = aiRowKey(it), left = budget.get(key) || 0;
+      if (left > 0) { budget.set(key, left - 1); return; }
+      kept.push(it);
+    });
+    cur.push(...kept);
+    keptKeys = kept.map(aiRowKey);
     const total = toInt(p && p.printedTotal);
-    if (total) { groups.push({ items: cur, total, qtyPrinted: toInt(p.printedQty) }); cur = []; }
+    if (total) {
+      const qtyPrinted = toInt(p && p.printedQty);
+      // Pengaman: bila hasil baca apa adanya sudah cocok dengan "Total Kuantitas" nota, baris tidak dibuang.
+      const bare = raw.length - cur.length;
+      const undo = bare > 0 && qtyPrinted > 0 && aiRowsQty(raw) === qtyPrinted && aiRowsQty(cur) !== qtyPrinted;
+      groups.push({ items: undo ? raw : cur, total, qtyPrinted, duplicateKept: undo });
+      droppedRows += undo ? 0 : bare;
+      cur = []; raw = []; keptKeys = 0;
+    }
   });
   if (cur.length) groups.push({ items: cur, total: 0, qtyPrinted: 0 });
+  const keptNotice = groups.filter(g => g.duplicateKept).length;
   const res = finalizeReceiptGroups(groups, knownNames);
   res.items = res.items.map((it, i) => ({ ...it, sku: `AI-${String(i + 1).padStart(3, '0')}` }));
+  res.droppedRows = droppedRows;
+  if (droppedRows) res.summary = `${res.summary} · ${droppedRows} baris dobel dari foto yang bertumpuk dibuang otomatis (total tidak dobel)`;
+  if (keptNotice) res.summary = `${res.summary} · PERIKSA: baris kembar antar foto tidak dibuang karena jumlahnya sudah cocok dengan nota`;
   return res;
 };

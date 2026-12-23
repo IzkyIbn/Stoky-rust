@@ -37,6 +37,26 @@ bridge!(Java_com_stoky_kyy_core_StokyCore_nativeCsvTemplate, |env, _unused| api:
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeDetectCategory, |env, raw, name| api::detect_category(&raw, &name));
 bridge!(Java_com_stoky_kyy_core_StokyCore_nativeVersion, |env, _unused| api::version());
 
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeResolveSku, |env, others, typed, current| api::resolve_sku(&others, &typed, &current));
+
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeExportCsv, |env, items, opts| api::export_csv(&items, &opts));
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeMakeBackup, |env, items, opts| api::make_backup(&items, &opts));
+
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeTransact, |env, request| api::transact(&request));
+
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeRestockEntry, |env, candidate, now| api::restock_entry(&candidate, &now));
+
+#[no_mangle]
+pub extern "system" fn Java_com_stoky_kyy_core_StokyCore_nativeSuggestions<'l>(
+    mut env: JNIEnv<'l>, _c: JClass<'l>, candidates: JString<'l>, sources: JString<'l>, stock: JString<'l>, low: jint,
+) -> jstring {
+    let (candidates, sources, stock) = (read(&mut env, &candidates), read(&mut env, &sources), read(&mut env, &stock));
+    let out = catch_unwind(AssertUnwindSafe(|| api::suggestions(&candidates, &sources, &stock, low as i64))).map_err(|_| ());
+    reply(&mut env, out)
+}
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeImportCsv, |env, text, opts| api::import_csv(&text, &opts));
+bridge!(Java_com_stoky_kyy_core_StokyCore_nativeMergeImport, |env, items, rows, opts| api::merge_import(&items, &rows, &opts));
+
 #[no_mangle]
 pub extern "system" fn Java_com_stoky_kyy_core_StokyCore_nativeParseBackup<'l>(
     mut env: JNIEnv<'l>, _c: JClass<'l>, text: JString<'l>, low: jint, safe: jint,

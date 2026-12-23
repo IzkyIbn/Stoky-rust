@@ -7,3 +7,7 @@ build/
 local.properties
 *.jks
 *.keystore
+node_modules/
+app/android/app/src/main/assets/
+app/android/app/src/main/jniLibs/
+app/android/capacitor-cordova-android-plugins/build/
