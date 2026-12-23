@@ -154,6 +154,9 @@ fun InvoiceOcrDialog(
                                     ContextCompat.getMainExecutor(context),
                                     object : ImageCapture.OnImageSavedCallback {
                                         override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                                            cameraProvider?.unbindAll()
+                                            cameraProvider = null
+                                            imageCapture = null
                                             try {
                                                 val image = InputImage.fromFilePath(context, Uri.fromFile(photo))
                                                 val recognizer = TextRecognition.getClient(
@@ -183,6 +186,9 @@ fun InvoiceOcrDialog(
                                         }
 
                                         override fun onError(exception: ImageCaptureException) {
+                                            cameraProvider?.unbindAll()
+                                            cameraProvider = null
+                                            imageCapture = null
                                             photo.delete()
                                             busy = false
                                             error = "Gagal mengambil foto: ${exception.message}"
