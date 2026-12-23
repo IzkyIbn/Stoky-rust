@@ -1,0 +1,1 @@
+"viewDashboard" -> "viewCart"
