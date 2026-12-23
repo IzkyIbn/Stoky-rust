@@ -21,7 +21,7 @@ Jika sebelumnya menyimpan keystore Base64 sebagai `STOKY_RELEASE_KEYSTORE_BASE64
 ## Jalankan dan unduh APK
 
 1. Push isi proyek ke branch `main`/`master`, atau buka **Actions → Build Release APK → Run workflow**.
-2. Workflow menjalankan `npm test`, mengecek secrets dan keystore, membangun `assembleRelease`, lalu memverifikasi signature APK terhadap sertifikat keystore, package `com.stoky.kyy`, versi, izin, dan ikon.
+2. Workflow menjalankan `npm test`, mengecek secrets dan keystore, membangun `assembleRelease`, lalu memverifikasi signature APK terhadap sertifikat keystore, package `com.stoky.r`, versi, izin, dan ikon.
 3. Setelah run hijau, buka **Releases** dan unduh `StokHP-<versi>.apk` (mis. `StokHP-1.6.16.1.apk`) dari Assets pada rilis Stoky terbaru; tag rilis memakai format `v<versi>` (mis. `v1.6.16.1`). APK juga tersedia sebagai artifact Actions selama 14 hari (unduh ZIP artifact lalu ekstrak `.apk`). Body/deskripsi Release langsung memuat ringkasan singkat Bahasa Indonesia tentang perubahan yang terdeteksi dari berkas sumber sejak tag sebelumnya; bukan hanya tautan Full Changelog. Jika riwayat tidak tersedia, body memakai ringkasan fallback yang tidak mengarang fitur.
 
 Setiap run memakai versionCode dan tag unik berformat `v<versi>`, dengan `<versi>` sama seperti versionName APK, sehingga tag, judul rilis, versi aplikasi, dan nama berkas APK selalu sejalan. GitHub Release dibuat sebagai rilis biasa (bukan prerelease) setelah verifikasi signing berhasil. Jika GitHub Secrets belum lengkap, workflow sengaja gagal sebelum build/publish; tidak ada fallback debug. GitHub Actions membutuhkan `contents: write` untuk menerbitkan Release.
@@ -32,7 +32,7 @@ APK Release harus ditandatangani dengan **keystore release yang sama** untuk pem
 
 Konfigurasi Release mengaktifkan R8 untuk mengoptimalkan kode Java/Kotlin dan menghapus resource yang tidak digunakan. HTML/JavaScript di dalam WebView tidak diobfuscate oleh R8; jangan menaruh API key atau data rahasia di aplikasi.
 
-Package ID tetap `com.stoky.kyy`; jika aplikasi lama memakai package lain, Android akan memasangnya sebagai aplikasi terpisah.
+Package ID rilis baru adalah `com.stoky.r`. Android akan memasangnya sebagai aplikasi terpisah dari `com.stoky.kyy`; ekspor Backup JSON, hapus aplikasi lama, pasang yang baru, lalu pulihkan backup.
 
 ## Izin Android yang digunakan
 

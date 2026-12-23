@@ -1,19 +1,19 @@
 # Status Pengerjaan
 
 Diperbarui: 23 Desember 2026
-Branch kerja: `fix/bug-b01-b04` (turunan `migrasi/sinkron-v1.6.20.1`) (`main` belum diubah, belum ada rilis)
+Branch kerja: `fix/appid-com-stoky-r` (turunan `main` setelah PR #36); PR perubahan ID aplikasi menunggu CI.
 Sumber acuan: Stoky v1.6.20.1
-Status keseluruhan: **SIAP UNTUK PR ke main DAN DRAFT RELEASE; rilis publik tetap draft sampai ditinjau**
+Status keseluruhan: **PERUBAHAN ID APLIKASI MENUNGGU CI/PR; draft 1.7.0 memakai ID lama dan tidak boleh dipublikasikan**
 
 ## BACA DULU (untuk semua pekerja / sesi lain)
 
-**Posisi per 23 Des 2026:** branch kerja tetap `fix/bug-b01-b04`; `main` belum diubah dan belum ada tag/Release. Final gate #30 masih terbuka. PR #31 sudah merged (T7-04/T7-05 resolved; tes paritas 20/20 lulus; APK debug/emulator dan release-check terverifikasi di CI). PR #33 sudah merged: draft Release kini memakai catatan otomatis + instruksi migrasi dan peringatan token AI. Issue #32 tetap terbuka sampai draft rilis nyata dibuat dan diverifikasi. Post-merge CI #51134885854 dan #51137303580 lulus seluruhnya; cache keystore hit dan fingerprint debug stabil `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`.
+**Posisi per 23 Des 2026:** PR #36 sudah merged ke `main` (`ed2a1cf`) dan tag `rilis-1.7.0` menghasilkan draft yang signed APK-nya lulus smoke test. Pemilik menerima Android emulator 34 sebagai cakupan final; Test Lab fisik opsional. Pemilik kemudian meminta package Android berubah ke `com.stoky.r`; draft 1.7.0 memakai ID lama `com.stoky.kyy` dan harus tetap draft. PR baru akan mengubah application ID, verifikasi APK, smoke test, dan instruksi migrasi; setelah merged, tag `rilis-1.7.1` akan membuat draft yang benar. PR #31/#33 juga sudah merged, CI release sebelumnya hijau, dan key fingerprint tetap `0b8e41aa080b1722193006df05324c1b22088c012474dc49e7332542c30815d6`.
 
 Sebelum mulai:
-1. `git fetch`, lalu mulai dari `origin/fix/bug-b01-b04` terbaru. Jangan mulai dari `main` atau `migrasi/sinkron-v1.6.20.1` (sudah tertinggal).
+1. `git fetch`, lalu mulai dari `origin/main` terbaru. Jangan mulai dari branch kerja rilis lama atau `migrasi/sinkron-v1.6.20.1`.
 2. Baca berkas ini, `BUG.md`, serta issue dan PR yang terbuka.
 3. **Ambil tugas dengan membuat issue** (atau komentar "dikerjakan" di issue yang ada) sebelum menulis kode. Jangan kerjakan tugas yang sudah diambil.
-4. Satu tugas satu branch, lalu PR ke `fix/bug-b01-b04`. Jangan push paksa.
+4. Satu tugas satu branch, lalu PR ke `main`. Jangan push paksa.
 
 Aturan:
 - Push ke branch dulu. `main` dan rilis hanya setelah lulus final.
@@ -29,9 +29,9 @@ Aturan:
 |---|---|---|
 | 1 | Uji perangkat fisik dilepas oleh pemilik; emulator Android 34 diterima sebagai cakupan cukup. CI menguji Backup/Restore fixture, OCR nota, kasir, swipe, dan buka APK release. | Diterima pemilik 23 Des 2026 |
 | 2 | Pembacaan AI pada emulator selesai: 3 baris, kuantitas 4, total Rp393.000 via Workers AI fallback. Gemini HTTP 429 membuat pemeriksaan merek/tipe tidak tersedia; aplikasi menampilkan peringatan. | Diterima sebagai batas layanan; dicatat di issue #30 |
-| 3 | APK release memakai kunci berbeda dari Stoky lama; catatan draft memberi instruksi Backup JSON → uninstall → install → restore. | Dicantumkan di catatan rilis |
+| 3 | Package baru `com.stoky.r` dan kunci release berbeda dari Stoky lama. Android memasangnya sebagai aplikasi terpisah; pindah data perlu Backup JSON → uninstall → install → restore. | Catatan rilis diperbarui |
 | 4 | Tampilan modern diminta pemilik dan emulator Android 34 lulus tes UI/swipe. Variasi OEM/fisik tidak tercakup. | Diterima pemilik 23 Des 2026 |
-| 5 | Build release + R8 dan smoke test emulator lulus. PR #36 menunggu merge; draft release dibuat dengan tag `rilis-1.7.0` setelah merge. | Dalam pengerjaan |
+| 5 | Draft `rilis-1.7.0` dan APK bertanda tangan sudah lulus, tetapi memakai ID lama `com.stoky.kyy`. Setelah PR perubahan ID hijau, buat draft baru `rilis-1.7.1` dengan `com.stoky.r`. | Dalam pengerjaan |
 
 Sengaja tetap JavaScript: penajaman foto (data piksel besar lewat jembatan WebView), ML Kit, kamera, panggilan Worker. T7-04 dan T7-05 sudah resolved di PR #31; merge selesai.
 
@@ -95,7 +95,7 @@ Transaksi, impor, restore, ekspor, olah nota OCR/AI, saran sparepart, Kesehatan 
 ## Hal yang perlu diketahui
 
 - "Selesai" pada tabel tahapan berarti modul ada di Rust dan hasilnya sama dengan JavaScript asli pada data uji.
-- APK uji (folder `app/`) memakai UI asli Stoky, ID `com.stoky.kyy.uji`. Unduh dari artefak `stoky-uji-apk` di GitHub Actions.
+- APK uji (folder `app/`) memakai UI asli Stoky, ID `com.stoky.r.uji`. Unduh dari artefak `stoky-uji-apk` di GitHub Actions.
 - `android-kotlin/` tidak lagi dibangun. `core-py/` dibekukan. Cloudflare Worker tetap JavaScript.
 
 ## Uji acak transaksi, SKU, nota AI (branch `uji/tahap-7`)

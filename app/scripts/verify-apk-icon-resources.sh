@@ -2,7 +2,7 @@
 # Check that all app-owned launcher icon resources survived APK packaging/resource shrinking.
 set -euo pipefail
 RESOURCES_FILE="${1:-}"
-PACKAGE_NAME="${2:-com.stoky.kyy}"
+PACKAGE_NAME="${2:-com.stoky.r}"
 if [[ -z "$RESOURCES_FILE" || ! -s "$RESOURCES_FILE" ]]; then
   echo "Pemakaian: $0 <file-aapt-dump-resources> [package]" >&2
   exit 2

@@ -125,8 +125,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e 'const c=require("./capacitor.config.json"); if(c.appId!=="com.stoky.kyy"||c.appName!=="Stoky"){console.error(`Identitas salah: appId=${c.appId}, appName=${c.appName}`);process.exit(1)}'
-          echo "PASS: Capacitor appId com.stoky.kyy dan label Stoky."
+          node -e 'const c=require("./capacitor.config.json"); if(c.appId!=="com.stoky.r"||c.appName!=="Stoky"){console.error(`Identitas salah: appId=${c.appId}, appName=${c.appName}`);process.exit(1)}'
+          echo "PASS: Capacitor appId com.stoky.r dan label Stoky."
 
       - name: Pastikan platform Android tersedia
         run: |
@@ -146,8 +146,8 @@ jobs:
           fi
           TARGET_DIR="$(dirname "$MAIN_JAVA")"
           # Jangan mengubah app ID dari proyek sumber; gagal bila nilainya berbeda.
-          grep -Fq 'namespace "com.stoky.kyy"' android/app/build.gradle || { echo "Gagal: namespace proyek berubah dari app ID asli com.stoky.kyy."; exit 1; }
-          grep -Fq 'applicationId "com.stoky.kyy"' android/app/build.gradle || { echo "Gagal: applicationId proyek berubah dari app ID asli com.stoky.kyy."; exit 1; }
+          grep -Fq 'namespace "com.stoky.kyy"' android/app/build.gradle || { echo "Gagal: namespace internal Java berubah dari com.stoky.kyy."; exit 1; }
+          grep -Fq 'applicationId "com.stoky.r"' android/app/build.gradle || { echo "Gagal: applicationId rilis harus com.stoky.r."; exit 1; }
           test -f "android-native/MainActivity.java" || { echo "Gagal: android-native/MainActivity.java tidak ada."; exit 1; }
           test -f "android-native/MlOcrPlugin.java" || { echo "Gagal: android-native/MlOcrPlugin.java tidak ada."; exit 1; }
           MAIN_PACKAGE="$(sed -n 's/^package[[:space:]]\+\([^;]*\);.*/\1/p' android-native/MainActivity.java | head -n1)"
@@ -197,9 +197,9 @@ jobs:
           STRINGS="android/app/src/main/res/values/strings.xml"
           test -f "$STRINGS" || { echo "Gagal: strings.xml Android tidak ada."; exit 1; }
           sed -i -E 's#(<string name="app_name">)[^<]*(</string>)#\1Stoky\2#; s#(<string name="title_activity_main">)[^<]*(</string>)#\1Stoky\2#' "$STRINGS"
-          grep -Fq '<string name="package_name">com.stoky.kyy</string>' "$STRINGS" || { echo "Gagal: package_name strings.xml harus tetap com.stoky.kyy."; exit 1; }
-          grep -Fq '<string name="custom_url_scheme">com.stoky.kyy</string>' "$STRINGS" || { echo "Gagal: custom_url_scheme strings.xml harus tetap com.stoky.kyy."; exit 1; }
-          echo "Ikon adaptif dan fallback tervalidasi; label Stoky dan package asli com.stoky.kyy dipertahankan."
+          grep -Fq '<string name="package_name">com.stoky.r</string>' "$STRINGS" || { echo "Gagal: package_name strings.xml harus com.stoky.r."; exit 1; }
+          grep -Fq '<string name="custom_url_scheme">com.stoky.r</string>' "$STRINGS" || { echo "Gagal: custom_url_scheme strings.xml harus com.stoky.r."; exit 1; }
+          echo "Ikon adaptif dan fallback tervalidasi; label Stoky dan package com.stoky.r dipertahankan."
           echo "Sumber Java yang akan dikompilasi:"
           find "$TARGET_DIR" -maxdepth 1 -type f -name '*.java' -printf '%f\n' | sort
 
@@ -290,7 +290,7 @@ jobs:
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml > /tmp/stokhp-apk-manifest.txt
           "$AAPT" dump resources "$APK" > /tmp/stokhp-apk-resources.txt
           "$AAPT" dump badging "$APK" > /tmp/stokhp-apk-badging.txt
-          grep -q "package: name='com.stoky.kyy'" /tmp/stokhp-apk-badging.txt || { echo "Gagal: application ID APK bukan com.stoky.kyy."; exit 1; }
+          grep -q "package: name='com.stoky.r'" /tmp/stokhp-apk-badging.txt || { echo "Gagal: application ID APK bukan com.stoky.r."; exit 1; }
           grep -q "versionCode='${EXPECTED_VERSION_CODE}'" /tmp/stokhp-apk-badging.txt || { echo "Gagal: versionCode APK tidak sesuai run ini."; exit 1; }
           grep -q "versionName='${EXPECTED_VERSION_NAME}'" /tmp/stokhp-apk-badging.txt || { echo "Gagal: versionName APK tidak sesuai run ini."; exit 1; }
           KEY_CERT_SHA256="$(keytool -exportcert -alias "$STOKY_KEY_ALIAS" -keystore "$STOKY_KEYSTORE_FILE" -storepass:env STOKY_KEYSTORE_PASSWORD | sha256sum | awk '{print toupper($1)}')"
@@ -301,7 +301,7 @@ jobs:
           grep -q 'android:roundIcon' /tmp/stokhp-apk-manifest.txt || { echo "Gagal: APK tidak menyetel android:roundIcon."; exit 1; }
           # AAPT compiles adaptive-icon XML into resource-table entries; don't request a
           # nonexistent source XML path from the APK with `aapt dump xmltree`.
-          bash scripts/verify-apk-icon-resources.sh /tmp/stokhp-apk-resources.txt com.stoky.kyy
+          bash scripts/verify-apk-icon-resources.sh /tmp/stokhp-apk-resources.txt com.stoky.r
           grep -Fq 'M43,27 L65,27' android-native/res/drawable-v24/ic_launcher_foreground.xml || { echo "Gagal: sumber foreground bukan ikon Toko Sparepart."; exit 1; }
           if grep -Fq 'M66.94,46.02' android-native/res/drawable-v24/ic_launcher_foreground.xml; then echo "Gagal: sumber foreground masih memakai maskot Android default."; exit 1; fi
           grep -q "application-label:'Stoky'" /tmp/stokhp-apk-badging.txt || { echo "Gagal: label APK bukan Stoky."; exit 1; }

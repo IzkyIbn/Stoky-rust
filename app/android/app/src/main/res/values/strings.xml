@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Stoky</string>
     <string name="title_activity_main">Stoky</string>
-    <string name="package_name">com.stoky.kyy</string>
-    <string name="custom_url_scheme">com.stoky.kyy</string>
+    <string name="package_name">com.stoky.r</string>
+    <string name="custom_url_scheme">com.stoky.r</string>
 </resources>

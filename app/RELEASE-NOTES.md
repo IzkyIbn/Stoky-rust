@@ -1,3 +1,8 @@
+# Stoky 1.7.1 — Package Android baru
+
+- Android application ID berubah dari `com.stoky.kyy` menjadi `com.stoky.r`.
+- Android memasang ID baru sebagai aplikasi terpisah. Ekspor Backup JSON dari aplikasi lama, copot aplikasi lama, pasang versi baru, lalu pulihkan backup.
+
 # Stoky 1.6 — Saran Sparepart profesional
 
 - Android package: `com.stoky.kyy`

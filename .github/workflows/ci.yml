@@ -197,9 +197,11 @@ jobs:
           STOKY_KEY_PASSWORD: ${{ secrets.STOKY_KEY_PASSWORD }}
         run: bash scripts/prepare-release-signing.sh
       - name: Versi rilis (hanya tag rilis-*)
+        id: version
         if: startsWith(github.ref, 'refs/tags/rilis-')
         working-directory: app
         run: |
+          echo "name=${GITHUB_REF_NAME#rilis-}" >> "$GITHUB_OUTPUT"
           sed -i -E "s/versionCode [0-9]+/versionCode $((200000 + GITHUB_RUN_NUMBER))/; s/versionName \"[^\"]+\"/versionName \"${GITHUB_REF_NAME#rilis-}\"/" android/app/build.gradle
       - name: Build rilis dan periksa tanda tangan
         working-directory: app
@@ -236,6 +238,7 @@ jobs:
           generate_release_notes: true
           body: |
             ## Catatan migrasi
+            - Package Android berubah dari `com.stoky.kyy` menjadi `com.stoky.r`; Android menganggapnya aplikasi terpisah. Ekspor Backup JSON, copot aplikasi lama, pasang versi ini, lalu pulihkan backup.
             - Buat Backup JSON sebelum memasang versi ini.
             - Tanda tangan APK release berbeda dari Stoky lama; bila Android menolak pembaruan langsung, ekspor Backup JSON, copot aplikasi lama, pasang APK ini, lalu pulihkan Backup JSON.
             - Log aktivitas tidak termasuk dalam Backup JSON.
@@ -244,7 +247,7 @@ jobs:
             - Bila kuota pemeriksaan Gemini habis, baca nota masih dapat memakai Workers AI fallback, tetapi pemeriksaan merek/tipe dapat tidak tersedia.
             ## Keamanan
             - Permintaan AI memakai Firebase Anonymous Auth ID token berumur pendek. Rate limit saat ini per UID dan per instance; tinjau batas abuse sebelum distribusi publik luas.
-          name: Stoky ${{ github.ref_name }}
+          name: Stoky ${{ steps.version.outputs.name }}
           files: app/android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
 

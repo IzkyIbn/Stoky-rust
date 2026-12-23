@@ -9,7 +9,7 @@ android {
     namespace "com.stoky.kyy"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.stoky.kyy"
+        applicationId "com.stoky.r"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 100005
