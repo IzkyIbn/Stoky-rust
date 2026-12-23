@@ -34,7 +34,7 @@ interface StokyDao {
     @Query("SELECT * FROM items ORDER BY rowid DESC")
     suspend fun getItems(): List<Item>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert
     suspend fun insertItems(items: List<Item>)
 
     @Query("DELETE FROM items")
@@ -108,6 +108,9 @@ class RoomStore internal constructor(
     }
 
     private suspend fun writeSnapshot(dao: StokyDao, data: Data) {
+        require(data.items.map { it.id }.distinct().size == data.items.size) {
+            "Data barang memiliki ID duplikat; snapshot ditolak agar tidak ada barang tertimpa."
+        }
         dao.putSettings(StoreSettings(storeName = data.storeName, low = data.low, safe = data.safe))
         dao.clearItems()
         // Query memakai rowid DESC agar urutan list terbaru di depan tetap konsisten.
