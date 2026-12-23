@@ -130,6 +130,9 @@ interface StokyDao {
     @Query("SELECT * FROM stock_movements ORDER BY rowid DESC LIMIT :limit")
     suspend fun getStockMovements(limit: Int = 500): List<StockMovement>
 
+    @Query("SELECT * FROM stock_movements ORDER BY rowid DESC")
+    suspend fun getAllStockMovements(): List<StockMovement>
+
     @Query("DELETE FROM stock_movements")
     suspend fun clearStockMovements()
 
@@ -153,6 +156,9 @@ interface StokyDao {
 
     @Query("SELECT * FROM purchases ORDER BY rowid DESC LIMIT :limit")
     suspend fun getPurchases(limit: Int = 500): List<PurchaseRecord>
+
+    @Query("SELECT * FROM purchases ORDER BY rowid DESC")
+    suspend fun getAllPurchases(): List<PurchaseRecord>
 
     @Query("DELETE FROM purchases")
     suspend fun clearPurchases()
@@ -257,10 +263,14 @@ class RoomStore internal constructor(
     suspend fun stockMovements(limit: Int = 500): List<StockMovement> =
         database.stokyDao().getStockMovements(limit.coerceIn(1, 5000))
 
+    suspend fun allStockMovements(): List<StockMovement> = database.stokyDao().getAllStockMovements()
+
     suspend fun suppliers(): List<Supplier> = database.stokyDao().getSuppliers()
 
     suspend fun purchases(limit: Int = 500): List<PurchaseRecord> =
         database.stokyDao().getPurchases(limit.coerceIn(1, 5000))
+
+    suspend fun allPurchases(): List<PurchaseRecord> = database.stokyDao().getAllPurchases()
 
     suspend fun allPurchaseLines(): List<PurchaseLineRecord> = database.stokyDao().getAllPurchaseLines()
 
