@@ -15,6 +15,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.withTransaction
+import kotlinx.serialization.Serializable
 import java.io.File
 import java.util.UUID
 
@@ -35,6 +36,7 @@ data class LogRecord(
 )
 
 @Entity(tableName = "suppliers", indices = [Index(value = ["name"], unique = true)])
+@Serializable
 data class Supplier(
     @PrimaryKey val supplierId: String,
     val name: String,
@@ -45,6 +47,7 @@ data class Supplier(
 )
 
 @Entity(tableName = "purchases", indices = [Index("createdAt"), Index("supplierId")])
+@Serializable
 data class PurchaseRecord(
     @PrimaryKey val purchaseId: String,
     val supplierId: String?,
@@ -65,6 +68,7 @@ data class PurchaseRecord(
     )],
     indices = [Index("purchaseId"), Index("itemId")],
 )
+@Serializable
 data class PurchaseLineRecord(
     @PrimaryKey val lineId: String,
     val purchaseId: String,
@@ -81,6 +85,7 @@ data class PurchaseLineRecord(
     tableName = "stock_movements",
     indices = [Index("itemId"), Index("referenceId"), Index("timestamp")],
 )
+@Serializable
 data class StockMovement(
     @PrimaryKey val movementId: String,
     val referenceId: String,
@@ -125,11 +130,23 @@ interface StokyDao {
     @Query("SELECT * FROM stock_movements ORDER BY rowid DESC LIMIT :limit")
     suspend fun getStockMovements(limit: Int = 500): List<StockMovement>
 
+    @Query("DELETE FROM stock_movements")
+    suspend fun clearStockMovements()
+
+    @Insert
+    suspend fun insertAllStockMovements(movements: List<StockMovement>)
+
     @Insert
     suspend fun insertStockMovements(movements: List<StockMovement>)
 
     @Query("SELECT * FROM suppliers ORDER BY name COLLATE NOCASE")
     suspend fun getSuppliers(): List<Supplier>
+
+    @Query("DELETE FROM suppliers")
+    suspend fun clearSuppliers()
+
+    @Insert
+    suspend fun insertSuppliers(suppliers: List<Supplier>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSupplier(supplier: Supplier)
@@ -137,8 +154,20 @@ interface StokyDao {
     @Query("SELECT * FROM purchases ORDER BY rowid DESC LIMIT :limit")
     suspend fun getPurchases(limit: Int = 500): List<PurchaseRecord>
 
+    @Query("DELETE FROM purchases")
+    suspend fun clearPurchases()
+
+    @Insert
+    suspend fun insertPurchases(purchases: List<PurchaseRecord>)
+
     @Query("SELECT * FROM purchase_lines WHERE purchaseId = :purchaseId ORDER BY rowid")
     suspend fun getPurchaseLines(purchaseId: String): List<PurchaseLineRecord>
+
+    @Query("SELECT * FROM purchase_lines ORDER BY rowid")
+    suspend fun getAllPurchaseLines(): List<PurchaseLineRecord>
+
+    @Query("DELETE FROM purchase_lines")
+    suspend fun clearPurchaseLines()
 
     @Insert
     suspend fun insertPurchase(purchase: PurchaseRecord)
@@ -233,6 +262,8 @@ class RoomStore internal constructor(
     suspend fun purchases(limit: Int = 500): List<PurchaseRecord> =
         database.stokyDao().getPurchases(limit.coerceIn(1, 5000))
 
+    suspend fun allPurchaseLines(): List<PurchaseLineRecord> = database.stokyDao().getAllPurchaseLines()
+
     suspend fun purchaseLines(purchaseId: String): List<PurchaseLineRecord> =
         database.stokyDao().getPurchaseLines(purchaseId)
 
@@ -261,6 +292,22 @@ class RoomStore internal constructor(
             writeSnapshot(dao, data, recordMovements = true, referenceId = purchase.purchaseId)
             dao.insertPurchase(purchase)
             dao.insertPurchaseLines(lines)
+        }
+    }
+
+    /** Restore ekstensi backup native: ganti catatan pembelian/pemasok/ledger secara atomik. */
+    suspend fun restoreNativeBackup(data: Data, extension: NativeBackupExtension) {
+        database.withTransaction {
+            val dao = database.stokyDao()
+            writeSnapshot(dao, data, recordMovements = false)
+            dao.clearPurchaseLines()
+            dao.clearPurchases()
+            dao.clearSuppliers()
+            dao.clearStockMovements()
+            if (extension.suppliers.isNotEmpty()) dao.insertSuppliers(extension.suppliers)
+            if (extension.purchases.isNotEmpty()) dao.insertPurchases(extension.purchases)
+            if (extension.purchaseLines.isNotEmpty()) dao.insertPurchaseLines(extension.purchaseLines)
+            if (extension.stockMovements.isNotEmpty()) dao.insertAllStockMovements(extension.stockMovements)
         }
     }
 
