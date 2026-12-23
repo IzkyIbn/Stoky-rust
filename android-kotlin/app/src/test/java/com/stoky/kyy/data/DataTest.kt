@@ -47,15 +47,26 @@ class DataTest {
         val purchase = PurchaseRecord("p1", "s1", "Supplier A", "INV-1", 2000, "23/12/26 10.00")
         val line = PurchaseLineRecord("l1", "p1", "1", "SKU-001", "LCD", 2, 1000, 2000)
         val movement = StockMovement("m1", "p1", "1", "SKU-001", "LCD", "PURCHASE", 2, 0, 2, 1000, "23/12/26 10.00", "Penerimaan")
+        val serviceJob = ServiceJob(
+            jobId = "job1", ticketNumber = "SRV-261223-001",
+            customerName = "Pelanggan A", customerPhone = "0812",
+            deviceBrand = "Samsung", deviceModel = "A52",
+            issueDescription = "Tidak bisa mengisi daya",
+            status = "DIAGNOSIS", technicianName = "Teknisi 1",
+            estimatedCost = 150000, receivedAt = "2026-12-23 10:00:00",
+            updatedAt = "2026-12-23 10:15:00",
+        )
         val data = Data("Toko", listOf(item), 2, 5)
-        val encoded = encodeNativeBackup(data, listOf(supplier), listOf(purchase), listOf(line), listOf(movement))
+        val encoded = encodeNativeBackup(data, listOf(supplier), listOf(purchase), listOf(line), listOf(movement), listOf(serviceJob))
         val extension = requireNotNull(decodeNativeBackupExtension(encoded))
         validateNativeBackupExtension(extension)
         assertEquals(listOf(supplier), extension?.suppliers)
         assertEquals(listOf(purchase), extension?.purchases)
         assertEquals(listOf(line), extension?.purchaseLines)
         assertEquals(listOf(movement), extension.stockMovements)
+        assertEquals(listOf(serviceJob), extension.serviceJobs)
         assertFails { validateNativeBackupExtension(extension.copy(purchaseLines = listOf(line.copy(lineTotal = 199)))) }
+        assertFails { validateNativeBackupExtension(extension.copy(serviceJobs = listOf(serviceJob.copy(status = "UNKNOWN")))) }
     }
 
     @Test fun legacyBackupWithoutNativeExtensionRemainsSupported() {
