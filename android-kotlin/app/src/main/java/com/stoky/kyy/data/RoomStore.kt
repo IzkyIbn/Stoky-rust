@@ -79,7 +79,7 @@ interface StokyDao {
     @Query("DELETE FROM stock_logs")
     suspend fun clearLogs()
 
-    @Query("SELECT * FROM stock_movements ORDER BY timestamp DESC, rowid DESC LIMIT :limit")
+    @Query("SELECT * FROM stock_movements ORDER BY rowid DESC LIMIT :limit")
     suspend fun getStockMovements(limit: Int = 500): List<StockMovement>
 
     @Insert
