@@ -37,7 +37,7 @@ class RoomStoreTest {
         val db = database(context)
         try {
             val room = RoomStore(db, legacy)
-            assertEquals(sold, room.loadOrMigrate())
+            assertEquals(original, room.loadOrMigrate())
             assertTrue(file.exists())
 
             // A failed snapshot must roll back every table, not leave partial writes.
@@ -65,7 +65,7 @@ class RoomStoreTest {
 
             // Subsequent loads read Room; edits to the legacy file are not re-imported.
             file.writeText("{corrupt-after-success")
-            assertEquals(original, room.loadOrMigrate())
+            assertEquals(sold, room.loadOrMigrate())
         } finally {
             db.close()
             file.delete()
