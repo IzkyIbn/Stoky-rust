@@ -495,6 +495,15 @@ class RoomStore internal constructor(
         try {
             database.withTransaction {
                 val dao = database.stokyDao()
+                if (purchase.invoiceNumber.isNotBlank()) {
+                    val duplicateInvoice = dao.getAllPurchases().any {
+                        it.invoiceNumber.equals(purchase.invoiceNumber.trim(), ignoreCase = true) &&
+                            it.supplierName.equals(purchase.supplierName.trim(), ignoreCase = true)
+                    }
+                    require(!duplicateInvoice) {
+                        "Nomor faktur ${purchase.invoiceNumber} sudah pernah dicatat untuk pemasok ${purchase.supplierName}."
+                    }
+                }
                 val before = dao.getItems().associateBy { it.id }
                 val after = data.items.associateBy { it.id }
                 require(after.size == data.items.size && after.keys.containsAll(before.keys)) {
