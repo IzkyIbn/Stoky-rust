@@ -11,14 +11,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.stoky.kyy.StokViewModel
+import com.stoky.kyy.core.ReceiptAnalysis
+import com.stoky.kyy.core.StockRef
+import com.stoky.kyy.core.StokyCore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun CartScreen(vm: StokViewModel) {
     var scanInvoice by remember { mutableStateOf(false) }
+    var ocrBusy by remember { mutableStateOf(false) }
+    var ocrError by remember { mutableStateOf("") }
+    var ocrPreview by remember { mutableStateOf<ReceiptAnalysis?>(null) }
+    val scope = rememberCoroutineScope()
     val lines = vm.data.items.filter { it.id in vm.cart }
     val totalResult = runCatching {
         lines.fold(0L) { sum, item ->
-            Math.addExact(sum, Math.multiplyExact(if (vm.cartOut) item.sellPrice else item.buyPrice, vm.cart.getValue(item.id)))
+            Math.addExact(sum, Math.multiplyExact(
+                if (vm.cartOut) item.sellPrice else (vm.purchaseUnitCosts[item.id] ?: item.buyPrice),
+                vm.cart.getValue(item.id),
+            ))
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -66,6 +79,9 @@ fun CartScreen(vm: StokViewModel) {
                     Column(Modifier.weight(1f)) {
                         Text(item.name)
                         Text("${item.sku} · stok ${item.qty} pcs", style = MaterialTheme.typography.bodySmall)
+                        if (!vm.cartOut) {
+                            Text("Modal/unit: ${rp(vm.purchaseUnitCosts[item.id] ?: item.buyPrice)}", style = MaterialTheme.typography.bodySmall)
+                        }
                         if (vm.cartOut && vm.cart.getValue(item.id) > item.qty) {
                             Text(
                                 "Stok tidak cukup. Kurangi jumlah menjadi maksimal ${item.qty}.",
@@ -99,10 +115,48 @@ fun CartScreen(vm: StokViewModel) {
     if (scanInvoice) {
         InvoiceOcrDialog(
             onDismiss = { scanInvoice = false },
-            onUseInvoiceNumber = {
-                vm.setPurchaseInvoice(it)
-                vm.message = "Nomor faktur hasil OCR dimasukkan. Periksa kembali sebelum menyimpan pembelian."
+            onRecognizedText = { rawText ->
                 scanInvoice = false
+                ocrError = ""
+                ocrBusy = true
+                val known = vm.data.items.map { StockRef(it.id, it.name, it.sku) }
+                scope.launch {
+                    val result = withContext(Dispatchers.Default) {
+                        runCatching { StokyCore.analyzeReceipt(rawText, known) }
+                    }
+                    ocrBusy = false
+                    result.onSuccess { ocrPreview = it }
+                        .onFailure { ocrError = "Analisis OCR gagal: ${it.message}" }
+                }
+            },
+        )
+    }
+    if (ocrBusy) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Menganalisis faktur") },
+            text = { Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator()
+                Text("Mencocokkan baris faktur dengan stok. Stok belum berubah.")
+            } },
+            confirmButton = {},
+        )
+    }
+    if (ocrError.isNotBlank()) {
+        AlertDialog(
+            onDismissRequest = { ocrError = "" },
+            title = { Text("OCR tidak dapat diproses") },
+            text = { Text(ocrError) },
+            confirmButton = { TextButton({ ocrError = "" }) { Text("Tutup") } },
+        )
+    }
+    ocrPreview?.let { analysis ->
+        ReceiptPreviewDialog(
+            analysis = analysis,
+            onDismiss = { ocrPreview = null },
+            onConfirm = { selected, invoice ->
+                val error = vm.addReceiptLines(selected, invoice)
+                if (error == null) ocrPreview = null else vm.message = error
             },
         )
     }
