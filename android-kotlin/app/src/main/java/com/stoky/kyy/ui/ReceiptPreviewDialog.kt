@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.stoky.kyy.core.ReceiptAnalysis
 import com.stoky.kyy.core.ReceiptLine
+import com.stoky.kyy.core.StockMatchCandidate
 import kotlinx.serialization.json.jsonPrimitive
 
 @Composable
@@ -30,12 +31,23 @@ fun ReceiptPreviewDialog(
     var quantities by remember(analysis) { mutableStateOf(analysis.items.map { it.qty.toString() }) }
     var prices by remember(analysis) { mutableStateOf(analysis.items.map { it.buyPrice.toString() }) }
     var correctionError by remember(analysis) { mutableStateOf("") }
+    var manualMatches by remember(analysis) { mutableStateOf<Map<Int, StockMatchCandidate>>(emptyMap()) }
+    var candidateMenuIndex by remember(analysis) { mutableStateOf<Int?>(null) }
     val selectedLines = analysis.items.mapIndexedNotNull { index, line ->
         if (index !in selected) null else {
             val qty = quantities[index].trim().toLongOrNull()?.takeIf { it > 0 }
             val price = prices[index].trim().toLongOrNull()?.takeIf { it >= 0 }
+            val candidate = manualMatches[index]
+            val matchedLine = if (candidate != null) {
+                line.copy(
+                    stockMatchId = candidate.id,
+                    stockMatchName = candidate.name,
+                    stockMatchAmbiguous = false,
+                    stockMatchFlag = "Manual match",
+                )
+            } else line
             if (qty == null || price == null) null
-            else runCatching { line.copy(qty = qty, buyPrice = price, lineTotal = Math.multiplyExact(qty, price)) }.getOrNull()
+            else runCatching { matchedLine.copy(qty = qty, buyPrice = price, lineTotal = Math.multiplyExact(qty, price)) }.getOrNull()
         }
     }
 
@@ -70,8 +82,10 @@ fun ReceiptPreviewDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     itemsIndexed(analysis.items) { index, line ->
-                        val matchId = runCatching { line.stockMatchId?.jsonPrimitive?.content }.getOrNull()
-                        val matched = !matchId.isNullOrBlank() && line.stockMatchAmbiguous != true
+                        val candidate = manualMatches[index]
+                        val matchId = candidate?.id?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }
+                            ?: runCatching { line.stockMatchId?.jsonPrimitive?.content }.getOrNull()
+                        val matched = !matchId.isNullOrBlank() && (candidate != null || line.stockMatchAmbiguous != true)
                         Card(Modifier.fillMaxWidth()) {
                             Row(
                                 Modifier.fillMaxWidth().padding(8.dp),
@@ -113,12 +127,38 @@ fun ReceiptPreviewDialog(
                                         )
                                     }
                                     Text(
-                                        if (matched) "Cocok: ${line.stockMatchName ?: "barang stok"}"
-                                        else if (line.stockMatchAmbiguous == true) "Cocok ganda — perlu pemetaan manual"
+                                        if (matched) "Cocok: ${candidate?.name ?: line.stockMatchName ?: "barang stok"}"
+                                        else if (line.stockMatchAmbiguous == true) "Cocok ganda — pilih salah satu kandidat"
                                         else "Belum cocok dengan stok — perlu tambah/pemetaan manual",
                                         color = if (matched) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall,
                                     )
+                                    if (line.stockMatchAmbiguous == true && !line.stockMatchCandidates.isNullOrEmpty()) {
+                                        Box {
+                                            OutlinedButton(onClick = { candidateMenuIndex = index }) {
+                                                Text(candidate?.name ?: "Pilih kandidat barang")
+                                            }
+                                            DropdownMenu(
+                                                expanded = candidateMenuIndex == index,
+                                                onDismissRequest = { candidateMenuIndex = null },
+                                            ) {
+                                                line.stockMatchCandidates.orEmpty().filter { it.id != null }.forEach { option ->
+                                                    DropdownMenuItem(
+                                                        text = {
+                                                            Text(
+                                                                "${option.name}${if (option.sku.isBlank()) "" else " · ${option.sku}"}${option.sim?.let { " · ${(it * 100).toInt()}%" } ?: ""}",
+                                                            )
+                                                        },
+                                                        onClick = {
+                                                            manualMatches = manualMatches + (index to option)
+                                                            candidateMenuIndex = null
+                                                            selected = selected + index
+                                                        },
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                     if (!line.verified) {
                                         Text("Perlu pemeriksaan manual", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
                                     }
@@ -144,6 +184,9 @@ fun ReceiptPreviewDialog(
                 if (correctionError.isNotBlank()) {
                     Text(correctionError, color = MaterialTheme.colorScheme.error)
                 }
+                if (selected.size != selectedLines.size) {
+                    Text("Periksa qty dan harga pada semua baris yang dipilih.", color = MaterialTheme.colorScheme.error)
+                }
                 Text("${selectedLines.size} dari ${analysis.items.size} baris dipilih")
             }
         },
@@ -157,7 +200,7 @@ fun ReceiptPreviewDialog(
                         onConfirm(selectedLines, invoiceNumber.trim())
                     }
                 },
-                enabled = selectedLines.isNotEmpty(),
+                enabled = selectedLines.isNotEmpty() && selectedLines.size == selected.size,
             ) { Text("Masukkan ke keranjang pembelian") }
         },
         dismissButton = { TextButton(onDismiss) { Text("Batal") } },
