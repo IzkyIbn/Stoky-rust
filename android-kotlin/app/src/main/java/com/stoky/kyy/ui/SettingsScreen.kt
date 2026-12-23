@@ -131,7 +131,15 @@ fun SettingsScreen(vm: StokViewModel) {
     pending?.let { restored ->
         AlertDialog(
             onDismissRequest = { pending = null }, title = { Text("Pulihkan Backup?") },
-            text = { Text("Stok saat ini (${vm.data.items.size} barang) akan DIGANTI dengan ${restored.items.size} barang.") },
+            text = {
+                Text(
+                    if (vm.restoreIncludesNativeData) {
+                        "Stok (${vm.data.items.size} barang), pemasok, pembelian, rincian pembelian, dan ledger akan DIGANTI dengan isi backup."
+                    } else {
+                        "Stok saat ini (${vm.data.items.size} barang) akan DIGANTI dengan ${restored.items.size} barang. Riwayat pembelian native yang ada tetap dipertahankan karena backup lama tidak memuatnya."
+                    },
+                )
+            },
             confirmButton = { TextButton({ vm.apply(restored); pending = null }) { Text("Pulihkan") } },
             dismissButton = { TextButton({ pending = null }) { Text("Batal") } },
         )
