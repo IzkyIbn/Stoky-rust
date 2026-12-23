@@ -50,9 +50,9 @@ fun StockScreen(vm: StokViewModel) {
         Chips(listOf<Pair<String, String?>>("Semua" to null) + CATS.map { it to it }, category) { category = it }
         Chips(listOf<Pair<String, String?>>("Semua status" to null) + StockStatus.entries.map { it.label to it.name }, status) { status = it }
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("${shown.size} dari ${vm.data.items.size} barang")
+            Text("${shown.size} dari ${vm.data.items.size} barang", Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton({ opname = true }) { Text("Stock Opname") }
+                OutlinedButton({ opname = true }, enabled = vm.data.items.isNotEmpty()) { Text("Stock Opname") }
                 Button({ editing = Item(id = "", sku = "", name = "", category = "LCD", qty = 1, minQty = vm.data.low.toLong(), safeQty = vm.data.safe.toLong()) }, Modifier.testTag("tambah")) { Text("Tambah") }
             }
         }
