@@ -247,8 +247,7 @@ class RoomStoreTest {
                 ),
             )
 
-            val recovered = store.recoverPendingOperations()
-            assertEquals("INTERRUPTED", recovered.single().status)
+            store.loadOrMigrate()
             assertEquals("INTERRUPTED", store.journalEntries().first().status)
             assertTrue(store.recoverPendingOperations().isEmpty())
 
