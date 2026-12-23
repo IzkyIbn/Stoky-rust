@@ -401,10 +401,10 @@ class RoomStore internal constructor(
             dao.clearStockMovements()
             if (extension.version >= 2) dao.clearServiceJobs()
             if (extension.suppliers.isNotEmpty()) dao.insertSuppliers(extension.suppliers)
-            if (extension.purchases.isNotEmpty()) dao.insertPurchases(extension.purchases)
+            if (extension.purchases.isNotEmpty()) dao.insertPurchases(extension.purchases.asReversed())
             if (extension.purchaseLines.isNotEmpty()) dao.insertPurchaseLines(extension.purchaseLines)
-            if (extension.stockMovements.isNotEmpty()) dao.insertAllStockMovements(extension.stockMovements)
-            if (extension.version >= 2 && extension.serviceJobs.isNotEmpty()) dao.insertServiceJobs(extension.serviceJobs)
+            if (extension.stockMovements.isNotEmpty()) dao.insertAllStockMovements(extension.stockMovements.asReversed())
+            if (extension.version >= 2 && extension.serviceJobs.isNotEmpty()) dao.insertServiceJobs(extension.serviceJobs.asReversed())
         }
     }
 
