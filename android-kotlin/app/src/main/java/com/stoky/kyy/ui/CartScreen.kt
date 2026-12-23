@@ -27,7 +27,11 @@ fun CartScreen(vm: StokViewModel) {
                         Text(item.name)
                         Text("${item.sku} · stok ${item.qty} pcs", style = MaterialTheme.typography.bodySmall)
                         if (vm.cartOut && vm.cart.getValue(item.id) > item.qty) {
-                            Text("Melebihi stok, stok akan menjadi 0", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "Stok tidak cukup. Kurangi jumlah menjadi maksimal ${item.qty}.",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                         }
                     }
                     TextButton({ vm.addToCart(item.id, -1) }) { Text("−") }
