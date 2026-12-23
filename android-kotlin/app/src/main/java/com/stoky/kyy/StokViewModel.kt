@@ -289,15 +289,37 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         pendingNativeBackup = decodeNativeBackupExtension(text)
         pendingNativeBackup?.let(::validateNativeBackupExtension)
         restoreIncludesNativeData = pendingNativeBackup != null
-        val parsed = StokyCore.parseBackup(text, data.low, data.safe)
-        val settings = parsed["stockSettings"] as? JsonObject
-        Data(
-            storeName = parsed["storeName"]!!.jsonPrimitive.content.ifEmpty { data.storeName },
-            items = decodeItems(parsed["items"]!!.jsonArray),
-            low = settings?.get("low")?.jsonPrimitive?.content?.toInt() ?: data.low,
-            safe = settings?.get("safe")?.jsonPrimitive?.content?.toInt() ?: data.safe,
-        )
-    } catch (e: Exception) { pendingNativeBackup = null; restoreIncludesNativeData = false; message = e.message; null }
+
+        val rawRoot = Json { ignoreUnknownKeys = true }.parseToJsonElement(text).jsonObject
+        val rawItems = rawRoot["items"]?.jsonArray ?: throw IllegalArgumentException("Daftar barang tidak ditemukan.")
+        if (rawItems.isEmpty() && pendingNativeBackup != null) {
+            val meta = rawRoot["meta"]?.jsonObject
+            val settings = rawRoot["stockSettings"]?.jsonObject
+            val low = settings?.get("low")?.jsonPrimitive?.content?.toIntOrNull() ?: data.low
+            val safe = settings?.get("safe")?.jsonPrimitive?.content?.toIntOrNull() ?: data.safe
+            require(low >= 0 && safe > low) { "Pengaturan batas stok di backup tidak valid." }
+            Data(
+                storeName = meta?.get("storeName")?.jsonPrimitive?.content?.ifEmpty { data.storeName } ?: data.storeName,
+                items = emptyList(),
+                low = low,
+                safe = safe,
+            )
+        } else {
+            val parsed = StokyCore.parseBackup(text, data.low, data.safe)
+            val settings = parsed["stockSettings"] as? JsonObject
+            Data(
+                storeName = parsed["storeName"]!!.jsonPrimitive.content.ifEmpty { data.storeName },
+                items = decodeItems(parsed["items"]!!.jsonArray),
+                low = settings?.get("low")?.jsonPrimitive?.content?.toInt() ?: data.low,
+                safe = settings?.get("safe")?.jsonPrimitive?.content?.toInt() ?: data.safe,
+            )
+        }
+    } catch (e: Exception) {
+        pendingNativeBackup = null
+        restoreIncludesNativeData = false
+        message = e.message
+        null
+    }
 
     /** Backup restore can recover from a corrupt legacy JSON file without deleting it. */
     fun apply(restored: Data) {
