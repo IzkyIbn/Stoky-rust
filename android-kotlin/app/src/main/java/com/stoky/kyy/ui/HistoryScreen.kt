@@ -22,6 +22,11 @@ fun HistoryScreen(vm: StokViewModel) {
         q.isEmpty() || listOf(it.supplierName, it.invoiceNumber, it.note, it.purchaseId)
             .any { value -> value.contains(q, ignoreCase = true) }
     }
+    val saleLinesById = remember(vm.saleLines) { vm.saleLines.groupBy { it.saleId } }
+    val sales = vm.sales.filter {
+        q.isEmpty() || listOf(it.receiptNumber, it.customerName, it.paymentMethod, it.note, it.saleId)
+            .any { value -> value.contains(q, ignoreCase = true) }
+    }
     val logs = vm.data.logs.filter {
         q.isEmpty() || it.text.contains(q, ignoreCase = true) || it.kind.contains(q, ignoreCase = true)
     }
@@ -81,6 +86,37 @@ fun HistoryScreen(vm: StokViewModel) {
                             )
                         }
                         Text("Ref: ${purchase.purchaseId}", style = MaterialTheme.typography.labelSmall)
+                    }
+                    HorizontalDivider()
+                }
+            }
+            item {
+                Spacer(Modifier.height(12.dp))
+                Text("Penjualan", style = MaterialTheme.typography.titleMedium)
+            }
+            if (sales.isEmpty()) {
+                item { Text("Belum ada transaksi penjualan.") }
+            } else {
+                items(sales, key = { it.saleId }) { sale ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+                        Text(sale.receiptNumber, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "${sale.customerName.ifBlank { "Pelanggan umum" }} · ${rp(sale.totalAmount)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            "${sale.createdAt} · ${when (sale.paymentMethod) { "CASH" -> "Tunai"; "TRANSFER" -> "Transfer"; "QRIS" -> "QRIS"; "CARD" -> "Kartu"; else -> sale.paymentMethod }}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        saleLinesById[sale.saleId].orEmpty().forEach { line ->
+                            Text(
+                                "• ${line.itemName} (${line.sku}) · ${line.quantity} × ${rp(line.unitPrice)} = ${rp(line.lineTotal)}",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        if (sale.discount > 0) Text("Diskon: ${rp(sale.discount)}", style = MaterialTheme.typography.bodySmall)
+                        Text("Dibayar: ${rp(sale.paidAmount)} · Kembalian: ${rp(sale.changeAmount)}", style = MaterialTheme.typography.bodySmall)
+                        Text("Ref: ${sale.saleId}", style = MaterialTheme.typography.labelSmall)
                     }
                     HorizontalDivider()
                 }
