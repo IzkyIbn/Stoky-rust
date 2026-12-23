@@ -16,7 +16,7 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 - Recovery journal mencatat operasi sebagai PREPARED sebelum commit, lalu COMMITTED dalam transaksi yang sama dengan perubahan data; kegagalan dicatat FAILED dan operasi PREPARED yang tersisa saat startup ditandai INTERRUPTED. Ini mencegah pemutaran ulang transaksi yang sudah commit.
 - Jurnal pemulihan disimpan lokal sebagai diagnostik dan tidak ikut dalam format backup bisnis; backup tetap membawa stok, pemasok, pembelian, ledger, dan tiket servis.
 - Ledger `stock_movements` menyimpan delta, stok sebelum/sesudah, snapshot SKU/nama, tipe, harga satuan, waktu, catatan, dan referensi transaksi; perubahan kuantitas pada simpan barang, kasir/restock, impor, restore, dan penghapusan terdeteksi dari perbandingan snapshot.
-- Migrasi Room eksplisit versi 1 ke 2 menambahkan ledger, lalu versi 2 ke 3 menambahkan pemasok dan pembelian, dan versi 3 ke 4 menambahkan tiket servis beserta indeks tanpa destructive migration.
+- Migrasi Room eksplisit versi 1 ke 2 menambahkan ledger, versi 2 ke 3 menambahkan pemasok dan pembelian, versi 3 ke 4 menambahkan tiket servis, dan versi 4 ke 5 menambahkan recovery journal beserta indeks tanpa destructive migration.
 - Pembelian/restock multi-item menyimpan perubahan stok, ledger, pemasok, faktur, total, dan rincian barang dalam satu transaksi SQLite. Data pembelian menyimpan snapshot SKU/nama/harga saat penerimaan.
 - Backup native mempertahankan struktur backup Stoky lama dan menambahkan ekstensi opsional versi 2 untuk pemasok, pembelian, detail, ledger, dan tiket servis; ekstensi versi 1 serta backup lama tetap dapat dibaca. Restore backup native memvalidasi referensi, total, serta kuantitas ledger sebelum mengganti data dalam satu transaksi; backup lama tanpa ekstensi tetap dapat dipulihkan dan tidak menghapus histori pembelian native yang sudah ada.
 - Model barang dan format backup JSON tetap kompatibel dengan format Stoky lama.
@@ -33,7 +33,7 @@ gradle -p android-kotlin :app:connectedDebugAndroidTest --no-daemon
 gradle -p android-kotlin :app:assembleDebug --no-daemon
 ```
 
-Unit test memeriksa logika stok dan backup JSON. Instrumentation test memeriksa impor JSON lama ke Room, retensi file asli, rollback snapshot, file lama rusak, ledger stok, dan transaksi pembelian/pemasok atomik, serta penyimpanan, perubahan status, dan backup tiket servis.
+Unit test memeriksa logika stok dan backup JSON. Instrumentation test memeriksa impor JSON lama ke Room, retensi file asli, rollback snapshot, file lama rusak, ledger stok, transaksi pembelian/pemasok atomik, tiket servis, backup/restore, pemulihan journal terputus, idempotensi transaksi, dan migrasi SQL versi 1 sampai 5.
 
 Workflow [Android Kotlin native validation](../.github/workflows/android-kotlin.yml) menjalankan unit test, build APK debug, dan Room instrumentation test pada emulator Android API 34 untuk PR serta push ke main yang mengubah modul ini.
 
