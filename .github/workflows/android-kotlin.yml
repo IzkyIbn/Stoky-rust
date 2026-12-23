@@ -2,7 +2,7 @@ name: Android Kotlin native validation
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     paths:
       - "android-kotlin/**"
       - ".github/workflows/android-kotlin.yml"
