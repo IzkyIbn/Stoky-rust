@@ -89,9 +89,11 @@ fun SettingsScreen(vm: StokViewModel) {
         OutlinedTextField(supplierPhone, { supplierPhone = it }, Modifier.fillMaxWidth(), label = { Text("Telepon") }, singleLine = true)
         OutlinedTextField(supplierAddress, { supplierAddress = it }, Modifier.fillMaxWidth(), label = { Text("Alamat") })
         Button({
-            val error = vm.addSupplier(supplierName, supplierPhone, supplierAddress)
-            if (error == null) { supplierName = ""; supplierPhone = ""; supplierAddress = "" }
-            else vm.message = error
+            val error = vm.addSupplier(
+                supplierName, supplierPhone, supplierAddress,
+                onSuccess = { supplierName = ""; supplierPhone = ""; supplierAddress = "" },
+            )
+            if (error != null) vm.message = error
         }, enabled = supplierName.isNotBlank()) { Text("Tambah pemasok") }
         if (vm.suppliers.isEmpty()) Text("Belum ada pemasok tersimpan.")
         vm.suppliers.forEach { supplier ->
