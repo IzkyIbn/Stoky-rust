@@ -33,6 +33,25 @@ class DataTest {
         assertEquals("t129", data.logs.first().text)
     }
 
+    @Test fun nativeBackupExtensionRoundTripsPurchasesSuppliersAndLedger() {
+        val supplier = Supplier("s1", "Supplier A", createdAt = "2026-12-23 10:00:00")
+        val purchase = PurchaseRecord("p1", "s1", "Supplier A", "INV-1", 2000, "23/12/26 10.00")
+        val line = PurchaseLineRecord("l1", "p1", "1", "SKU-001", "LCD", 2, 1000, 2000)
+        val movement = StockMovement("m1", "p1", "1", "SKU-001", "LCD", "PURCHASE", 2, 0, 2, 1000, "23/12/26 10.00", "Penerimaan")
+        val data = Data("Toko", listOf(item), 2, 5)
+        val encoded = encodeNativeBackup(data, listOf(supplier), listOf(purchase), listOf(line), listOf(movement))
+        val extension = decodeNativeBackupExtension(encoded)
+        assertEquals(listOf(supplier), extension?.suppliers)
+        assertEquals(listOf(purchase), extension?.purchases)
+        assertEquals(listOf(line), extension?.purchaseLines)
+        assertEquals(listOf(movement), extension?.stockMovements)
+    }
+
+    @Test fun legacyBackupWithoutNativeExtensionRemainsSupported() {
+        val data = Data("Toko lama", listOf(item), 2, 5)
+        assertNull(decodeNativeBackupExtension(encodeBackup(data)))
+    }
+
     @Test fun saveLoadRoundTripAndCorruptFileThrows() {
         val file = File.createTempFile("stoky", ".json").apply { delete() }
         val store = Store(file)
