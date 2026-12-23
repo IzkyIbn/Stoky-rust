@@ -134,7 +134,11 @@ fun SettingsScreen(vm: StokViewModel) {
             text = {
                 Text(
                     if (vm.restoreIncludesNativeData) {
-                        "Stok (${vm.data.items.size} barang), pemasok, pembelian, rincian pembelian, ledger, dan tiket servis (${vm.serviceJobs.size}) akan DIGANTI dengan isi backup."
+                        if (vm.restoreIncludesServiceJobs) {
+                            "Stok (${vm.data.items.size} barang), pemasok, pembelian, rincian pembelian, ledger, dan tiket servis (${vm.serviceJobs.size}) akan DIGANTI dengan isi backup."
+                        } else {
+                            "Stok, pemasok, pembelian, rincian pembelian, dan ledger akan DIGANTI. Tiket servis yang sudah ada tetap dipertahankan karena backup native versi lama belum menyimpannya."
+                        }
                     } else {
                         "Stok saat ini (${vm.data.items.size} barang) akan DIGANTI dengan ${restored.items.size} barang. Riwayat pembelian native yang ada tetap dipertahankan karena backup lama tidak memuatnya."
                     },
