@@ -5,18 +5,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.stoky.kyy.core.StockStatus
 import com.stoky.kyy.core.StokyCore
 import com.stoky.kyy.data.Data
 import com.stoky.kyy.data.Item
-import com.stoky.kyy.data.Store
+import com.stoky.kyy.data.RoomStore
 import com.stoky.kyy.data.applyCart
 import com.stoky.kyy.data.decodeItems
 import com.stoky.kyy.data.encodeBackup
-import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -25,24 +28,59 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 class StokViewModel(app: Application) : AndroidViewModel(app) {
-    private val store = Store(File(app.filesDir, "stoky.json"))
+    private val store = RoomStore(app)
+    private val writeMutex = Mutex()
+
     var data by mutableStateOf(Data()); private set
     var cart by mutableStateOf(mapOf<String, Long>()); private set
     var cartOut by mutableStateOf(true); private set
     var message by mutableStateOf<String?>(null)
-    /** true bila berkas data tidak terbaca: semua penyimpanan diblokir. */
     var locked by mutableStateOf(false); private set
+    var ready by mutableStateOf(false); private set
 
     init {
-        try { store.load()?.let { data = it } } catch (e: Exception) {
-            locked = true
-            message = "Data tersimpan tidak bisa dibaca. Perubahan diblokir agar data tidak tertimpa."
+        viewModelScope.launch {
+            try {
+                data = store.loadOrMigrate()
+            } catch (e: Exception) {
+                // JSON lama yang rusak tidak boleh diganti dengan data kosong.
+                // Pengguna masih dapat memulihkan melalui fitur Restore Backup.
+                locked = true
+                message = "Data lama tidak dapat dibaca. Penulisan dikunci agar data tidak tertimpa. Pulihkan dari backup JSON."
+            } finally {
+                ready = true
+            }
         }
     }
 
+    /**
+     * Optimistic UI update followed by a serialized SQLite transaction.
+     * If persistence fails, lock further writes and reload the last committed snapshot.
+     */
     private fun commit(next: Data): Boolean {
-        if (locked) { message = "Perubahan diblokir karena data tidak bisa dibaca."; return false }
-        return try { store.save(next); data = next; true } catch (e: Exception) { message = "Gagal menyimpan: ${e.message}"; false }
+        if (!ready) {
+            message = "Data masih dimuat. Coba lagi sebentar."
+            return false
+        }
+        if (locked) {
+            message = "Perubahan diblokir karena data tersimpan perlu dipulihkan."
+            return false
+        }
+
+        data = next
+        viewModelScope.launch {
+            writeMutex.withLock {
+                if (locked) return@withLock
+                try {
+                    store.save(next)
+                } catch (e: Exception) {
+                    locked = true
+                    runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
+                    message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
+                }
+            }
+        }
+        return true
     }
 
     private fun Data.log(text: String, kind: String) =
@@ -52,7 +90,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         Json { encodeDefaults = true }.encodeToJsonElement(Item.serializer(), item).jsonObject, data.low, data.safe,
     )
 
-    /** null = tersimpan; selain itu pesan penolakan untuk ditampilkan di form. */
+    /** null = diterima untuk disimpan; selain itu pesan validasi. */
     fun saveItem(draft: Item): String? = try {
         require(draft.name.isNotBlank()) { "Nama barang wajib diisi." }
         require(draft.safeQty > draft.minQty) { "Batas aman harus lebih tinggi dari batas menipis." }
@@ -85,14 +123,15 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     fun setMode(out: Boolean) { cartOut = out }
 
     fun checkout() {
-        if (locked) { message = "Transaksi diblokir karena data tersimpan tidak bisa dibaca."; return }
+        if (!ready) { message = "Data masih dimuat. Coba lagi sebentar."; return }
+        if (locked) { message = "Transaksi diblokir karena data tersimpan perlu dipulihkan."; return }
         try {
             val pcs = cart.values.fold(0L) { total, amount -> Math.addExact(total, amount) }
             val updatedItems = applyCart(data.items, cart, cartOut)
             val next = data.copy(items = updatedItems)
                 .log("${if (cartOut) "Jual" else "Restock"} $pcs pcs", if (cartOut) "SALE" else "RESTOCK")
             if (commit(next)) {
-                message = "${if (cartOut) "Jual" else "Restock"} $pcs pcs selesai"
+                message = "${if (cartOut) "Jual" else "Restock"} $pcs pcs diproses"
                 cart = emptyMap()
             }
         } catch (e: Exception) {
@@ -133,8 +172,13 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         )
     } catch (e: Exception) { message = e.message; null }
 
+    /** Backup restore can recover from a corrupt legacy JSON file without deleting it. */
     fun apply(restored: Data) {
-        locked = false // pemulihan backup adalah jalan keluar resmi dari data rusak
-        if (commit(restored.copy(logs = data.logs).log("Restore JSON (${restored.items.size} barang)", "BACKUP"))) { cart = emptyMap(); message = "Restore berhasil: ${restored.items.size} barang" }
+        locked = false
+        val snapshot = restored.copy(logs = data.logs).log("Restore JSON (${restored.items.size} barang)", "BACKUP")
+        if (commit(snapshot)) {
+            cart = emptyMap()
+            message = "Restore diproses: ${restored.items.size} barang"
+        }
     }
 }
