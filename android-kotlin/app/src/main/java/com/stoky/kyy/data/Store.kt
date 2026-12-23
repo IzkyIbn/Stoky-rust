@@ -41,15 +41,16 @@ fun decodeItems(array: JsonArray): List<Item> = array.map { element ->
 
 @Serializable
 data class NativeBackupExtension(
-    val version: Int = 1,
+    val version: Int = 2,
     val suppliers: List<Supplier> = emptyList(),
     val purchases: List<PurchaseRecord> = emptyList(),
     val purchaseLines: List<PurchaseLineRecord> = emptyList(),
     val stockMovements: List<StockMovement> = emptyList(),
+    val serviceJobs: List<ServiceJob> = emptyList(),
 )
 
 fun validateNativeBackupExtension(extension: NativeBackupExtension) {
-    require(extension.version == 1) { "Versi ekstensi backup native tidak didukung." }
+    require(extension.version in 1..2) { "Versi ekstensi backup native tidak didukung." }
     require(extension.suppliers.all { it.name.isNotBlank() }) { "Backup memiliki nama pemasok kosong." }
     require(extension.suppliers.map { it.supplierId }.distinct().size == extension.suppliers.size) {
         "Backup memiliki ID pemasok duplikat."
@@ -86,6 +87,24 @@ fun validateNativeBackupExtension(extension: NativeBackupExtension) {
         it.quantityBefore >= 0 && it.quantityAfter >= 0 && it.unitPrice >= 0 &&
             Math.addExact(it.quantityBefore, it.quantityDelta) == it.quantityAfter
     }) { "Backup memiliki ledger stok tidak valid." }
+    require(extension.serviceJobs.map { it.jobId }.distinct().size == extension.serviceJobs.size) {
+        "Backup memiliki ID servis duplikat."
+    }
+    require(extension.serviceJobs.map { it.ticketNumber }.distinct().size == extension.serviceJobs.size) {
+        "Backup memiliki nomor tiket servis duplikat."
+    }
+    extension.serviceJobs.forEach(::validateServiceJob)
+}
+
+fun validateServiceJob(job: ServiceJob) {
+    require(job.jobId.isNotBlank() && job.ticketNumber.isNotBlank()) { "ID dan nomor tiket servis wajib diisi." }
+    require(job.customerName.isNotBlank() && job.deviceModel.isNotBlank() && job.issueDescription.isNotBlank()) {
+        "Nama pelanggan, model perangkat, dan keluhan wajib diisi."
+    }
+    require(job.status in setOf("RECEIVED", "DIAGNOSIS", "WAITING_PART", "IN_PROGRESS", "READY", "DELIVERED", "CANCELLED")) {
+        "Status servis tidak dikenal."
+    }
+    require(job.estimatedCost >= 0 && job.finalCost >= 0) { "Biaya servis tidak boleh negatif." }
 }
 
 /** Backup tetap mempertahankan struktur Stoky lama dan menambahkan ekstensi native opsional. */
@@ -95,6 +114,7 @@ fun encodeNativeBackup(
     purchases: List<PurchaseRecord>,
     purchaseLines: List<PurchaseLineRecord>,
     stockMovements: List<StockMovement>,
+    serviceJobs: List<ServiceJob> = emptyList(),
 ): String {
     val root = json.parseToJsonElement(encodeBackup(data, withLogs = true)).jsonObject.toMutableMap()
     root["nativeExtension"] = json.encodeToJsonElement(
@@ -104,6 +124,7 @@ fun encodeNativeBackup(
             purchases = purchases,
             purchaseLines = purchaseLines,
             stockMovements = stockMovements,
+            serviceJobs = serviceJobs,
         ),
     )
     return JsonObject(root).toString()
