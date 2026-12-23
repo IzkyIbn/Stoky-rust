@@ -44,7 +44,7 @@ fun StockScreen(vm: StokViewModel) {
     }
     val statuses = remember(vm.data) { vm.data.items.associate { it.id to vm.status(it) } }
     val shown = vm.data.items.filter {
-        it.matches(query) && (category == null || it.category == category) && (status == null || statuses[it.id]?.name == status)
+        it.matches(query) && (category == null || it.category.equals(category, ignoreCase = true)) && (status == null || statuses[it.id]?.name == status)
     }
     // Pencarian dan filter ikut tergulir agar daftar mendapat seluruh layar.
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
