@@ -432,10 +432,17 @@ class RoomStore internal constructor(
 
     suspend fun saveSupplier(supplier: Supplier) {
         require(supplier.name.isNotBlank()) { "Nama pemasok wajib diisi." }
-        database.withTransaction {
-            val dao = database.stokyDao()
-            require(dao.getSupplierByName(supplier.name) == null) { "Pemasok dengan nama itu sudah ada." }
-            check(dao.insertSupplier(supplier) != -1L) { "Pemasok tidak berhasil disimpan." }
+        if (!prepareJournal(supplier.supplierId, "SUPPLIER_CREATE", "Tambah pemasok ${supplier.name}")) return
+        try {
+            database.withTransaction {
+                val dao = database.stokyDao()
+                require(dao.getSupplierByName(supplier.name) == null) { "Pemasok dengan nama itu sudah ada." }
+                check(dao.insertSupplier(supplier) != -1L) { "Pemasok tidak berhasil disimpan." }
+                dao.updateJournalStatus(supplier.supplierId, "COMMITTED", System.currentTimeMillis().toString(), "")
+            }
+        } catch (e: Exception) {
+            markJournalFailed(supplier.supplierId, e)
+            throw e
         }
     }
 
