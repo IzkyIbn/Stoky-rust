@@ -93,7 +93,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     /** null = diterima untuk disimpan; selain itu pesan validasi. */
     fun saveItem(draft: Item): String? = try {
         require(draft.name.isNotBlank()) { "Nama barang wajib diisi." }
-        require(draft.safeQty > draft.minQty) { "Batas aman harus lebih tinggi dari batas menipis." }
+        require(draft.qty >= 0) { "Stok tidak boleh negatif." }
+        require(draft.minQty >= 0 && draft.safeQty > draft.minQty) {
+            "Batas stok harus valid dan batas aman harus lebih tinggi dari batas menipis."
+        }
+        require(draft.buyPrice >= 0 && draft.sellPrice >= 0) { "Harga tidak boleh negatif." }
         val others = data.items.filter { it.id != draft.id }.map { it.sku }
         val current = data.items.firstOrNull { it.id == draft.id }?.sku ?: ""
         val item = draft.copy(
