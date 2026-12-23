@@ -239,6 +239,9 @@ jobs:
             - Buat Backup JSON sebelum memasang versi ini.
             - Tanda tangan APK release berbeda dari Stoky lama; bila Android menolak pembaruan langsung, ekspor Backup JSON, copot aplikasi lama, pasang APK ini, lalu pulihkan Backup JSON.
             - Log aktivitas tidak termasuk dalam Backup JSON.
+            ## Catatan OCR dan AI
+            - Periksa nama barang, jumlah, harga, dan total nota sebelum menyimpan hasil OCR/AI. Baris yang ditandai perlu diperiksa manual.
+            - Bila kuota pemeriksaan Gemini habis, baca nota masih dapat memakai Workers AI fallback, tetapi pemeriksaan merek/tipe dapat tidak tersedia.
             ## Keamanan
             - Permintaan AI memakai Firebase Anonymous Auth ID token berumur pendek. Rate limit saat ini per UID dan per instance; tinjau batas abuse sebelum distribusi publik luas.
           name: Stoky ${{ github.ref_name }}
