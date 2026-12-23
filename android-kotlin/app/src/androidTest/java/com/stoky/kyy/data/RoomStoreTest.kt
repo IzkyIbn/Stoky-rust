@@ -199,8 +199,9 @@ class RoomStoreTest {
             MIGRATION_1_2.migrate(db)
             MIGRATION_2_3.migrate(db)
             MIGRATION_3_4.migrate(db)
+            MIGRATION_4_5.migrate(db)
 
-            val expectedTables = setOf("legacy_data", "stock_movements", "suppliers", "purchases", "purchase_lines", "service_jobs")
+            val expectedTables = setOf("legacy_data", "stock_movements", "suppliers", "purchases", "purchase_lines", "service_jobs", "recovery_journal")
             val cursor = db.query("SELECT name FROM sqlite_master WHERE type = 'table'")
             val actualTables = mutableSetOf<String>()
             cursor.use { while (it.moveToNext()) actualTables += it.getString(0) }
@@ -217,6 +218,49 @@ class RoomStoreTest {
             ticketIndex.use { assertTrue("Ticket number index must exist", it.moveToFirst()) }
         } finally {
             helper.close()
+        }
+    }
+
+    @Test
+    fun recoveryJournalMarksInterruptedWritesAndPreventsReplayingCommittedOperations() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = database(context)
+        try {
+            val store = RoomStore(db, null)
+            val now = "1000"
+            db.stokyDao().insertJournalEntry(
+                RecoveryJournalEntry(
+                    journalId = "journal-pending",
+                    operationId = "operation-pending",
+                    operationType = "STOCK_SNAPSHOT",
+                    status = "PREPARED",
+                    createdAt = now,
+                    updatedAt = now,
+                    summary = "Simulasi proses terputus",
+                ),
+            )
+
+            val recovered = store.recoverPendingOperations()
+            assertEquals("INTERRUPTED", recovered.single().status)
+            assertEquals("INTERRUPTED", store.journalEntries().first().status)
+            assertTrue(store.recoverPendingOperations().isEmpty())
+
+            val original = Data(storeName = "Toko Original")
+            store.save(original, operationId = "operation-committed")
+            store.save(original.copy(storeName = "Tidak boleh menimpa"), operationId = "operation-committed")
+            assertEquals(original, store.readSnapshot())
+
+            var invalidRejected = false
+            try {
+                val duplicate = Item(id = "duplicate", sku = "DUP", name = "Barang")
+                store.save(original.copy(items = listOf(duplicate, duplicate)), operationId = "operation-failed")
+            } catch (_: Exception) {
+                invalidRejected = true
+            }
+            assertTrue(invalidRejected)
+            assertEquals("FAILED", store.journalEntries().first().status)
+        } finally {
+            db.close()
         }
     }
 
