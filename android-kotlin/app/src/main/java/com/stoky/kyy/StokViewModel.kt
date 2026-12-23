@@ -396,9 +396,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     fun readBackup(text: String): Data? = try {
         pendingNativeBackup = null
         restoreIncludesNativeData = false
+        restoreIncludesServiceJobs = false
         pendingNativeBackup = decodeNativeBackupExtension(text)
         pendingNativeBackup?.let(::validateNativeBackupExtension)
         restoreIncludesNativeData = pendingNativeBackup != null
+        restoreIncludesServiceJobs = (pendingNativeBackup?.version ?: 0) >= 2
 
         val rawRoot = Json { ignoreUnknownKeys = true }.parseToJsonElement(text).jsonObject
         val rawItems = rawRoot["items"]?.jsonArray ?: throw IllegalArgumentException("Daftar barang tidak ditemukan.")
