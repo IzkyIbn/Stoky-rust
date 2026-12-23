@@ -463,8 +463,10 @@ class RoomStore internal constructor(
         require(lines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) } == purchase.totalAmount) {
             "Total pembelian tidak cocok dengan rincian."
         }
-        database.withTransaction {
-            val dao = database.stokyDao()
+        if (!prepareJournal(purchase.purchaseId, "PURCHASE_RECEIVE", "Terima pembelian ${purchase.invoiceNumber.ifBlank { purchase.purchaseId }}")) return
+        try {
+            database.withTransaction {
+                val dao = database.stokyDao()
             val before = dao.getItems().associateBy { it.id }
             val after = data.items.associateBy { it.id }
             require(after.size == data.items.size && after.keys.containsAll(before.keys)) {
@@ -495,8 +497,13 @@ class RoomStore internal constructor(
                 }
             }
             writeSnapshot(dao, data, recordMovements = true, referenceId = purchase.purchaseId)
-            dao.insertPurchase(purchase)
-            dao.insertPurchaseLines(lines)
+                dao.insertPurchase(purchase)
+                dao.insertPurchaseLines(lines)
+                dao.updateJournalStatus(purchase.purchaseId, "COMMITTED", System.currentTimeMillis().toString(), "")
+            }
+        } catch (e: Exception) {
+            markJournalFailed(purchase.purchaseId, e)
+            throw e
         }
     }
 
