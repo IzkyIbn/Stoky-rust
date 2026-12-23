@@ -154,9 +154,6 @@ fun InvoiceOcrDialog(
                                     ContextCompat.getMainExecutor(context),
                                     object : ImageCapture.OnImageSavedCallback {
                                         override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                                            cameraProvider?.unbindAll()
-                                            cameraProvider = null
-                                            imageCapture = null
                                             try {
                                                 val image = InputImage.fromFilePath(context, Uri.fromFile(photo))
                                                 val recognizer = TextRecognition.getClient(
@@ -166,6 +163,9 @@ fun InvoiceOcrDialog(
                                                     .addOnSuccessListener { result ->
                                                         recognizedText = result.text
                                                         captured = true
+                                                        cameraProvider?.unbindAll()
+                                                        cameraProvider = null
+                                                        imageCapture = null
                                                         if (result.text.isBlank()) {
                                                             error = "Teks tidak terbaca. Atur fokus/cahaya lalu ambil ulang."
                                                         }
@@ -186,9 +186,6 @@ fun InvoiceOcrDialog(
                                         }
 
                                         override fun onError(exception: ImageCaptureException) {
-                                            cameraProvider?.unbindAll()
-                                            cameraProvider = null
-                                            imageCapture = null
                                             photo.delete()
                                             busy = false
                                             error = "Gagal mengambil foto: ${exception.message}"
