@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -176,16 +177,22 @@ fun ScannerScreen(vm: StokViewModel, close: () -> Unit) {
             }
         }) { Text("Setujui dan kirim") } },
         dismissButton = { TextButton({ onlineConsent = false }) { Text("Batal") } })
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Pindai nota", style = MaterialTheme.typography.headlineSmall)
-        Text("OCR lokal berjalan di perangkat. AI daring memerlukan persetujuan pengiriman foto.")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-                    camera = true else permission.launch(Manifest.permission.CAMERA)
-            }, enabled = !processing) { Text("Kamera") }
-            OutlinedButton({ gallery.launch(arrayOf("image/jpeg", "image/png")) }, enabled = !processing) { Text("Galeri") }
-            OutlinedButton({ pdf.launch(arrayOf("application/pdf")) }, enabled = !processing) { Text("PDF") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            EyebrowText("SMART INVOICE SCANNER")
+            Text("Pindai Nota", style = MaterialTheme.typography.headlineSmall)
+            Text("OCR lokal berjalan di perangkat (ML Kit). AI daring hanya dikirim setelah persetujuan.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        StokyCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GradientPillButton("Kamera", {
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                        camera = true else permission.launch(Manifest.permission.CAMERA)
+                }, Modifier.weight(1f), enabled = !processing)
+                SoftPillButton("Galeri", { gallery.launch(arrayOf("image/jpeg", "image/png")) }, Modifier.weight(1f), enabled = !processing)
+                SoftPillButton("PDF", { pdf.launch(arrayOf("application/pdf")) }, Modifier.weight(1f), enabled = !processing)
+            }
         }
         if (camera) {
             AndroidView(factory = { ctx -> PreviewView(ctx).also { it.controller = controller } },
@@ -215,6 +222,10 @@ fun ScannerScreen(vm: StokViewModel, close: () -> Unit) {
             bitmap?.let { Image(it, "Pratinjau nota", Modifier.fillMaxWidth().height(160.dp)) }
         }
         if (image != null) {
+            val cloudOcrEnabled by vm.cloudOcrFallback.collectAsStateWithLifecycle()
+            if (cloudOcrEnabled && text.isNotBlank() && lines.isEmpty()) {
+                StatusPill("Hasil lokal belum terbaca — coba AI daring dengan persetujuan", PillTone.WARNING)
+            }
             OutlinedButton({ onlineConsent = true }, enabled = !processing) { Text("Baca foto terakhir dengan AI daring") }
         }
         onlineWarnings.forEach { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }

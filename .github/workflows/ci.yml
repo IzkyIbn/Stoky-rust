@@ -185,7 +185,11 @@ jobs:
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - name: Siapkan Android SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        uses: android-actions/setup-android@v3
+      - name: Pasang platform dan build-tools 36
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Siapkan signing
         env:
           STOKY_KEYSTORE_BASE64: ${{ secrets.STOKY_KEYSTORE_BASE64 }}
@@ -243,8 +247,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
-      - name: Siapkan SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Pasang platform dan build-tools 36
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build APK native dan tes
         working-directory: android-kotlin
         run: |
@@ -270,7 +278,11 @@ jobs:
       - uses: actions/setup-java@v6.3.0
         with: { distribution: temurin, java-version: 17 }
       - name: Siapkan Android SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        uses: android-actions/setup-android@v3
+      - name: Pasang platform dan build-tools 36
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build dan tes native
         working-directory: android-kotlin
         run: |

@@ -23,10 +23,21 @@ class StokViewModel @Inject constructor(private val repository: InventoryReposit
     }.catch { _message.value = "Data tidak dapat dibuka. Salinan lama dipertahankan. ${it.message}" }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val data: Data get() = state.value ?: Data()
-    val theme = preferences.theme.stateIn(viewModelScope, SharingStarted.Eagerly, "system")
+    val theme = preferences.theme.stateIn(viewModelScope, SharingStarted.Eagerly, "dark")
+    val accentPreset = preferences.accentPreset.stateIn(viewModelScope, SharingStarted.Eagerly, "cyber")
+    val accentHex = preferences.accentHex.stateIn(viewModelScope, SharingStarted.Eagerly, "#4F6EFF")
+    val glassLevel = preferences.glassLevel.stateIn(viewModelScope, SharingStarted.Eagerly, "sedang")
+    val logoPath = preferences.logoPath.stateIn(viewModelScope, SharingStarted.Eagerly, "")
+    val cloudOcrFallback = preferences.cloudOcrFallback.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val savedSuggestions = preferences.savedSuggestions.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
     val alerts = preferences.alerts.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     fun setAlerts(enabled: Boolean) = run("Pengingat diperbarui") { alertsScheduler.setEnabled(enabled) }
+    fun setAccent(preset: String, hex: String) = run("Warna tema diperbarui") { preferences.setAccentPreset(preset, hex) }
+    fun setGlassLevel(level: String) = run("Tampilan kaca diperbarui") { preferences.setGlassLevel(level) }
+    fun setLogoPath(path: String) = run(if (path.isBlank()) "Logo dikembalikan ke default" else "Logo toko diperbarui") { preferences.setLogoPath(path) }
+    fun setCloudOcrFallback(enabled: Boolean) = run(
+        if (enabled) "Bantuan awan OCR diaktifkan" else "Bantuan awan OCR dimatikan"
+    ) { preferences.setCloudOcrFallback(enabled) }
     fun toggleSuggestion(id: String) = run("Daftar saran diperbarui") { preferences.toggleSuggestion(id) }
     private val _cart = MutableStateFlow<Map<String, Long>>(emptyMap())
     val cartState = _cart.asStateFlow()

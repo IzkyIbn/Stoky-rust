@@ -21,12 +21,15 @@ class ReceiptAndCsvTest {
         assertEquals(90000L, iso.printedTotal)
     }
     @Test fun normalizesOcrModelAndAttachedPrices() {
-        val lines = ReceiptParser.parse("LCD Oppo A5S xt 85.000\nLCD ASS 2 90.000\nLCD CSS 1 70.000")
+        val lines = ReceiptParser.parse("LCD Oppo A5S xt 85.000\nLCD ASS 2 90.000\nLCD CSS SG 1 70.000\nLCD Vivo YO2T 1 65.000\nLCD Vivo Y2O AG 1 60.000\nLCD Oppo A5S 1 85.000")
         assertEquals("LCD Oppo A5S", lines[0].name)
         assertEquals(1L, lines[0].qty)
         assertEquals(85000L, lines[0].unitPrice)
         assertEquals("LCD A55", lines[1].name)
-        assertEquals("LCD C55", lines[2].name)
+        assertEquals("LCD C55 5G", lines[2].name)
+        assertEquals("LCD Vivo Y02T", lines[3].name)
+        assertEquals("LCD Vivo Y20 4G", lines[4].name)
+        assertEquals("Kemungkinan baris duplikat", lines[5].warning)
     }
     @Test fun backupRoundTripsSalesAndValidatesPayments() {
         val p = Item("1", "A", "LCD", qty = 2)
