@@ -259,6 +259,7 @@ interface StokyDao {
     @Query("SELECT * FROM sale_lines WHERE saleId = :saleId ORDER BY rowid")
     suspend fun getSaleLines(saleId: String): List<SaleLineRecord>
     @Insert suspend fun insertSale(sale: SaleRecord)
+    @Insert suspend fun insertSales(sales: List<SaleRecord>)
     @Insert suspend fun insertSaleLines(lines: List<SaleLineRecord>)
     @Query("DELETE FROM sale_lines") suspend fun clearSaleLines()
     @Query("DELETE FROM sales") suspend fun clearSales()
@@ -658,11 +659,14 @@ class RoomStore internal constructor(
                 dao.clearSuppliers()
                 dao.clearStockMovements()
                 if (extension.version >= 2) dao.clearServiceJobs()
+                if (extension.version >= 3) { dao.clearSaleLines(); dao.clearSales() }
                 if (extension.suppliers.isNotEmpty()) dao.insertSuppliers(extension.suppliers)
                 if (extension.purchases.isNotEmpty()) dao.insertPurchases(extension.purchases.asReversed())
                 if (extension.purchaseLines.isNotEmpty()) dao.insertPurchaseLines(extension.purchaseLines)
                 if (extension.stockMovements.isNotEmpty()) dao.insertAllStockMovements(extension.stockMovements.asReversed())
                 if (extension.version >= 2 && extension.serviceJobs.isNotEmpty()) dao.insertServiceJobs(extension.serviceJobs.asReversed())
+                if (extension.version >= 3 && extension.sales.isNotEmpty()) dao.insertSales(extension.sales.asReversed())
+                if (extension.version >= 3 && extension.saleLines.isNotEmpty()) dao.insertSaleLines(extension.saleLines)
                 dao.updateJournalStatus(operationId, "COMMITTED", System.currentTimeMillis().toString(), "")
             }
         } catch (e: Exception) {
