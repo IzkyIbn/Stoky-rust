@@ -1,0 +1,68 @@
+package com.stoky.kyy.data
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import java.io.File
+
+class RoomStoreTest {
+    private fun database(context: Context) =
+        Room.inMemoryDatabaseBuilder(context, StokyDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+
+    @Test
+    fun importsLegacyJsonOnceAndKeepsOriginalFile() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = File(context.cacheDir, "stoky-legacy-test.json")
+        val original = Data(
+            storeName = "Toko Uji",
+            items = listOf(
+                Item(id = "1", sku = "A", name = "LCD", qty = 5),
+                Item(id = "2", sku = "B", name = "Baterai", qty = 3),
+            ),
+            low = 2,
+            safe = 7,
+            logs = listOf(
+                LogEntry("t2", "Jual 1", "SALE"),
+                LogEntry("t1", "Tambah LCD", "RESTOCK"),
+            ),
+        )
+        val legacy = Store(file)
+        legacy.save(original)
+        val db = database(context)
+        try {
+            val room = RoomStore(db, legacy)
+            assertEquals(original, room.loadOrMigrate())
+            assertTrue(file.exists(), "Legacy JSON must remain available after import")
+            // Subsequent loads read Room; edits to the legacy file are not re-imported.
+            file.writeText("{corrupt-after-success")
+            assertEquals(original, room.loadOrMigrate())
+        } finally {
+            db.close()
+            file.delete()
+        }
+    }
+
+    @Test
+    fun corruptLegacyJsonDoesNotSeedAnEmptyDatabase() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val file = File(context.cacheDir, "stoky-corrupt-test.json")
+        file.writeText("{broken")
+        val db = database(context)
+        try {
+            val room = RoomStore(db, Store(file))
+            assertFailsWith<Exception> { room.loadOrMigrate() }
+            assertEquals(null, db.stokyDao().getSettings())
+            assertTrue(file.exists())
+        } finally {
+            db.close()
+            file.delete()
+        }
+    }
+}
