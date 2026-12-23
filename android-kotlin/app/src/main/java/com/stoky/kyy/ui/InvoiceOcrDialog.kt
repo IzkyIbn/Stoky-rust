@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 @Composable
 fun InvoiceOcrDialog(
     onDismiss: () -> Unit,
-    onUseInvoiceNumber: (String) -> Unit,
+    onRecognizedText: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -209,12 +209,12 @@ fun InvoiceOcrDialog(
             if (captured) {
                 TextButton(
                     onClick = {
-                        val invoice = recognizedText.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
-                        if (invoice.isBlank()) error = "Nomor faktur belum diisi."
-                        else onUseInvoiceNumber(invoice)
+                        val text = recognizedText.trim()
+                        if (text.isBlank()) error = "Tidak ada teks hasil OCR."
+                        else onRecognizedText(text)
                     },
                     enabled = recognizedText.isNotBlank(),
-                ) { Text("Gunakan nomor faktur") }
+                ) { Text("Lanjut ke preview hasil OCR") }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Tutup") } },
