@@ -7,6 +7,7 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 - Entry point Android: `MainActivity`.
 - UI Jetpack Compose dengan Material 3.
 - Layar Dasbor, Stok, Kasir/Pembelian, Stock Opname batch, Servis HP, Riwayat, dan Pengaturan.
+- Pemindaian faktur dengan CameraX dan OCR ML Kit on-device; teks hasil OCR dapat dikoreksi sebelum baris pertama dipakai sebagai nomor faktur.
 - ViewModel untuk state dan operasi inventaris.
 - Penyimpanan Room/SQLite dengan tabel barang, pengaturan toko, log, ledger stok, pemasok, pembelian, rincian pembelian, dan tiket servis.
 - Impor satu kali dari `filesDir/stoky.json` ke Room saat database baru dibuat.
@@ -18,6 +19,7 @@ Modul ini berisi aplikasi Android native berbasis Kotlin dan Jetpack Compose. Mo
 - Backup native mempertahankan struktur backup Stoky lama dan menambahkan ekstensi opsional versi 2 untuk pemasok, pembelian, detail, ledger, dan tiket servis; ekstensi versi 1 serta backup lama tetap dapat dibaca. Restore backup native memvalidasi referensi, total, serta kuantitas ledger sebelum mengganti data dalam satu transaksi; backup lama tanpa ekstensi tetap dapat dipulihkan dan tidak menghapus histori pembelian native yang sudah ada.
 - Model barang dan format backup JSON tetap kompatibel dengan format Stoky lama.
 - Jembatan Kotlin→Rust (`StokyCore.kt`) untuk status stok, SKU, CSV, backup, dan analisis nota.
+- CameraX 1.3.4 dan ML Kit Text Recognition 16.0.1 dibundel agar OCR Latin berjalan di perangkat. Foto sementara di cache dihapus setelah proses OCR; hasil tetap memerlukan pemeriksaan manual.
 
 ## Build dan pengujian
 
@@ -41,6 +43,7 @@ APK debug menggunakan application ID `com.stoky.kyy.uji` agar tidak menimpa apli
 - Direktori pemasok sederhana, pembelian multi-item, dan tiket servis HP tersedia; retur pembelian, hutang/jatuh tempo, pajak/ongkir/biaya tambahan, penerimaan parsial, serta edit/hapus transaksi pembelian belum tersedia.
 - Instrumentation test Room dijalankan oleh job emulator API 34; hasil revisi terbaru masih menunggu CI.
 - Modul native belum menjadi jalur build APK produksi utama.
+- OCR faktur native saat ini membaca teks dan membantu mengisi nomor faktur setelah koreksi; ekstraksi otomatis pemasok, tabel item, kuantitas, pajak, dan total invoice belum tersedia.
 - Integrasi UI, OCR kamera, backup/restore, dan seluruh fitur produksi harus diverifikasi terhadap aplikasi Capacitor sebelum migrasi.
 - Skema Room saat ini versi 4; setiap perubahan skema berikutnya harus menyertakan migrasi eksplisit. Jangan memakai destructive migration.
 
