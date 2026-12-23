@@ -1,6 +1,8 @@
 package com.stoky.kyy.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -38,6 +40,20 @@ fun CartScreen(vm: StokViewModel) {
                 label = { Text("Nomor faktur pemasok (opsional)") },
                 singleLine = true,
             )
+            val supplierMatches = vm.suppliers.filter {
+                vm.purchaseSupplierName.isBlank() || it.name.contains(vm.purchaseSupplierName, ignoreCase = true)
+            }.take(6)
+            if (supplierMatches.isNotEmpty()) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    supplierMatches.forEach { supplier ->
+                        FilterChip(
+                            selected = vm.purchaseSupplierName.equals(supplier.name, ignoreCase = true),
+                            onClick = { vm.setPurchaseSupplier(supplier.name) },
+                            label = { Text(supplier.name) },
+                        )
+                    }
+                }
+            }
         }
         if (lines.isEmpty()) Text("Keranjang kosong. Tambahkan barang dari tab Stok.")
         LazyColumn(Modifier.weight(1f)) {
