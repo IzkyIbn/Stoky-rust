@@ -121,6 +121,22 @@ class RoomStoreTest {
             assertEquals(purchase, room.purchases().first())
             assertEquals(line, room.purchaseLines("p1").first())
             assertEquals(supplier, room.suppliers().first())
+
+            val duplicateInvoice = purchase.copy(purchaseId = "p2")
+            val duplicateInvoiceLine = line.copy(lineId = "pl2", purchaseId = "p2", quantity = 1, lineTotal = 100)
+            val duplicateInvoiceStock = received.copy(
+                items = received.items.map { if (it.id == "1") it.copy(qty = 7) else it },
+            )
+            var duplicateInvoiceRejected = false
+            try {
+                room.savePurchase(duplicateInvoiceStock, duplicateInvoice, listOf(duplicateInvoiceLine), null)
+            } catch (_: Exception) {
+                duplicateInvoiceRejected = true
+            }
+            assertTrue("Duplicate invoice per supplier must be rejected", duplicateInvoiceRejected)
+            assertEquals(received, room.readSnapshot())
+            assertEquals(1, room.purchases().size)
+
             var duplicateSupplierRejected = false
             try {
                 room.saveSupplier(Supplier("s2", "pusat sparepart", createdAt = "2026-12-23 11:00:00"))
