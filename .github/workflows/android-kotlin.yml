@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "android-kotlin/**"
+      - "core-rs/**"
       - ".github/workflows/android-kotlin.yml"
   workflow_dispatch:
 
