@@ -89,6 +89,19 @@ class RoomStoreTest {
             assertTrue("Purchase total mismatch must be rejected", invalidPurchaseRejected)
             assertEquals(sold, room.readSnapshot())
 
+            var mismatchedStockRejected = false
+            try {
+                val wrongReceived = received.copy(
+                    items = received.items.map { if (it.id == "1") it.copy(qty = 7) else it },
+                )
+                room.savePurchase(wrongReceived, purchase, listOf(line), supplier)
+            } catch (_: Exception) {
+                mismatchedStockRejected = true
+            }
+            assertTrue("Received quantity must match purchase lines", mismatchedStockRejected)
+            assertEquals(sold, room.readSnapshot())
+            assertEquals(emptyList<Supplier>(), room.suppliers())
+
             room.savePurchase(received, purchase, listOf(line), supplier)
             assertEquals(purchase, room.purchases().first())
             assertEquals(line, room.purchaseLines("p1").first())
