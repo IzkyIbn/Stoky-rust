@@ -105,6 +105,28 @@ fun SettingsScreen(vm: StokViewModel) {
             }
             HorizontalDivider()
         }
+        HorizontalDivider()
+        Text("Jurnal pemulihan transaksi", style = MaterialTheme.typography.titleMedium)
+        val interrupted = vm.recoveryJournal.count { it.status == "INTERRUPTED" }
+        val failed = vm.recoveryJournal.count { it.status == "FAILED" }
+        Text("Terputus: $interrupted · Gagal: $failed")
+        if (vm.recoveryJournal.isEmpty()) {
+            Text("Belum ada catatan operasi. Transaksi baru akan tercatat otomatis.")
+        } else {
+            vm.recoveryJournal.take(8).forEach { entry ->
+                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text(entry.summary, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "${entry.operationType} · ${entry.status} · ${entry.updatedAt}",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    if (entry.errorMessage.isNotBlank()) {
+                        Text(entry.errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                HorizontalDivider()
+            }
+        }
     }
     rows?.let { list ->
         AlertDialog(
