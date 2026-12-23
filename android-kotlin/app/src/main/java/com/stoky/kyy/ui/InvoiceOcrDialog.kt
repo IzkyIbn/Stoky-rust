@@ -56,9 +56,10 @@ fun InvoiceOcrDialog(
         if (!granted) error = "Izin kamera diperlukan untuk memindai faktur."
     }
 
+    val latestCameraProvider = rememberUpdatedState(cameraProvider)
     DisposableEffect(lifecycleOwner) {
         onDispose {
-            cameraProvider?.unbindAll()
+            latestCameraProvider.value?.unbindAll()
             imageCapture = null
         }
     }
