@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.stoky.kyy.core.StockStatus
 import com.stoky.kyy.core.StokyCore
+import com.stoky.kyy.core.ReceiptLine
 import com.stoky.kyy.data.Data
 import com.stoky.kyy.data.Item
 import com.stoky.kyy.data.RoomStore
@@ -56,6 +57,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     var purchaseSupplierName by mutableStateOf("")
     var purchaseInvoiceNumber by mutableStateOf("")
     var cart by mutableStateOf(mapOf<String, Long>()); private set
+    var purchaseUnitCosts by mutableStateOf<Map<String, Long>>(emptyMap()); private set
     var cartOut by mutableStateOf(true); private set
     var transactionSaving by mutableStateOf(false); private set
     var message by mutableStateOf<String?>(null)
@@ -185,10 +187,48 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             message = "Jumlah keranjang terlalu besar."
             return
         }
-        cart = if (next <= 0) cart - id else cart + (id to next)
+        cart = if (next <= 0) {
+            purchaseUnitCosts = purchaseUnitCosts - id
+            cart - id
+        } else cart + (id to next)
     }
 
-    fun setMode(out: Boolean) { cartOut = out }
+    fun setMode(out: Boolean) {
+        cartOut = out
+        if (out) purchaseUnitCosts = emptyMap()
+    }
+
+    /** Tambahkan hanya baris OCR yang sudah dicocokkan ke produk dan dipilih pengguna. */
+    fun addReceiptLines(lines: List<ReceiptLine>, invoiceNumber: String = ""): String? = try {
+        require(ready && !locked) { "Data belum siap atau sedang dikunci." }
+        require(lines.isNotEmpty()) { "Pilih minimal satu baris faktur." }
+        val byId = data.items.associateBy { it.id }
+        val additions = mutableMapOf<String, Long>()
+        val costs = mutableMapOf<String, Long>()
+        lines.forEach { line ->
+            val id = runCatching { line.stockMatchId?.jsonPrimitive?.content }.getOrNull()
+            require(!id.isNullOrBlank() && id in byId) {
+                "Baris '${line.name}' belum cocok dengan barang stok. Cocokkan manual sebelum menambahkannya."
+            }
+            require(line.qty > 0 && line.buyPrice >= 0) { "Jumlah atau harga OCR untuk '${line.name}' tidak valid." }
+            val existingCost = costs[id] ?: purchaseUnitCosts[id] ?: byId.getValue(id).buyPrice
+            require(existingCost == line.buyPrice || (id !in costs && id !in purchaseUnitCosts)) {
+                "Ada beberapa harga modal berbeda untuk barang ${line.name}; pisahkan dan periksa manual."
+            }
+            additions[id] = Math.addExact(additions[id] ?: 0L, line.qty)
+            costs[id] = line.buyPrice
+        }
+        cart = additions.entries.fold(cart) { current, (id, qty) ->
+            current + (id to Math.addExact(current[id] ?: 0L, qty))
+        }
+        purchaseUnitCosts = purchaseUnitCosts + costs
+        cartOut = false
+        if (invoiceNumber.isNotBlank()) purchaseInvoiceNumber = invoiceNumber.trim()
+        message = "${lines.size} baris OCR ditambahkan ke keranjang pembelian. Periksa jumlah dan harga sebelum menerima stok."
+        null
+    } catch (e: Exception) {
+        e.message ?: "Hasil OCR tidak dapat dimasukkan."
+    }
 
     fun setPurchaseSupplier(value: String) { purchaseSupplierName = value }
     fun setPurchaseInvoice(value: String) { purchaseInvoiceNumber = value }
@@ -328,7 +368,10 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         transactionSaving = true
         try {
             val pcs = cart.values.fold(0L) { total, amount -> Math.addExact(total, amount) }
-            val updatedItems = applyCart(data.items, cart, cartOut)
+            val purchaseBaseItems = if (!cartOut && purchaseUnitCosts.isNotEmpty()) {
+                data.items.map { item -> purchaseUnitCosts[item.id]?.let { item.copy(buyPrice = it) } ?: item }
+            } else data.items
+            val updatedItems = applyCart(purchaseBaseItems, cart, cartOut)
             val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yy HH.mm"))
             val next = data.copy(items = updatedItems)
                 .log("${if (cartOut) "Jual" else "Pembelian"} $pcs pcs", if (cartOut) "SALE" else "PURCHASE")
@@ -348,7 +391,8 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 val supplierSnapshot = existingSupplier?.name ?: supplier?.name ?: "Tanpa pemasok"
                 purchaseLines = cart.map { (id, quantity) ->
                     val item = data.items.first { it.id == id }
-                    val lineTotal = Math.multiplyExact(quantity, item.buyPrice)
+                    val unitCost = purchaseUnitCosts[id] ?: item.buyPrice
+                    val lineTotal = Math.multiplyExact(quantity, unitCost)
                     PurchaseLineRecord(
                         lineId = UUID.randomUUID().toString(),
                         purchaseId = purchaseId,
@@ -356,7 +400,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                         sku = item.sku,
                         itemName = item.name,
                         quantity = quantity,
-                        unitCost = item.buyPrice,
+                        unitCost = unitCost,
                         lineTotal = lineTotal,
                     )
                 }
@@ -377,6 +421,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     transactionSaving = false
                     message = if (cartOut) "Penjualan $pcs pcs berhasil disimpan" else "Pembelian ${purchase?.totalAmount ?: 0L} rupiah berhasil disimpan"
                     cart = emptyMap()
+                    purchaseUnitCosts = emptyMap()
                     if (!cartOut) { purchaseInvoiceNumber = ""; purchaseSupplierName = "" }
                 },
                 onFailure = { transactionSaving = false },
