@@ -144,7 +144,7 @@ fun ReceiptPreviewDialog(
                 if (correctionError.isNotBlank()) {
                     Text(correctionError, color = MaterialTheme.colorScheme.error)
                 }
-                Text("${selectedLines.size} dari ${selected.size} baris dipilih")
+                Text("${selectedLines.size} dari ${analysis.items.size} baris dipilih")
             }
         },
         confirmButton = {
