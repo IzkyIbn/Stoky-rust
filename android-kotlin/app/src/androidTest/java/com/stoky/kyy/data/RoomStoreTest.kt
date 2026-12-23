@@ -25,7 +25,7 @@ class RoomStoreTest {
             storeName = "Toko Uji",
             items = listOf(
                 Item(id = "1", sku = "A", name = "LCD", qty = 5),
-                Item(id = "2", sku = "B", name = "Baterai", qty = 3),
+                Item(id = "2", sku = "B", name = "Baterai", qty = 3, sellPrice = 100),
             ),
             low = 2,
             safe = 7,
@@ -178,12 +178,12 @@ class RoomStoreTest {
             val saleId = "sale-1"
             val sale = SaleRecord(
                 saleId = saleId, receiptNumber = "TRX-TEST-001", customerName = "Pelanggan A",
-                subtotal = 0, discount = 0, totalAmount = 0, paymentMethod = "CASH",
-                paidAmount = 0, changeAmount = 0, createdAt = "23/12/26 12.00",
+                subtotal = 100, discount = 0, totalAmount = 100, paymentMethod = "CASH",
+                paidAmount = 150, changeAmount = 50, createdAt = "23/12/26 12.00",
             )
             val saleLine = SaleLineRecord(
                 lineId = "sl-1", saleId = saleId, itemId = "2", sku = "B",
-                itemName = "Baterai", quantity = 1, unitPrice = 0, lineTotal = 0,
+                itemName = "Baterai", quantity = 1, unitPrice = 100, lineTotal = 100,
             )
             val soldSnapshot = received.copy(
                 items = received.items.map { if (it.id == "2") it.copy(qty = 2) else it },
