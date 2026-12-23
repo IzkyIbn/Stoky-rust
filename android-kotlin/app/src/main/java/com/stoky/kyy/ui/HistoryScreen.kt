@@ -17,6 +17,7 @@ fun HistoryScreen(vm: StokViewModel) {
         q.isEmpty() || listOf(it.itemName, it.sku, it.movementType, it.note, it.referenceId)
             .any { value -> value.contains(q, ignoreCase = true) }
     }
+    val purchaseLinesById = remember(vm.purchaseLines) { vm.purchaseLines.groupBy { it.purchaseId } }
     val purchases = vm.purchases.filter {
         q.isEmpty() || listOf(it.supplierName, it.invoiceNumber, it.note, it.purchaseId)
             .any { value -> value.contains(q, ignoreCase = true) }
@@ -73,7 +74,7 @@ fun HistoryScreen(vm: StokViewModel) {
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Text("${purchase.createdAt} · ${purchase.note}", style = MaterialTheme.typography.bodySmall)
-                        vm.purchaseLines.filter { it.purchaseId == purchase.purchaseId }.forEach { line ->
+                        purchaseLinesById[purchase.purchaseId].orEmpty().forEach { line ->
                             Text(
                                 "• ${line.itemName} (${line.sku}) · ${line.quantity} × ${rp(line.unitCost)} = ${rp(line.lineTotal)}",
                                 style = MaterialTheme.typography.bodySmall,
