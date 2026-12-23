@@ -105,6 +105,13 @@ class RoomStoreTest {
             assertEquals(emptyList<Supplier>(), room.suppliers())
 
             room.savePurchase(received, purchase, listOf(line), supplier)
+            // Replaying the same purchase ID must not apply its stock delta twice.
+            val duplicateReceive = received.copy(
+                items = received.items.map { if (it.id == "1") it.copy(qty = 8) else it },
+            )
+            room.savePurchase(duplicateReceive, purchase, listOf(line), supplier)
+            assertEquals(received, room.readSnapshot())
+            assertEquals(1, room.purchases().size)
             assertEquals(purchase, room.purchases().first())
             assertEquals(line, room.purchaseLines("p1").first())
             assertEquals(supplier, room.suppliers().first())
