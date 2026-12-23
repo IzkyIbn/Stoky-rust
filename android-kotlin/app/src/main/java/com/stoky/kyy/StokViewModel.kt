@@ -11,6 +11,7 @@ import com.stoky.kyy.core.StokyCore
 import com.stoky.kyy.data.Data
 import com.stoky.kyy.data.Item
 import com.stoky.kyy.data.RoomStore
+import com.stoky.kyy.data.StockMovement
 import com.stoky.kyy.data.applyCart
 import com.stoky.kyy.data.decodeItems
 import com.stoky.kyy.data.encodeBackup
@@ -32,6 +33,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     private val writeMutex = Mutex()
 
     var data by mutableStateOf(Data()); private set
+    var stockMovements by mutableStateOf<List<StockMovement>>(emptyList()); private set
     var cart by mutableStateOf(mapOf<String, Long>()); private set
     var cartOut by mutableStateOf(true); private set
     var message by mutableStateOf<String?>(null)
@@ -42,6 +44,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 data = store.loadOrMigrate()
+                stockMovements = store.stockMovements()
             } catch (e: Exception) {
                 // JSON lama yang rusak tidak boleh diganti dengan data kosong.
                 // Pengguna masih dapat memulihkan melalui fitur Restore Backup.
@@ -73,9 +76,11 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                 if (locked) return@withLock
                 try {
                     store.save(next)
+                    stockMovements = store.stockMovements()
                 } catch (e: Exception) {
                     locked = true
                     runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
+                    stockMovements = runCatching { store.stockMovements() }.getOrDefault(stockMovements)
                     message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
                 }
             }
