@@ -78,7 +78,7 @@ fun SettingsScreen(vm: StokViewModel) {
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Nama toko") }, singleLine = true)
         Button({ vm.rename(name) }) { Text("Simpan nama") }
-        Button({ export.launch("backup-stoky-${LocalDate.now()}.json") }, enabled = vm.data.items.isNotEmpty() || vm.purchases.isNotEmpty() || vm.suppliers.isNotEmpty()) { Text("Backup JSON") }
+        Button({ export.launch("backup-stoky-${LocalDate.now()}.json") }, enabled = vm.data.items.isNotEmpty() || vm.purchases.isNotEmpty() || vm.suppliers.isNotEmpty() || vm.serviceJobs.isNotEmpty()) { Text("Backup JSON") }
         OutlinedButton({ restore.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text("Pulihkan dari backup") }
         HorizontalDivider()
         Button({ importCsv.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }) { Text("Impor CSV") }
@@ -134,7 +134,7 @@ fun SettingsScreen(vm: StokViewModel) {
             text = {
                 Text(
                     if (vm.restoreIncludesNativeData) {
-                        "Stok (${vm.data.items.size} barang), pemasok, pembelian, rincian pembelian, dan ledger akan DIGANTI dengan isi backup."
+                        "Stok (${vm.data.items.size} barang), pemasok, pembelian, rincian pembelian, ledger, dan tiket servis (${vm.serviceJobs.size}) akan DIGANTI dengan isi backup."
                     } else {
                         "Stok saat ini (${vm.data.items.size} barang) akan DIGANTI dengan ${restored.items.size} barang. Riwayat pembelian native yang ada tetap dipertahankan karena backup lama tidak memuatnya."
                     },
