@@ -37,6 +37,7 @@ fun StockScreen(vm: StokViewModel) {
     var status by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<Item?>(null) }
     var deleting by remember { mutableStateOf<Item?>(null) }
+    var opname by remember { mutableStateOf(false) }
     val statuses = remember(vm.data) { vm.data.items.associate { it.id to vm.status(it) } }
     val shown = vm.data.items.filter {
         it.matches(query) && (category == null || it.category == category) && (status == null || statuses[it.id]?.name == status)
@@ -50,7 +51,10 @@ fun StockScreen(vm: StokViewModel) {
         Chips(listOf<Pair<String, String?>>("Semua status" to null) + StockStatus.entries.map { it.label to it.name }, status) { status = it }
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Text("${shown.size} dari ${vm.data.items.size} barang")
-            Button({ editing = Item(id = "", sku = "", name = "", category = "LCD", qty = 1, minQty = vm.data.low.toLong(), safeQty = vm.data.safe.toLong()) }, Modifier.testTag("tambah")) { Text("Tambah") }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton({ opname = true }) { Text("Stock Opname") }
+                Button({ editing = Item(id = "", sku = "", name = "", category = "LCD", qty = 1, minQty = vm.data.low.toLong(), safeQty = vm.data.safe.toLong()) }, Modifier.testTag("tambah")) { Text("Tambah") }
+            }
         }
         }
       }
@@ -70,6 +74,7 @@ fun StockScreen(vm: StokViewModel) {
             }
     }
     editing?.let { item -> ItemDialog(item, { editing = null }) { draft -> vm.saveItem(draft).also { if (it == null) editing = null } } }
+    if (opname) StockOpnameDialog(vm, { opname = false })
     deleting?.let { item ->
         AlertDialog(
             onDismissRequest = { deleting = null }, title = { Text("Hapus Barang?") }, text = { Text(item.name) },
@@ -77,6 +82,61 @@ fun StockScreen(vm: StokViewModel) {
             dismissButton = { TextButton({ deleting = null }) { Text("Batal") } },
         )
     }
+}
+
+@Composable
+private fun StockOpnameDialog(vm: StokViewModel, onClose: () -> Unit) {
+    val items = vm.data.items
+    var counts by remember(items) { mutableStateOf(items.associate { it.id to it.qty.toString() }) }
+    var note by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Stock Opname") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Masukkan jumlah fisik yang benar. Semua perubahan disimpan sekaligus dan masuk ke ledger.")
+                if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
+                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("Catatan / lokasi hitung") })
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(items, key = { it.id }) { item ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Text(item.name)
+                                Text("${item.sku} · sistem ${item.qty} pcs", style = MaterialTheme.typography.bodySmall)
+                            }
+                            OutlinedTextField(
+                                value = counts[item.id].orEmpty(),
+                                onValueChange = { counts = counts + (item.id to it) },
+                                modifier = Modifier.width(112.dp),
+                                label = { Text("Fisik") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton({
+                val parsed = items.associate { item ->
+                    item.id to counts[item.id].orEmpty().trim().toLongOrNull()?.takeIf { it >= 0 }
+                }
+                if (parsed.values.any { it == null }) {
+                    error = "Semua jumlah harus bilangan bulat 0 atau lebih."
+                } else {
+                    val result = vm.applyStockOpname(parsed.mapValues { it.value!! }, note)
+                    if (result?.contains("disimpan") == true || result?.startsWith("Tidak ada selisih") == true) {
+                        vm.message = result
+                        onClose()
+                    } else error = result ?: "Stock opname gagal."
+                }
+            }) { Text("Simpan hasil hitung") }
+        },
+        dismissButton = { TextButton(onClose) { Text("Batal") } },
+    )
 }
 
 @Composable
