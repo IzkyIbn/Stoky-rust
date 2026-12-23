@@ -42,6 +42,7 @@ import kotlinx.serialization.json.jsonPrimitive
 class StokViewModel(app: Application) : AndroidViewModel(app) {
     private val store = RoomStore(app)
     private val writeMutex = Mutex()
+    private var commitInProgress = false
 
     var data by mutableStateOf(Data()); private set
     var stockMovements by mutableStateOf<List<StockMovement>>(emptyList()); private set
@@ -111,39 +112,49 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             message = "Perubahan diblokir karena data tersimpan perlu dipulihkan."
             return false
         }
+        if (commitInProgress) {
+            message = "Penyimpanan sebelumnya masih berlangsung. Tunggu sebelum menyimpan perubahan berikutnya."
+            return false
+        }
 
+        commitInProgress = true
         data = next
         viewModelScope.launch {
-            writeMutex.withLock {
-                if (locked) {
-                    onFailure?.invoke()
-                    return@withLock
-                }
-                try {
-                    when {
-                        nativeBackup != null -> store.restoreNativeBackup(next, nativeBackup)
-                        purchase != null -> store.savePurchase(next, purchase, purchaseLines, supplier)
-                        else -> store.save(next)
+            try {
+                writeMutex.withLock {
+                    if (locked) {
+                        runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
+                        onFailure?.invoke()
+                        return@withLock
                     }
-                    stockMovements = store.allStockMovements()
-                    suppliers = store.suppliers()
-                    purchases = store.allPurchases()
-                    this@StokViewModel.purchaseLines = store.allPurchaseLines()
-                    serviceJobs = store.serviceJobs()
-                    recoveryJournal = store.journalEntries()
-                    onSuccess?.invoke()
-                } catch (e: Exception) {
-                    locked = true
-                    runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
-                    stockMovements = runCatching { store.allStockMovements() }.getOrDefault(stockMovements)
-                    suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)
-                    purchases = runCatching { store.allPurchases() }.getOrDefault(purchases)
-                    purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(purchaseLines)
-                    serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
-                    recoveryJournal = runCatching { store.journalEntries() }.getOrDefault(recoveryJournal)
-                    message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
-                    onFailure?.invoke()
+                    try {
+                        when {
+                            nativeBackup != null -> store.restoreNativeBackup(next, nativeBackup)
+                            purchase != null -> store.savePurchase(next, purchase, purchaseLines, supplier)
+                            else -> store.save(next)
+                        }
+                        stockMovements = store.allStockMovements()
+                        suppliers = store.suppliers()
+                        purchases = store.allPurchases()
+                        this@StokViewModel.purchaseLines = store.allPurchaseLines()
+                        serviceJobs = store.serviceJobs()
+                        recoveryJournal = store.journalEntries()
+                        onSuccess?.invoke()
+                    } catch (e: Exception) {
+                        locked = true
+                        runCatching { store.readSnapshot() }.getOrNull()?.let { data = it }
+                        stockMovements = runCatching { store.allStockMovements() }.getOrDefault(stockMovements)
+                        suppliers = runCatching { store.suppliers() }.getOrDefault(suppliers)
+                        purchases = runCatching { store.allPurchases() }.getOrDefault(purchases)
+                        this@StokViewModel.purchaseLines = runCatching { store.allPurchaseLines() }.getOrDefault(this@StokViewModel.purchaseLines)
+                        serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
+                        recoveryJournal = runCatching { store.journalEntries() }.getOrDefault(recoveryJournal)
+                        message = "Gagal menyimpan ke database. Penulisan dikunci untuk melindungi data: ${e.message}"
+                        onFailure?.invoke()
+                    }
                 }
+            } finally {
+                commitInProgress = false
             }
         }
         return true
