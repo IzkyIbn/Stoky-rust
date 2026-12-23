@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -23,7 +24,7 @@ private val ICONS = listOf(Icons.Default.Home, Icons.Default.List, Icons.Default
 @Composable
 fun StokyApp(vm: StokViewModel = viewModel()) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-        var tab by rememberSaveable { mutableIntStateOf(1) } // buka langsung di Stok
+        var tab by rememberSaveable { mutableIntStateOf(1) }
         val snackbar = remember { SnackbarHostState() }
         LaunchedEffect(vm.message) { vm.message?.let { snackbar.showSnackbar(it); vm.message = null } }
         Scaffold(
@@ -38,13 +39,22 @@ fun StokyApp(vm: StokViewModel = viewModel()) {
                 }
             },
         ) { padding ->
-            Box(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp)) {
-                when (tab) {
-                    0 -> DashboardScreen(vm)
-                    1 -> StockScreen(vm)
-                    2 -> CartScreen(vm)
-                    3 -> HistoryScreen(vm)
-                    else -> SettingsScreen(vm)
+            Box(Modifier.padding(padding).fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                if (!vm.ready) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CircularProgressIndicator()
+                        Text("Memuat dan memeriksa data STOKY…")
+                    }
+                } else {
+                    Box(Modifier.fillMaxSize()) {
+                        when (tab) {
+                            0 -> DashboardScreen(vm)
+                            1 -> StockScreen(vm)
+                            2 -> CartScreen(vm)
+                            3 -> HistoryScreen(vm)
+                            else -> SettingsScreen(vm)
+                        }
+                    }
                 }
             }
         }
