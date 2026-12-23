@@ -237,6 +237,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                         onSuccess?.invoke()
                     } catch (e: Exception) {
                         locked = true
+                        recoveryJournal = runCatching { store.journalEntries() }.getOrDefault(recoveryJournal)
                         message = "Gagal menyimpan tiket servis. Penulisan dikunci untuk melindungi data: ${e.message}"
                     } finally {
                         serviceJobSaving = false
@@ -263,7 +264,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
             diagnosis = diagnosis.trim(),
             estimatedCost = estimatedCost,
             finalCost = finalCost,
-            updatedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+            updatedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")),
         )
         return try {
             validateServiceJob(updated)
@@ -279,6 +280,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     }.onFailure {
                         locked = true
                         serviceJobs = runCatching { store.serviceJobs() }.getOrDefault(serviceJobs)
+                        recoveryJournal = runCatching { store.journalEntries() }.getOrDefault(recoveryJournal)
                         message = "Gagal memperbarui tiket servis. Penulisan dikunci: ${it.message}"
                     }
                 }
@@ -311,6 +313,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     onSuccess?.invoke()
                 }.onFailure {
                     locked = true
+                    recoveryJournal = runCatching { store.journalEntries() }.getOrDefault(recoveryJournal)
                     message = "Gagal menyimpan pemasok. Penulisan dikunci untuk melindungi data: ${it.message}"
                 }
             }
