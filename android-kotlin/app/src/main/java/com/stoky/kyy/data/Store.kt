@@ -50,6 +50,7 @@ data class NativeBackupExtension(
 
 fun validateNativeBackupExtension(extension: NativeBackupExtension) {
     require(extension.version == 1) { "Versi ekstensi backup native tidak didukung." }
+    require(extension.suppliers.all { it.name.isNotBlank() }) { "Backup memiliki nama pemasok kosong." }
     require(extension.suppliers.map { it.supplierId }.distinct().size == extension.suppliers.size) {
         "Backup memiliki ID pemasok duplikat."
     }
