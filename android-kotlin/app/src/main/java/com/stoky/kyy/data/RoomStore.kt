@@ -307,39 +307,7 @@ class RoomStore internal constructor(
 
     /** Restore ekstensi backup native: ganti catatan pembelian/pemasok/ledger secara atomik. */
     suspend fun restoreNativeBackup(data: Data, extension: NativeBackupExtension) {
-        require(extension.version == 1) { "Versi ekstensi backup native tidak didukung." }
-        require(extension.suppliers.map { it.supplierId }.distinct().size == extension.suppliers.size) {
-            "Backup memiliki ID pemasok duplikat."
-        }
-        require(extension.purchases.map { it.purchaseId }.distinct().size == extension.purchases.size) {
-            "Backup memiliki ID pembelian duplikat."
-        }
-        require(extension.purchaseLines.map { it.lineId }.distinct().size == extension.purchaseLines.size) {
-            "Backup memiliki ID rincian pembelian duplikat."
-        }
-        require(extension.stockMovements.map { it.movementId }.distinct().size == extension.stockMovements.size) {
-            "Backup memiliki ID ledger duplikat."
-        }
-        val purchaseIds = extension.purchases.map { it.purchaseId }.toSet()
-        val supplierIds = extension.suppliers.map { it.supplierId }.toSet()
-        require(extension.purchases.all { it.supplierId == null || it.supplierId in supplierIds }) {
-            "Backup memiliki pembelian dengan pemasok yang tidak ditemukan."
-        }
-        require(extension.purchaseLines.all { it.purchaseId in purchaseIds }) {
-            "Backup memiliki rincian tanpa transaksi pembelian."
-        }
-        require(extension.purchaseLines.all {
-            it.quantity > 0 && it.unitCost >= 0 && it.lineTotal == Math.multiplyExact(it.quantity, it.unitCost)
-        }) { "Backup memiliki rincian pembelian tidak valid." }
-        val linesByPurchase = extension.purchaseLines.groupBy { it.purchaseId }
-        require(extension.purchases.all { purchase ->
-            val lines = linesByPurchase[purchase.purchaseId].orEmpty()
-            lines.isNotEmpty() && lines.fold(0L) { total, line -> Math.addExact(total, line.lineTotal) } == purchase.totalAmount
-        }) { "Total pembelian di backup tidak cocok dengan rincian." }
-        require(extension.stockMovements.all {
-            it.quantityBefore >= 0 && it.quantityAfter >= 0 && it.unitPrice >= 0 &&
-                Math.addExact(it.quantityBefore, it.quantityDelta) == it.quantityAfter
-        }) { "Backup memiliki ledger stok tidak valid." }
+        validateNativeBackupExtension(extension)
         database.withTransaction {
             val dao = database.stokyDao()
             writeSnapshot(dao, data, recordMovements = false)
