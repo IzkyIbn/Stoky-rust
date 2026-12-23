@@ -61,7 +61,12 @@ fun ServiceScreen(vm: StokViewModel) {
                     if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
                     Button(
                         onClick = {
-                            error = vm.createServiceJob(customer, phone, brand, model, issue, notes).orEmpty()
+                            error = vm.createServiceJob(
+                                customer, phone, brand, model, issue, notes,
+                                onSuccess = {
+                                    customer = ""; phone = ""; brand = ""; model = ""; issue = ""; notes = ""
+                                },
+                            ).orEmpty()
                         },
                         enabled = !vm.serviceJobSaving && customer.isNotBlank() && model.isNotBlank() && issue.isNotBlank(),
                         modifier = Modifier.fillMaxWidth(),
