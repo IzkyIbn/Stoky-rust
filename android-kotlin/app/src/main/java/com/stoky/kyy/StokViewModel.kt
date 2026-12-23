@@ -224,6 +224,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
         cartOut = out
         cart = emptyMap()
         purchaseUnitCosts = emptyMap()
+        saleCashReceived = ""
         message = if (out) {
             "Mode penjualan aktif. Keranjang pembelian sebelumnya dikosongkan."
         } else {
@@ -272,7 +273,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     fun setPurchaseSupplier(value: String) { purchaseSupplierName = value }
     fun setPurchaseInvoice(value: String) { purchaseInvoiceNumber = value }
     fun setSaleCustomer(value: String) { saleCustomerName = value }
-    fun setSalePaymentMethod(value: String) { if (value in setOf("CASH", "TRANSFER", "QRIS", "CARD")) salePaymentMethod = value }
+    fun setSalePaymentMethod(value: String) { if (value in setOf("CASH", "TRANSFER", "QRIS", "CARD")) { salePaymentMethod = value; if (value != "CASH") saleCashReceived = "" } }
     fun setSaleCashReceived(value: String) { saleCashReceived = value.filter { it.isDigit() } }
 
     fun createServiceJob(
