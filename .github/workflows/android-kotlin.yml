@@ -15,6 +15,11 @@ on:
 permissions:
   contents: read
 
+# Do not waste runners on obsolete commits from the same feature branch.
+concurrency:
+  group: android-kotlin-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-kotlin:
     name: Build and unit test native Kotlin app
