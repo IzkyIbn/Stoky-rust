@@ -35,6 +35,22 @@ data class LogRecord(
     val kind: String,
 )
 
+@Entity(
+    tableName = "recovery_journal",
+    indices = [Index(value = ["operationId"], unique = true), Index("status"), Index("createdAt")],
+)
+@Serializable
+data class RecoveryJournalEntry(
+    @PrimaryKey val journalId: String,
+    val operationId: String,
+    val operationType: String,
+    val status: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val summary: String,
+    val errorMessage: String = "",
+)
+
 @Entity(tableName = "suppliers", indices = [Index(value = ["name"], unique = true)])
 @Serializable
 data class Supplier(
@@ -219,11 +235,26 @@ interface StokyDao {
 
     @Insert
     suspend fun insertServiceJobs(jobs: List<ServiceJob>)
+
+    @Query("SELECT * FROM recovery_journal WHERE operationId = :operationId LIMIT 1")
+    suspend fun getJournalEntry(operationId: String): RecoveryJournalEntry?
+
+    @Insert
+    suspend fun insertJournalEntry(entry: RecoveryJournalEntry)
+
+    @Query("UPDATE recovery_journal SET status = :status, updatedAt = :updatedAt, errorMessage = :errorMessage WHERE operationId = :operationId")
+    suspend fun updateJournalStatus(operationId: String, status: String, updatedAt: String, errorMessage: String)
+
+    @Query("SELECT * FROM recovery_journal WHERE status = 'PREPARED' ORDER BY rowid")
+    suspend fun getPendingJournalEntries(): List<RecoveryJournalEntry>
+
+    @Query("SELECT * FROM recovery_journal ORDER BY rowid DESC LIMIT :limit")
+    suspend fun getJournalEntries(limit: Int = 200): List<RecoveryJournalEntry>
 }
 
 @Database(
-    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class, Supplier::class, PurchaseRecord::class, PurchaseLineRecord::class, ServiceJob::class],
-    version = 4,
+    entities = [Item::class, StoreSettings::class, LogRecord::class, StockMovement::class, Supplier::class, PurchaseRecord::class, PurchaseLineRecord::class, ServiceJob::class, RecoveryJournalEntry::class],
+    version = 5,
     exportSchema = true,
 )
 abstract class StokyDatabase : RoomDatabase() {
@@ -243,6 +274,15 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_itemId ON stock_movements(itemId)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_referenceId ON stock_movements(referenceId)")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_timestamp ON stock_movements(timestamp)")
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS recovery_journal (journalId TEXT NOT NULL, operationId TEXT NOT NULL, operationType TEXT NOT NULL, status TEXT NOT NULL, createdAt TEXT NOT NULL, updatedAt TEXT NOT NULL, summary TEXT NOT NULL, errorMessage TEXT NOT NULL, PRIMARY KEY(journalId))")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_recovery_journal_operationId ON recovery_journal(operationId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_recovery_journal_status ON recovery_journal(status)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_recovery_journal_createdAt ON recovery_journal(createdAt)")
     }
 }
 
@@ -275,7 +315,7 @@ class RoomStore internal constructor(
 ) {
     constructor(context: Context) : this(
         Room.databaseBuilder(context.applicationContext, StokyDatabase::class.java, "stoky-room.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build(),
         Store(File(context.filesDir, "stoky.json")),
     )
