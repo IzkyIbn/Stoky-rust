@@ -20,7 +20,7 @@ import com.stoky.kyy.data.encodeNativeBackup
 import com.stoky.kyy.data.decodeNativeBackupExtension
 import com.stoky.kyy.data.validateNativeBackupExtension
 import com.stoky.kyy.data.applyCart
-import com.stoky.kyy.data.applyStockOpname
+import com.stoky.kyy.data.applyStockOpname as applyStockOpnameBatch
 import com.stoky.kyy.data.decodeItems
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -241,7 +241,7 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     fun applyStockOpname(counts: Map<String, Long>, note: String): String? = try {
         require(ready && !locked) { "Data belum siap atau sedang dikunci." }
         val byId = data.items.associateBy { it.id }
-        val updatedItems = applyStockOpname(data.items, counts)
+        val updatedItems = applyStockOpnameBatch(data.items, counts)
         val changed = counts.filter { (id, qty) -> byId.getValue(id).qty != qty }
         if (changed.isEmpty()) {
             "Tidak ada selisih stok. Data tidak diubah."
