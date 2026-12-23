@@ -230,7 +230,7 @@ abstract class StokyDatabase : RoomDatabase() {
     abstract fun stokyDao(): StokyDao
 }
 
-private val MIGRATION_1_2 = object : Migration(1, 2) {
+internal val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS stock_movements (" +
@@ -246,7 +246,7 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
-private val MIGRATION_3_4 = object : Migration(3, 4) {
+internal val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS service_jobs (jobId TEXT NOT NULL, ticketNumber TEXT NOT NULL, customerName TEXT NOT NULL, customerPhone TEXT NOT NULL, deviceBrand TEXT NOT NULL, deviceModel TEXT NOT NULL, issueDescription TEXT NOT NULL, diagnosis TEXT NOT NULL, status TEXT NOT NULL, technicianName TEXT NOT NULL, estimatedCost INTEGER NOT NULL, finalCost INTEGER NOT NULL, receivedAt TEXT NOT NULL, updatedAt TEXT NOT NULL, notes TEXT NOT NULL, PRIMARY KEY(jobId))")
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_service_jobs_ticketNumber ON service_jobs(ticketNumber)")
@@ -256,7 +256,7 @@ private val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
-private val MIGRATION_2_3 = object : Migration(2, 3) {
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS suppliers (supplierId TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL, notes TEXT NOT NULL, createdAt TEXT NOT NULL, PRIMARY KEY(supplierId))")
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_suppliers_name ON suppliers(name)")
