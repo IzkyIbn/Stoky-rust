@@ -96,7 +96,13 @@ class RoomStoreTest {
                 val wrongReceived = received.copy(
                     items = received.items.map { if (it.id == "1") it.copy(qty = 7) else it },
                 )
-                room.savePurchase(wrongReceived, purchase, listOf(line), supplier)
+                val invalidPurchase = purchase.copy(purchaseId = "p-invalid")
+                room.savePurchase(
+                    wrongReceived,
+                    invalidPurchase,
+                    listOf(line.copy(purchaseId = invalidPurchase.purchaseId)),
+                    supplier,
+                )
             } catch (_: Exception) {
                 mismatchedStockRejected = true
             }
