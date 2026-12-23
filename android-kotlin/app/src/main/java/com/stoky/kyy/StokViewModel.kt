@@ -74,19 +74,29 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun addToCart(id: String, delta: Long) {
-        val n = (cart[id] ?: 0) + delta
-        cart = if (n <= 0) cart - id else cart + (id to n)
+        val current = cart[id] ?: 0L
+        val next = try { Math.addExact(current, delta) } catch (_: ArithmeticException) {
+            message = "Jumlah keranjang terlalu besar."
+            return
+        }
+        cart = if (next <= 0) cart - id else cart + (id to next)
     }
 
     fun setMode(out: Boolean) { cartOut = out }
 
     fun checkout() {
-        val pcs = cart.values.sum()
-        val next = data.copy(items = applyCart(data.items, cart, cartOut))
-            .log("${if (cartOut) "Jual" else "Restock"} $pcs pcs", if (cartOut) "SALE" else "RESTOCK")
-        if (commit(next)) {
-            message = "${if (cartOut) "Jual" else "Restock"} $pcs pcs selesai"
-            cart = emptyMap()
+        if (locked) { message = "Transaksi diblokir karena data tersimpan tidak bisa dibaca."; return }
+        try {
+            val pcs = cart.values.fold(0L) { total, amount -> Math.addExact(total, amount) }
+            val updatedItems = applyCart(data.items, cart, cartOut)
+            val next = data.copy(items = updatedItems)
+                .log("${if (cartOut) "Jual" else "Restock"} $pcs pcs", if (cartOut) "SALE" else "RESTOCK")
+            if (commit(next)) {
+                message = "${if (cartOut) "Jual" else "Restock"} $pcs pcs selesai"
+                cart = emptyMap()
+            }
+        } catch (e: Exception) {
+            message = e.message ?: "Transaksi ditolak. Periksa kembali jumlah dan stok."
         }
     }
 
