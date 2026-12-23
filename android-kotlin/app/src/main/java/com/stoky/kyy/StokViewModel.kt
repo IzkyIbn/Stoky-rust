@@ -440,6 +440,17 @@ class StokViewModel(app: Application) : AndroidViewModel(app) {
                     note = "Penerimaan barang $pcs pcs",
                 )
             }
+            if (purchase != null && purchase.invoiceNumber.isNotBlank()) {
+                val duplicate = purchases.firstOrNull {
+                    it.invoiceNumber.equals(purchase.invoiceNumber, ignoreCase = true) &&
+                        it.supplierName.equals(purchase.supplierName, ignoreCase = true)
+                }
+                if (duplicate != null) {
+                    transactionSaving = false
+                    message = "Nomor faktur ${purchase.invoiceNumber} sudah pernah dicatat untuk pemasok ${purchase.supplierName}."
+                    return
+                }
+            }
             val accepted = commit(
                 next, purchase, purchaseLines, supplier,
                 onSuccess = {
