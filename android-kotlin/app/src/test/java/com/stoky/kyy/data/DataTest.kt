@@ -9,9 +9,17 @@ import kotlin.test.assertNull
 class DataTest {
     private val item = Item(id = "1", sku = "SKU-001", name = "LCD", qty = 2, buyPrice = 1000)
 
-    @Test fun cartNeverGoesNegative() {
-        assertEquals(0, applyCart(listOf(item), mapOf("1" to 5L), out = true).single().qty)
+    @Test fun cartRejectsOversellingAndAcceptsValidMovements() {
+        assertFails { applyCart(listOf(item), mapOf("1" to 5L), out = true) }
+        assertEquals(0, applyCart(listOf(item), mapOf("1" to 2L), out = true).single().qty)
         assertEquals(7, applyCart(listOf(item), mapOf("1" to 5L), out = false).single().qty)
+    }
+
+    @Test fun cartRejectsEmptyUnknownAndOverflowingMovements() {
+        assertFails { applyCart(listOf(item), emptyMap(), out = true) }
+        assertFails { applyCart(listOf(item), mapOf("missing" to 1L), out = true) }
+        val full = item.copy(qty = Long.MAX_VALUE)
+        assertFails { applyCart(listOf(full), mapOf("1" to 1L), out = false) }
     }
 
     @Test fun restockPlanPutsEmptyFirstAndLogsAreCapped() {
